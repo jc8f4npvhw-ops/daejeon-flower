@@ -38,3 +38,34 @@
  .card>div {display:grid;grid-template-columns:auto 1fr;align-content:center;align-items:baseline;column-gap:10px}
  .card p,.card span {grid-column:1/-1}
 }
+.cap {display:inline-block;margin-right:.4em;font-size:1.35em}
+.shortcuts {display:flex;justify-content:center;gap:clamp(10px,5vw,44px);padding:4px 3%;border-bottom:1px solid #d8d8c9}
+.shortcuts a {display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:650}
+.story,.makers {padding:34px 6%;scroll-margin-top:12px}
+.story h2,.makers h2 {margin:0;font:700 clamp(23px,5vw,31px)/1.35 Georgia,Batang,serif;letter-spacing:-.04em}
+.story>p,.makers p,.scale p,.pickup p {font-size:15px;line-height:1.65}
+.story>p,.makers>p {margin:9px 0 17px}
+.scale {min-width:0;padding:0;border:0;margin:0}
+.scale legend {font-size:14px;font-weight:650;margin-bottom:7px;padding:0}
+.switches {display:flex;width:100%;gap:5px;margin-bottom:12px}
+.switches label {position:relative;flex:1;cursor:pointer}
+.switches input {position:absolute;opacity:0}
+.switches span {display:grid;place-items:center;min-height:44px;background:#eeeee6;border-radius:5px;font-weight:bold}
+.switches input:checked+span {background:#284736;color:white}
+.switches input:focus-visible+span {outline:3px solid #b96b2b;outline-offset:2px}
+.scale figure {display:none;margin:0;border:1px solid #d8d9ce;border-radius:9px;overflow:hidden;background:#fff}
+.scale:has(input[value=S]:checked) figure[data-size=S],.scale:has(input[value=M]:checked) figure[data-size=M],.scale:has(input[value=L]:checked) figure[data-size=L] {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
+.scale figure img {width:100%;height:auto;display:block}
+.scale figcaption {padding:clamp(10px,3vw,24px)}
+.scale small,.makers small,.footnote {font-size:13px;color:#526456}
+.scale h3,.makers h3 {margin:6px 0;font-size:19px;line-height:1.4}
+.scale p,.makers article p {margin:6px 0}
+.footnote {display:block;margin:10px 0 0;line-height:1.6}
+.makers {background:#e9ede4}
+.makers article {display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:start;padding-top:15px;margin-top:15px;border-top:1px solid #bdc6b8}
+.makers article img {width:64px;height:64px;object-fit:cover;border-radius:50%}
+.makers article h3 {margin-top:0}
+@media(max-width:420px) {
+ .scale:has(input:checked) figure[data-size] {grid-template-columns:1fr}
+ .scale figure img {max-height:340px;object-fit:contain;background:#eae7df}
+}
