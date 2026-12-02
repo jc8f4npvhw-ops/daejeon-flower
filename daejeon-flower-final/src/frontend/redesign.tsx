@@ -301,7 +301,7 @@ const occasions: { name: Occasion; cls: string; sub: string }[] = [
 ];
 
 function StoreHome({navigate,consult,active=true}:any){return <>
-<GraduationPopup active={active}/><section className="intent-hero"><HeroPhotos images={previewAssets.landing} active={active}><div className="intent-hero-copy"><div className="section-label">대전 가오동 · SINCE 2002</div><h1 style={{whiteSpace:'pre-line'}}>{cms.home.headline}</h1><p style={{whiteSpace:'pre-line'}}>{cms.home.intro}</p><button className="solid-btn" onClick={()=>openGift(navigate)}>꽃다발 크기·가격 보기 →</button><button className="hero-secondary" onClick={()=>document.getElementById('gift-finder')?.scrollIntoView({behavior:'smooth'})}>무엇을 고를지 고민돼요</button></div></HeroPhotos></section>
+<GraduationPopup active={active}/><HeroPhotos images={previewAssets.landing} active={active} />
 <div className="content intent-content"><div className="practical-strip"><span>가오동 매장 픽업 · {cms.settings.pickupAllDay?'24시간':`${cms.settings.pickupStart}–${cms.settings.pickupEnd}`}</span><span>배송은 주소 확인 후 안내</span><span>비회원 주문 가능</span></div>
 <Bestsellers photo={bestsellerPhoto} choose={(p:any)=>openBestseller(p,navigate)}/><section className="section compact" id="quick-shop"><SectionHead title="찾는 상품이 있으신가요?"/><MainCategoryNav items={categoryNodes(cms).filter(n=>!n.parent&&n.visible).sort((a,b)=>a.order-b.order).map(n=>({...quickItems.find(i=>i.main===n.code),main:n.code,label:n.name,cls:quickItems.find(i=>i.main===n.code)?.cls||'managed',image:cms.covers['category:'+n.code]?.src})).map(item=>({...item,image:item.image||(item.main==='PRESERVED'?(cms.covers['프리저브드 메뉴']?.src||'/api/media/public/seed/preserved-d-category-v2.png'):previewAssets.categories[item.cls]),preparing:!sectionOpen(item.main)})).concat([{main:'PRIVATE_PAYMENT',label:'개인고객결제창',cls:'private-payment',image:cms.covers['개인결제창 메뉴']?.src||'/api/media/public/seed/private-payment-s-v1.png',preparing:false}])} onChoose={(main:Main)=>{finderSelection=null;giftIntent=null;navigate({kind:'main',main})}}/></section>
 <OccasionDiscovery choose={(occasion:any)=>navigate({kind:"occasion",occasion})}/>
@@ -434,6 +434,12 @@ function PlantOrder({title,price,sku,customization}:{title:string;price:number|n
 }
 
 function PlantPage() {
+  useEffect(()=>{
+    if(window.location.hash==='#plant-detail' && finderSelection?.category==='관엽화분'){
+      const timer=goToStep('plant-detail');
+      return ()=>clearTimeout(timer);
+    }
+  },[]);
   const selectPage=useContext(PageSelection);
   const [category] = useState<"관엽화분" | "동양난" | "서양난" | "">(finderSelection?.main==='PLANT'?finderSelection.category:'');
   return <div><SectionHead eyebrow="PLANT" title="식물" desc="관엽화분과 난을 공간과 목적에 맞게 선택할 수 있습니다." />{!category && <div className="category-grid">{(["관엽화분", "동양난", "서양난"] as const).filter(active).map((c) => <button className="product-card" key={c} onClick={() => { selectPage('PLANT',c); smoothTo("plant-detail"); }}><Photo label={c} tone={c === "동양난" || c === "서양난" ? "orchid" : "plant"} /><div className="product-name">{product(c)?.name||c}</div></button>)}</div>}{category && <StepReveal as="div" className="section" id="plant-detail"><button data-step-back className="back-btn" onClick={()=>selectPage('PLANT')}>← 종류 다시 선택</button>{category === '관엽화분'?<OpeningPlant/>:!active(category)?<ManagedNotice id={category}/>:product(category)?.mode==='consult'?<ConsultProduct id={category}/>:category === '동양난'?<ManagedCategoryBranch baseId="동양난" categoryCode="PLANT_ORIENTAL_ORCHID" base={<OrientalOrchid/>}/>:<ManagedCategoryBranch baseId="서양난" categoryCode="PLANT_WESTERN_ORCHID" base={<WesternOrchid/>}/>}</StepReveal>}</div>;
@@ -593,7 +599,7 @@ function LegacyMainPage({ main }: { main: Main }) {
 }
 
 function Footer() {const [policy,setPolicy]=useState('');
-  return <footer className="footer"><b>대전꽃백화점</b><div style={{ marginTop: 8 }}>대표자 : 주현식<br />사업자등록번호 : 305-90-83979<br />통신판매업 신고번호 : 제2023-대전동구-0327호<br />대전광역시 동구 가오동 584 1층 대전꽃백화점<br />T. <a href={'tel:'+cms.settings.phone.replace(/[^+0-9]/g,'')}>{cms.settings.phone}</a><br />E. Daejeonflowershop@gmail.com</div><div className="footer-links"><button onClick={()=>setPolicy('terms')}>이용약관</button><a href="/privacy">개인정보처리방침</a><a href="/refund">취소·환불 안내</a>{policy&&<Policy kind={policy} close={()=>setPolicy('')}/>}
+  return <footer id="home-store-info" className="footer"><b>대전꽃백화점</b><div style={{ marginTop: 8 }}>대표자 : 주현식<br />사업자등록번호 : 305-90-83979<br />통신판매업 신고번호 : 제2023-대전동구-0327호<br />대전광역시 동구 가오동 584 1층 대전꽃백화점<br />T. <a href={'tel:'+cms.settings.phone.replace(/[^+0-9]/g,'')}>{cms.settings.phone}</a><br />E. Daejeonflowershop@gmail.com</div><div className="footer-links"><button onClick={()=>setPolicy('terms')}>이용약관</button><a href="/privacy">개인정보처리방침</a><a href="/refund">취소·환불 안내</a>{policy&&<Policy kind={policy} close={()=>setPolicy('')}/>}
 <External kind="naver" source="푸터">NAVER PLACE</External></div><div style={{ marginTop: 16 }}>© DAEJEON FLOWER DEPARTMENT STORE.</div></footer>;
 }
 
