@@ -69,3 +69,11 @@
  .scale:has(input:checked) figure[data-size] {grid-template-columns:1fr}
  .scale figure img {max-height:340px;object-fit:contain;background:#eae7df}
 }
+.lookTabs {display:flex;gap:5px;margin:12px 0}
+.lookTabs button,.lookCard button {border:1px solid #bfcabb;border-radius:6px;background:white;color:#264432;min-height:44px;font:inherit;cursor:pointer}
+.lookTabs button {flex:1;font-size:14px;padding:5px}
+.lookTabs [aria-pressed=true],.lookCard button {background:#2d4c38;color:white}
+.lookCard {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:14px}
+.lookCard img {width:100%;border-radius:8px;aspect-ratio:3/4;object-fit:cover}
+.lookCard p {font-size:15px;line-height:1.55}
+.lookCard button {padding:8px 12px}

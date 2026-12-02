@@ -6,7 +6,8 @@ import {DateInput} from './korean-calendar';
 import {useMemberOrderPrefill} from './member-order-prefill';
 import {PhoneInput} from './phone-input';
 import {createStoreHistory,lastVisibleStepBack} from './store-history';
-import {graduationSelection} from './graduation';
+import {GraduationOrderGallery} from './graduation-order-gallery';
+import {outfitRequest,graduationSelection} from './graduation';
 import {GraduationPopup} from './graduation-home';
 import {homeHeroImages} from './home-hero-assets';
 import {StoreImage} from './store-image';
@@ -74,7 +75,7 @@ function readStoreLink(search:string):{route:Route;finder:any;gift:any}{
  if(main&&(shareMain.includes(main)||categoryNodes(cms).some(n=>n.code===main&&n.code.startsWith('CAT_')))){
   const finder=sharedSelection(main,detail||'');
   const graduation = main==='FLOWER' && finder?.category==='꽃다발' && q.get('from')==='graduation';
-  const gift = main==='FLOWER' && finder?.category ? {product:finder.category, ...(graduation ? {graduation:true,...graduationSelection(q)} : {})} : null;
+  const gift = main==='FLOWER' && finder?.category ? {product:finder.category, ...(graduation ? {graduation:true,request:outfitRequest(q.get('look')),...graduationSelection(q)} : {})} : null;
   return {route:{kind:'main',main},finder,gift};
  }
  return {route:occasion&&shareOccasions.includes(occasion)?{kind:'occasion',occasion:occasion as Occasion}:{kind:'home'},finder:null,gift:null};
@@ -311,9 +312,9 @@ function StoreHome({navigate,consult,active=true}:any){return <>
 <section className="section receive-guide"><SectionHead title="받는 순간까지, 먼저 확인하세요."/><details><summary>오늘 받을 수 있나요?</summary><p>당일 제작과 수령 가능 여부는 재고·주문 상황에 따라 달라집니다. 일정이 급하다면 결제 전에 상담해주세요.</p><button className="soft-btn" onClick={consult}>날짜·시간 상담하기</button></details><details><summary>픽업과 배송은 어떻게 다른가요?</summary><p>S는 가오동 매장 픽업 전용입니다. 픽업은 {cms.settings.pickupAllDay?'24시간':`${cms.settings.pickupStart}부터 ${cms.settings.pickupEnd}까지`} 가능합니다. M 이상은 픽업·배송을 선택할 수 있어요. 배송비는 주소 확인 후 안내합니다.</p></details><details><summary>사진과 같은 꽃으로 만들어지나요?</summary><p>제작사진은 참고 예시입니다. 꽃 종류와 구성은 계절·입고 상황에 따라 달라질 수 있어요. 꼭 필요한 꽃이나 색상은 사전에 상담해주세요.</p></details><details><summary>선물할 때 추가로 준비할 것이 있나요?</summary><p>카드 메시지를 남길 수 있어요. 꽃다발 쇼핑백은 선택 시 2,000원이 추가됩니다. 부재중 배송을 원하실 경우 쇼핑백을 선택해주세요.</p></details></section>
 <section className="section class-teaser"><div><div className="section-label">함께 만드는 시간</div><h2>선물하는 마음을,<br/>직접 꽃으로 만들어보세요.</h2><p>꽃다발 · 꽃바구니 · 식물 심기<br/>무엇을 배울지 몰라도 상담할 수 있어요.</p><button className="soft-btn" onClick={()=>navigate({kind:'main',main:'FLOWER CLASS'})}>실제 수업 모습 보기 →</button></div></section>
 <StoreLocation/></div></>}
-function PickupOrder({ title, price, size, requestPlaceholder = "요청사항이 있다면 작성해주세요.", allowCard = true, selectedStyle, sku, customization }: { sku?:any;customization?:any;selectedStyle?:string; title: string; price: number | null; size?: Size; requestPlaceholder?: string; allowCard?: boolean }) {
+function PickupOrder({ title, price, size, requestPlaceholder = "요청사항이 있다면 작성해주세요.", allowCard = true, selectedStyle, sku, customization, graduationEntry=false, initialRequest="" }: { graduationEntry?:boolean;initialRequest?:string;sku?:any;customization?:any;selectedStyle?:string; title: string; price: number | null; size?: Size; requestPlaceholder?: string; allowCard?: boolean }) {
   const [mode, setMode] = useState<PickupMode>(size === "S" ? "픽업" : "");
-  const [name, setName] = useState(""); const [phone, setPhone] = useState(""); const [date, setDate] = useState(""); const [time, setTime] = useState(""); const [detail, setDetail] = useState(""); const [receiver, setReceiver] = useState(""); const [receiverPhone, setReceiverPhone] = useState(""); const [request, setRequest] = useState(""); const [card, setCard] = useState(""); const [privacy, setPrivacy] = useState(false);
+  const [name, setName] = useState(""); const [phone, setPhone] = useState(""); const [date, setDate] = useState(""); const [time, setTime] = useState(""); const [detail, setDetail] = useState(""); const [receiver, setReceiver] = useState(""); const [receiverPhone, setReceiverPhone] = useState(""); const [request, setRequest] = useState(initialRequest); const [card, setCard] = useState(""); const [privacy, setPrivacy] = useState(false);
   useMemberOrderPrefill(setName,setPhone);
   const [bag,setBag]=useState(false);const flowId=useId();
   const [destination,setDestination]=useState(emptyDestination);
@@ -321,7 +322,7 @@ function PickupOrder({ title, price, size, requestPlaceholder = "요청사항이
   const address=deliveryArea&&detail.trim()?daejeonAddress(deliveryArea,detail):'';
   const isBouquet=!!sku?.product&&productCategory(product(sku.product)||{})?.code==='FLOWER_BOUQUET';
   const total=price ? price+(isBouquet&&bag?2000:0) : null;
-  useEffect(()=>{if(size==="S"){setMode("픽업");smoothTo(`${title}-form`)}},[size,title]);
+  useEffect(()=>{if(size==="S"){setMode("픽업");if(!graduationEntry)smoothTo(`${title}-form`)}},[size,title]);
   const ready = !!(mode && name && phone && date && time && (mode !== "픽업" || pickupTimes.includes(time)) && (mode === "픽업" || (address && receiver.trim() && /^0\d{8,10}$/.test(receiverPhone.replace(/\D/g,'')))) && price);
   return <section className="section" data-quick-receive id={`${title}-receive`}><SectionHead eyebrow="ORDER" title="수령 방법" desc={size === "S" ? "S 사이즈는 매장 픽업 전용 상품입니다." : "픽업 또는 배송을 선택해주세요."} />
     {isBouquet&&<label className={`bag-option ${bag?'selected':''}`}><input type="checkbox" checked={bag} onChange={e=>setBag(e.target.checked)}/><span><b>쇼핑백 추가 <strong>+2,000원</strong></b><small>꽃다발을 담아 전달할 쇼핑백이 필요하신가요?</small></span></label>}
@@ -340,11 +341,11 @@ function FlowerPage(){const selectPage=useContext(PageSelection);const showVase=
 function FlowerOrder({product}:any){
  useEffect(()=>{
    if (!giftIntent?.graduation) return;
-   const target = giftIntent.size && giftIntent.style ? 'flower-gallery' : 'flower-size';
+   const target = giftIntent.size && giftIntent.style ? 'graduation-order-photos' : 'flower-size';
    const timer=goToStep(target);
    return ()=>clearTimeout(timer);
  },[]);
-const [style,setStyle]=useState<FlowerStyle|''>(giftIntent?.style||'');const [size,setSize]=useState<Size|''>(giftIntent?.size||'');const price=style&&size?priceOf(product,style,size):null;const sizes:Size[]=[...new Set(cms.products.find((p:any)=>p.id===product)?.variants.filter((v:any)=>v.active).map((v:any)=>v.size))] as Size[];return <div className="intent-order"><ProductIntro id={product}/>{['꽃다발','꽃바구니'].includes(product)&&<SizePhotoGallery product={product}/>}<SectionHead title={product} desc="원하는 크기와 예산을 먼저 정하고, 제작 스타일을 골라주세요."/>{size&&<button data-step-back className="back-btn" onClick={()=>{setSize('');setStyle('')}}>← 크기 다시 선택</button>}{style&&<button data-step-back className="back-btn" onClick={()=>setStyle('')}>← 스타일 다시 선택</button>}<div className="order-steps"><span className={!size?'active':''}>1 크기·예산</span><span className={size&&!style?'active':''}>2 스타일</span><span className={style&&size?'active':''}>3 수령·요청</span></div>
+const [style,setStyle]=useState<FlowerStyle|''>(giftIntent?.style||'');const [size,setSize]=useState<Size|''>(giftIntent?.size||'');const price=style&&size?priceOf(product,style,size):null;const sizes:Size[]=[...new Set(cms.products.find((p:any)=>p.id===product)?.variants.filter((v:any)=>v.active).map((v:any)=>v.size))] as Size[];return <div className="intent-order">{giftIntent?.graduation&&style&&size&&<GraduationOrderGallery key={style+size} style={style} size={size} onChange={setSize}/>}<ProductIntro id={product}/>{['꽃다발','꽃바구니'].includes(product)&&<SizePhotoGallery product={product}/>}<SectionHead title={product} desc="원하는 크기와 예산을 먼저 정하고, 제작 스타일을 골라주세요."/>{size&&<button data-step-back className="back-btn" onClick={()=>{setSize('');setStyle('')}}>← 크기 다시 선택</button>}{style&&<button data-step-back className="back-btn" onClick={()=>setStyle('')}>← 스타일 다시 선택</button>}<div className="order-steps"><span className={!size?'active':''}>1 크기·예산</span><span className={size&&!style?'active':''}>2 스타일</span><span className={style&&size?'active':''}>3 수령·요청</span></div>
 {style&&!size&&<div className="notice selected-style-notice"><b>{style}</b><p>이 스타일로 제작할 꽃다발의 크기를 골라주세요. 스타일은 다음 단계에서 변경할 수 있어요.</p></div>}
 <section id="flower-size" className="section compact"><SectionHead title="어느 정도의 선물을 생각하세요?" desc="크기가 마음의 크기를 뜻하지는 않아요. 건네는 상황과 예산에 맞춰 골라주세요."/><div className="intent-size-grid">{sizes.map(s=><button className={`size-card ${size===s?'selected':''}`} key={s} onClick={()=>{setSize(s);smoothTo(style?'flower-gallery':'flower-style')}}><div className="size-name">{variantLabel(product,s)}</div><b>{sizeMeaning[s]}</b>{<div className="dual-price"><span>대전꽃백화점 <strong>{won(priceOf(product,'대전꽃백화점 스타일',s))}</strong></span><span>바이닐 <strong>{won(priceOf(product,'바이닐 스타일',s))}</strong></span></div>}<small>{s==='S'?'매장 픽업 전용':'픽업 / 배송'}</small></button>)}</div><p className="honest-note">상품 가격 기준 · 배송비는 주소 확인 후 안내 · 꽃다발 쇼핑백 선택 시 +2,000원</p></section>
 
@@ -354,7 +355,7 @@ const [style,setStyle]=useState<FlowerStyle|''>(giftIntent?.style||'');const [si
     onSelect={next=>{setStyle(next);smoothTo('flower-gallery')}}/>
   <External>스타일 선택 도움받기 →</External>
 </StepReveal>}
-{style&&size&&<StepReveal as="section" className="section" id="flower-gallery"><SectionHead title="선택한 상품" desc="선택 내용을 확인하고 수령 방법과 요청사항을 남겨주세요."/><div className="summary"><div className="summary-row"><span>선택한 상품</span><b>{product} {size}</b></div><div className="summary-row"><span>제작 스타일</span><b>{style}</b></div><div className="summary-total">{won(price)}</div><p className="honest-note">꽃 종류와 구성은 계절·입고 상황에 따라 달라질 수 있어요.</p></div><PickupOrder sku={{product:product,style,size}} selectedStyle={style} title={`${product}-${size}`} price={price} size={size} requestPlaceholder="예: 엄마 생신 선물이에요. 분홍빛으로 부탁드려요. 꽃 이름은 몰라도 괜찮아요."/></StepReveal>}</div>}
+{style&&size&&<StepReveal as="section" className="section" id="flower-gallery"><SectionHead title="선택한 상품" desc="선택 내용을 확인하고 수령 방법과 요청사항을 남겨주세요."/><div className="summary"><div className="summary-row"><span>선택한 상품</span><b>{product} {size}</b></div><div className="summary-row"><span>제작 스타일</span><b>{style}</b></div><div className="summary-total">{won(price)}</div><p className="honest-note">꽃 종류와 구성은 계절·입고 상황에 따라 달라질 수 있어요.</p></div><PickupOrder graduationEntry={!!giftIntent?.graduation} initialRequest={giftIntent?.graduation?giftIntent.request:undefined} sku={{product:product,style,size}} selectedStyle={style} title={`${product}-${size}`} price={price} size={size} requestPlaceholder="예: 엄마 생신 선물이에요. 분홍빛으로 부탁드려요. 꽃 이름은 몰라도 괜찮아요."/></StepReveal>}</div>}
 
 const flowerStyleSummaries: Record<FlowerStyle, { florist: string; description: string }> = {
   '대전꽃백화점 스타일': { florist: '임나혜 · 화훼장식기사', description: '풍성하고 단정한 구성' },

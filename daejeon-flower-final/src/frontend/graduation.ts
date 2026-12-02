@@ -26,3 +26,14 @@ export function graduationSelection(query:URLSearchParams) {
   const card = style?.cards.find(item => item.size === query.get('size'));
   return style && card ? {style:style.name, size:card.size} : {};
 }
+
+export const outfitColors = [
+  {id:'gown', outfit:'검정·남색 가운', color:'크림·연분홍', image:'/graduation/vinyl-m.webp', caption:'어두운 가운 위에 밝은 꽃잎의 윤곽이 또렷하게 보여요.'},
+  {id:'uniform', outfit:'교복·짙은 재킷', color:'노랑·살구', image:'/graduation/classic-s.webp', caption:'짙은 재킷에 따뜻한 노랑을 더하면 얼굴 옆이 한결 화사해 보여요.'},
+  {id:'light', outfit:'아이보리·밝은 옷', color:'진분홍·보라', image:'/graduation/purple.webp', caption:'밝은 옷에는 보라색 꽃으로 포인트를 주면 꽃과 옷의 경계가 선명해져요.'},
+] as const;
+
+export function outfitRequest(id:string|null) {
+  const look = outfitColors.find(item=>item.id===id);
+  return look ? look.outfit+'에 어울리는 '+look.color+' 계열을 원해요.' : '';
+}
