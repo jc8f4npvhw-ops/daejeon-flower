@@ -1,0 +1,11 @@
+dialog.graduation-popup {position:fixed;inset:0;margin:auto;padding:0;width:min(88vw,380px);max-height:88dvh;border:0;border-radius:14px;color:#293e32;background:#fcfaf5;box-shadow:0 16px 65px #10221b55;overflow:auto}
+.graduation-popup::backdrop {background:#13251de0}
+.graduation-popup article {position:relative}
+.graduation-popup article>img {display:block;width:100%;height:clamp(110px,33dvh,295px);object-fit:cover;object-position:center 37%}
+.graduation-popup article>div {padding:19px 22px 22px}
+.graduation-popup h2 {margin:0;font:700 27px Georgia,Batang,serif}
+.graduation-popup p {font-size:15px;line-height:1.5;margin:8px 0 16px}
+.graduation-popup a,.intent-hero-copy .grad-book {display:inline-flex;min-height:46px;gap:18px;align-items:center;padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:700}
+.graduation-popup a {color:white;background:#284d38}
+.intent-hero-copy .grad-book {color:#21392b;background:#fffaf1}
+.graduation-popup .grad-close {position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;border:0;color:#21392b;background:#fff;font-size:27px;line-height:1}
