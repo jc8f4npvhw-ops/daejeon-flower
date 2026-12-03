@@ -1,29 +1,29 @@
 import s from './graduation.module.css';
 
 const sizes = [
-  {label:'S', image:'held-s', mask:s.sizeSmall},
-  {label:'M', image:'vinyl-m', mask:s.sizeMedium},
-  {label:'L', image:'purple', mask:s.sizeLarge},
-  {label:'XL', image:'vinyl-xl', mask:s.sizeExtraLarge},
+  {label:'S', scale:s.sizeSmall},
+  {label:'M', scale:s.sizeMedium},
+  {label:'L', scale:s.sizeLarge},
+  {label:'XL', scale:s.sizeExtraLarge},
 ];
 
 export function SizeComparison() {
   return <section id="held" className={s.story} aria-labelledby="graduation-size-title">
     <h2 id="graduation-size-title">한눈에 보는 꽃다발 크기</h2>
-    <p>같은 키의 인물에 바이닐 스타일 제작사진을 나란히 놓았어요.</p>
+    <p>같은 자세로 들었을 때 꽃다발이 몸에 비해 얼마나 커지는지 살펴보세요.</p>
     <figure className={s.sizeComparison}>
       <div className={s.sizeRow}>
-        {sizes.map(({label,image,mask})=><div key={label} className={s.sizeExample}>
+        {sizes.map(({label,scale})=><div key={label} className={s.sizeExample}>
           <div className={s.sizePose}>
             <svg viewBox="0 0 80 180" aria-hidden="true">
-              <path d="M29 22c0-9 4-14 11-14s11 5 11 14c0 7-3 11-7 13v5l12 5c4 2 5 7 6 12l4 22-4 14-7-2 3-13-5-14-5 16 8 22 11 28c-5 3-12 5-19 6l-3 30 5 8c1 3-3 5-7 3l-6-7-3-33-4-1-2 28 2 9c0 4-5 4-8 1l-3-9 2-31c-7-1-11-2-15-5l11-27 9-22-4-16-5 15 4 13-6 3-6-15 5-23c1-6 3-9 7-11l12-5v-5c-4-2-7-7-7-13Z"/>
+              <path d="M40 3c-6 0-10 5-10 12 0 6 3 10 6 12v5l-13 5c-3 1-5 5-6 9l-4 24c-1 5 1 9 5 11l13 7 4-6-13-10 5-20 2 22-3 14 2 33 3 44-4 7c-1 2 0 4 3 4h9l1-6-1-46 1-18 3 18 2 46v6h10c3 0 4-2 2-4l-4-7 1-44 1-33-4-14 2-22 5 20-13 10 4 6 13-7c4-2 6-6 5-11l-4-24c-1-4-3-8-6-9l-13-5v-5c3-2 6-6 6-12 0-7-4-12-10-12Z"/>
             </svg>
-            <img className={mask} src={'/graduation/'+image+'.webp'} alt={label+' 실제 제작 꽃다발'} width={1050} height={1400} loading="lazy"/>
+            <img className={scale} src="/graduation/size-guide-bouquet.webp" alt="" loading="lazy"/>
           </div>
           <strong>{label}</strong>
         </div>)}
       </div>
-      <figcaption className={s.footnote}>실제 제작사진을 사용한 상대 크기 예시예요. 제작할 때 꽃과 포장에 따라 크기가 달라질 수 있어요.</figcaption>
+      <figcaption className={s.footnote}>같은 꽃다발 이미지의 비율을 유지해 비교한 예시예요. 실제 크기는 꽃과 포장에 따라 달라질 수 있어요.</figcaption>
     </figure>
   </section>;
 }
