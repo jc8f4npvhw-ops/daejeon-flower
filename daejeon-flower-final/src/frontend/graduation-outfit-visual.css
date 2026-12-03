@@ -1,9 +1,31 @@
-.graduation-outfit-visual {position:relative;overflow:hidden;width:100%;aspect-ratio:2/3;border-radius:9px;background:#e8dfd3;isolation:isolate}
-.graduation-outfit-visual img.outfit-portrait {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
-.graduation-outfit-visual img.outfit-bouquet {position:absolute;left:29%;top:20%;width:42%;height:25%;object-fit:contain;object-position:center;filter:drop-shadow(2px 5px 5px #221a1740)}
-.graduation-outfit-visual img.outfit-default-bouquet {left:28%;top:19%;width:44%;height:28%;object-fit:fill}
-.outfit-gown .outfit-default-bouquet {clip-path:polygon(12% 23%,25% 17%,23% 13%,35% 15%,49% 0%,56% 17%,66% 8%,65% 22%,78% 18%,99% 51%,88% 58%,74% 61%,68% 73%,61% 78%,62% 92%,49% 100%,43% 91%,36% 89%,22% 84%,28% 71%,21% 68%,17% 64%,10% 59%,5% 51%,6% 35%)}
-.outfit-uniform .outfit-default-bouquet {clip-path:polygon(0 15%,24% 17%,34% 20%,38% 8%,47% 7%,54% 16%,63% 15%,64% 24%,76% 24%,83% 30%,84% 38%,99% 42%,83% 51%,74% 56%,63% 63%,57% 67%,52% 75%,43% 72%,41% 67%,31% 65%,24% 59%,21% 54%,12% 50%)}
-.graduation-outfit-visual.outfit-uniform img.outfit-default-bouquet {top:17%;height:34%}
-.outfit-light .outfit-default-bouquet {clip-path:polygon(0 27%,8% 20%,14% 12%,26% 14%,37% 10%,47% 7%,55% 15%,60% 11%,67% 14%,74% 11%,85% 16%,90% 22%,98% 25%,100% 38%,92% 44%,91% 52%,85% 57%,86% 66%,92% 72%,79% 73%,91% 80%,76% 87%,69% 84%,67% 95%,59% 99%,45% 91%,34% 93%,32% 84%,27% 85%,19% 77%,15% 71%,10% 65%,16% 55%,10% 48%,7% 44%,2% 40%)}
-@media(max-width:520px){#outfit [class*="lookCard"] {grid-template-columns:1fr} #outfit .graduation-outfit-visual {max-width:360px;margin-inline:auto}}
+.graduation-outfit-visual {
+  position:relative;
+  overflow:hidden;
+  width:100%;
+  aspect-ratio:2/3;
+  border-radius:9px;
+  background:#e8dfd3;
+  isolation:isolate;
+}
+.graduation-outfit-visual img.outfit-portrait {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  object-position:center;
+}
+.graduation-outfit-visual img.outfit-bouquet {
+  position:absolute;
+  left:19%;
+  top:13%;
+  width:62%;
+  height:37%;
+  object-fit:contain;
+  object-position:center bottom;
+  filter:drop-shadow(2px 5px 5px #221a1740);
+}
+@media(max-width:520px) {
+  #outfit [class*="lookCard"] {grid-template-columns:1fr}
+  #outfit .graduation-outfit-visual {max-width:360px;margin-inline:auto}
+}

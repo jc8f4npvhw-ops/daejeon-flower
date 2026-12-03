@@ -43,32 +43,16 @@
 .shortcuts a {display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:650}
 .story,.makers {padding:34px 6%;scroll-margin-top:12px}
 .story h2,.makers h2 {margin:0;font:700 clamp(23px,5vw,31px)/1.35 Georgia,Batang,serif;letter-spacing:-.04em}
-.story>p,.makers p,.scale p,.pickup p {font-size:15px;line-height:1.65}
+.story>p,.makers p,.pickup p {font-size:15px;line-height:1.65}
 .story>p,.makers>p {margin:9px 0 17px}
-.scale {min-width:0;padding:0;border:0;margin:0}
-.scale legend {font-size:14px;font-weight:650;margin-bottom:7px;padding:0}
-.switches {display:flex;width:100%;gap:5px;margin-bottom:12px}
-.switches label {position:relative;flex:1;cursor:pointer}
-.switches input {position:absolute;opacity:0}
-.switches span {display:grid;place-items:center;min-height:44px;background:#eeeee6;border-radius:5px;font-weight:bold}
-.switches input:checked+span {background:#284736;color:white}
-.switches input:focus-visible+span {outline:3px solid #b96b2b;outline-offset:2px}
-.scale figure {display:none;margin:0;border:1px solid #d8d9ce;border-radius:9px;overflow:hidden;background:#fff}
-.scale:has(input[value=S]:checked) figure[data-size=S],.scale:has(input[value=M]:checked) figure[data-size=M],.scale:has(input[value=L]:checked) figure[data-size=L] {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
-.scale figure img {width:100%;height:auto;display:block}
-.scale figcaption {padding:clamp(10px,3vw,24px)}
-.scale small,.makers small,.footnote {font-size:13px;color:#526456}
-.scale h3,.makers h3 {margin:6px 0;font-size:19px;line-height:1.4}
-.scale p,.makers article p {margin:6px 0}
+.makers small,.footnote {font-size:13px;color:#526456}
+.makers h3 {margin:6px 0;font-size:19px;line-height:1.4}
+.makers article p {margin:6px 0}
 .footnote {display:block;margin:10px 0 0;line-height:1.6}
 .makers {background:#e9ede4}
 .makers article {display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:start;padding-top:15px;margin-top:15px;border-top:1px solid #bdc6b8}
 .makers article img {width:64px;height:64px;object-fit:cover;border-radius:50%}
 .makers article h3 {margin-top:0}
-@media(max-width:420px) {
- .scale:has(input:checked) figure[data-size] {grid-template-columns:1fr}
- .scale figure img {max-height:340px;object-fit:contain;background:#eae7df}
-}
 .lookTabs {display:flex;gap:5px;margin:12px 0}
 .lookTabs button,.lookCard button {border:1px solid #bfcabb;border-radius:6px;background:white;color:#264432;min-height:44px;font:inherit;cursor:pointer}
 .lookTabs button {flex:1;font-size:14px;padding:5px}
@@ -76,3 +60,14 @@
 .lookCard {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:14px}
 .lookCard p {font-size:15px;line-height:1.55}
 .lookCard button {padding:8px 12px}
+.sizeComparison {margin:0;padding:clamp(9px,3vw,20px);background:#f2edeb;border:1px solid #e6dcd5;border-radius:12px}
+.sizeRow {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(3px,1.5vw,12px)}
+.sizeExample {min-width:0;text-align:center}
+.sizeExample strong {display:block;margin-top:8px;font:700 clamp(15px,4vw,22px)/1.2 Georgia,serif}
+.sizePose {position:relative;aspect-ratio:1/1.95}
+.sizePose svg {position:absolute;left:50%;height:100%;width:100%;transform:translateX(-50%);fill:#aba19d}
+.sizePose img {position:absolute;left:50%;height:auto;aspect-ratio:3/4;object-fit:contain;transform:translateX(-50%);bottom:var(--stem);width:var(--flower)}
+.sizeSmall {--flower:40%;--stem:45%;clip-path:polygon(16% 16%,33% 18%,47% 24%,67% 20%,75% 25%,76% 32%,84% 37%,77% 48%,71% 55%,61% 61%,55% 65%,56% 82%,48% 84%,45% 76%,36% 74%,31% 81%,28% 74%,26% 64%,21% 54%,18% 45%,14% 37%,10% 32%)}
+.sizeMedium {--flower:58%;--stem:42%;clip-path:polygon(12% 23%,25% 17%,23% 13%,35% 15%,49% 0%,56% 17%,66% 8%,65% 22%,78% 18%,99% 51%,88% 58%,74% 61%,68% 73%,61% 78%,62% 92%,49% 100%,43% 91%,36% 89%,22% 84%,28% 71%,21% 68%,17% 64%,10% 59%,5% 51%,6% 35%)}
+.sizeLarge {--flower:79%;--stem:40%;clip-path:polygon(0 27%,8% 20%,14% 12%,26% 14%,37% 10%,47% 7%,55% 15%,60% 11%,67% 14%,74% 11%,85% 16%,90% 22%,98% 25%,100% 38%,92% 44%,91% 52%,85% 57%,86% 66%,92% 72%,79% 73%,91% 80%,76% 87%,69% 84%,67% 95%,59% 99%,45% 91%,34% 93%,32% 84%,27% 85%,19% 77%,15% 71%,10% 65%,16% 55%,10% 48%,7% 44%,2% 40%)}
+.sizeExtraLarge {--flower:100%;--stem:39%;clip-path:polygon(0 24%,11% 19%,28% 20%,43% 21%,50% 17%,66% 21%,82% 21%,90% 16%,97% 26%,99% 43%,95% 50%,87% 61%,80% 68%,70% 76%,68% 87%,63% 95%,55% 95%,47% 99%,38% 98%,34% 89%,32% 78%,24% 70%,16% 64%,10% 51%,4% 43%)}
