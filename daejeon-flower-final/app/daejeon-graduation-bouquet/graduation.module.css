@@ -67,7 +67,7 @@
 .sizePose {position:relative;aspect-ratio:1/2.25}
 .sizePose svg {position:absolute;left:50%;height:100%;width:100%;transform:translateX(-50%);fill:#aba19d}
 .sizePose img {position:absolute;left:50%;height:auto;object-fit:contain;transform:translateX(-50%);bottom:43%;width:var(--bouquet-width)}
-.sizeSmall {--bouquet-width:39%}
-.sizeMedium {--bouquet-width:56%}
-.sizeLarge {--bouquet-width:74%}
+.sizeSmall {--bouquet-width:48%}
+.sizeMedium {--bouquet-width:64%}
+.sizeLarge {--bouquet-width:80%}
 .sizeExtraLarge {--bouquet-width:89%}
