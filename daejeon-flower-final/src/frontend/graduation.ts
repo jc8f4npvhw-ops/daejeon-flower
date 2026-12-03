@@ -37,3 +37,5 @@ export function outfitRequest(id:string|null) {
   const look = outfitColors.find(item=>item.id===id);
   return look ? look.outfit+'에 어울리는 '+look.color+' 계열을 원해요.' : '';
 }
+
+export const outfitPhotoKey = (id:string) => 'graduation-outfit-cutout:'+id;

@@ -6,7 +6,6 @@ import {DateInput} from './korean-calendar';
 import {useMemberOrderPrefill} from './member-order-prefill';
 import {PhoneInput} from './phone-input';
 import {createStoreHistory,lastVisibleStepBack} from './store-history';
-import {GraduationOrderGallery} from './graduation-order-gallery';
 import {outfitRequest,graduationSelection} from './graduation';
 import {GraduationPopup} from './graduation-home';
 import {homeHeroImages} from './home-hero-assets';
@@ -341,11 +340,13 @@ function FlowerPage(){const selectPage=useContext(PageSelection);const showVase=
 function FlowerOrder({product}:any){
  useEffect(()=>{
    if (!giftIntent?.graduation) return;
-   const target = giftIntent.size && giftIntent.style ? 'graduation-order-photos' : 'flower-size';
-   const timer=goToStep(target);
+   const target = giftIntent.size && giftIntent.style ? 'flower-photo-guide' : 'flower-size';
+   const timer=target==='flower-photo-guide'
+     ? window.setTimeout(()=>document.querySelector('#flower-photo-guide header')?.scrollIntoView({block:'nearest',behavior:reduceMotion()?'auto':'smooth'}),100)
+     : goToStep(target);
    return ()=>clearTimeout(timer);
  },[]);
-const [style,setStyle]=useState<FlowerStyle|''>(giftIntent?.style||'');const [size,setSize]=useState<Size|''>(giftIntent?.size||'');const price=style&&size?priceOf(product,style,size):null;const sizes:Size[]=[...new Set(cms.products.find((p:any)=>p.id===product)?.variants.filter((v:any)=>v.active).map((v:any)=>v.size))] as Size[];return <div className="intent-order">{giftIntent?.graduation&&style&&size&&<GraduationOrderGallery key={style+size} style={style} size={size} onChange={setSize}/>}<ProductIntro id={product}/>{['꽃다발','꽃바구니'].includes(product)&&<SizePhotoGallery product={product}/>}<SectionHead title={product} desc="원하는 크기와 예산을 먼저 정하고, 제작 스타일을 골라주세요."/>{size&&<button data-step-back className="back-btn" onClick={()=>{setSize('');setStyle('')}}>← 크기 다시 선택</button>}{style&&<button data-step-back className="back-btn" onClick={()=>setStyle('')}>← 스타일 다시 선택</button>}<div className="order-steps"><span className={!size?'active':''}>1 크기·예산</span><span className={size&&!style?'active':''}>2 스타일</span><span className={style&&size?'active':''}>3 수령·요청</span></div>
+const [style,setStyle]=useState<FlowerStyle|''>(giftIntent?.style||'');const [size,setSize]=useState<Size|''>(giftIntent?.size||'');const price=style&&size?priceOf(product,style,size):null;const sizes:Size[]=[...new Set(cms.products.find((p:any)=>p.id===product)?.variants.filter((v:any)=>v.active).map((v:any)=>v.size))] as Size[];return <div className="intent-order"><ProductIntro id={product}/>{['꽃다발','꽃바구니'].includes(product)&&<div id="flower-photo-guide"><SizePhotoGallery product={product}/></div>}<SectionHead title={product} desc="원하는 크기와 예산을 먼저 정하고, 제작 스타일을 골라주세요."/>{size&&<button data-step-back className="back-btn" onClick={()=>{setSize('');setStyle('')}}>← 크기 다시 선택</button>}{style&&<button data-step-back className="back-btn" onClick={()=>setStyle('')}>← 스타일 다시 선택</button>}<div className="order-steps"><span className={!size?'active':''}>1 크기·예산</span><span className={size&&!style?'active':''}>2 스타일</span><span className={style&&size?'active':''}>3 수령·요청</span></div>
 {style&&!size&&<div className="notice selected-style-notice"><b>{style}</b><p>이 스타일로 제작할 꽃다발의 크기를 골라주세요. 스타일은 다음 단계에서 변경할 수 있어요.</p></div>}
 <section id="flower-size" className="section compact"><SectionHead title="어느 정도의 선물을 생각하세요?" desc="크기가 마음의 크기를 뜻하지는 않아요. 건네는 상황과 예산에 맞춰 골라주세요."/><div className="intent-size-grid">{sizes.map(s=><button className={`size-card ${size===s?'selected':''}`} key={s} onClick={()=>{setSize(s);smoothTo(style?'flower-gallery':'flower-style')}}><div className="size-name">{variantLabel(product,s)}</div><b>{sizeMeaning[s]}</b>{<div className="dual-price"><span>대전꽃백화점 <strong>{won(priceOf(product,'대전꽃백화점 스타일',s))}</strong></span><span>바이닐 <strong>{won(priceOf(product,'바이닐 스타일',s))}</strong></span></div>}<small>{s==='S'?'매장 픽업 전용':'픽업 / 배송'}</small></button>)}</div><p className="honest-note">상품 가격 기준 · 배송비는 주소 확인 후 안내 · 꽃다발 쇼핑백 선택 시 +2,000원</p></section>
 

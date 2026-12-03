@@ -74,6 +74,5 @@
 .lookTabs button {flex:1;font-size:14px;padding:5px}
 .lookTabs [aria-pressed=true],.lookCard button {background:#2d4c38;color:white}
 .lookCard {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:14px}
-.lookCard img {width:100%;border-radius:8px;aspect-ratio:3/4;object-fit:cover}
 .lookCard p {font-size:15px;line-height:1.55}
 .lookCard button {padding:8px 12px}
