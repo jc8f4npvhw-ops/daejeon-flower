@@ -169,7 +169,6 @@
   .ot-detail-top {flex-wrap:wrap}
 }
 
-.manager-menu-toggle {display:none}
 .ot-today .ot-toolbar,.ot-today .ot-quick-filters {display:flex;justify-content:space-between;align-items:center;gap:8px}
 .ot-today .ot-toolbar {margin-bottom:8px}
 .ot-today .ot-toolbar time {font-weight:700}
@@ -211,8 +210,6 @@
 }
 .ot-modal-backdrop:has(~.ap-backdrop .admin-order-sheet),body:has(.admin-order-sheet) .ot-modal-backdrop {z-index:6100}
 @media(max-width:700px) {
- .manager-today:not(.manager-menu-open) .m-sidebar {display:none}
- .manager-today .manager-menu-toggle {display:inline-flex;align-items:center;justify-content:center;min-height:44px}
  .manager-today .m-header {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 0;margin-bottom:8px}
  .manager-today .m-header h1 {font-size:23px;margin:0}
  .manager-today .m-header small {display:none}
