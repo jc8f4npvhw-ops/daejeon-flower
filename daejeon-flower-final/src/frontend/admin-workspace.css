@@ -168,3 +168,66 @@
   .admin-order-contacts {grid-template-columns:1fr}
   .ot-detail-top {flex-wrap:wrap}
 }
+
+.manager-menu-toggle {display:none}
+.ot-today .ot-toolbar,.ot-today .ot-quick-filters {display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ot-today .ot-toolbar {margin-bottom:8px}
+.ot-today .ot-toolbar time {font-weight:700}
+.ot-today .ot-tabs {margin:0 0 8px}
+.ot-today .ot-quick-filters {margin-bottom:12px}
+.ot-quick-filters > div {display:flex;gap:5px}
+.ot-today .ot-quick-filters button,.ot-today .ot-toolbar button,.ot-today .ot-empty button {
+  min-height:44px;padding:6px 10px;font-size:14px;border:1px solid #d5dfd4;border-radius:8px;background:white;color:#294235
+}
+.ot-today .ot-quick-filters button[aria-pressed="true"] {background:#e8f0e5;color:#25422e;border-color:#9fb19b;font-weight:700}
+.ot-today .ot-quick-search {width:100%;padding:9px 12px;margin-bottom:10px;border:1px solid #aebbab;border-radius:8px;font-size:16px}
+.ot-today .ot-workspace {gap:16px}
+.ot-today .ot-order {
+ display:flex;align-items:stretch;flex-direction:column;gap:5px;text-align:left;padding:12px;
+ min-height:0;width:100%;margin-bottom:8px;border:1px solid #dbe4d9;border-radius:10px;background:#fff
+}
+.ot-today .ot-order.selected {border-color:#597f62;background:#f6faf5}
+.ot-row-top,.ot-row-customer {display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap}
+.ot-row-top strong {font-size:18px;color:#253e30}
+.ot-row-mode {font-size:12px;border-radius:5px;padding:3px 5px;background:#e7ebe6;font-weight:700}
+.ot-row-mode[data-mode="픽업"] {background:#e3efdf;color:#235238}
+.ot-row-mode[data-mode="배송"] {background:#e1edf8;color:#204e75}
+.ot-row-top small {margin-left:auto;color:#526255;font-size:12px}
+.ot-row-product {font-size:17px;line-height:1.4}
+.ot-row-customer {font-size:14px;color:#4a6052}
+.ot-row-customer b {background:#fae9ba;color:#664912;border-radius:5px;padding:2px 6px}
+.ot-row-customer > span:last-child {margin-left:auto;font-size:20px}
+.ot-empty {text-align:center;padding:18px 4px}
+.ot-empty p {margin:0 0 6px;font-size:15px}
+.ot-quotes {border:1px solid #ead7ae;background:#fff9ed;border-radius:8px;margin-bottom:10px;padding:8px 10px}
+.ot-quotes summary {cursor:pointer;font-weight:700}
+.admin-order-actions--bottom {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;
+  border-top:1px solid #dce4d9;padding-top:14px;margin-top:18px
+}
+.admin-order-actions--bottom > button,.admin-order-actions--bottom .ot-cancel {
+  display:block;box-sizing:border-box;width:100%;height:64px;min-height:64px;margin:0;
+  padding:7px 5px;font-size:clamp(13px,3.6vw,16px);line-height:1.25;white-space:normal;text-align:center
+}
+.ot-modal-backdrop:has(~.ap-backdrop .admin-order-sheet),body:has(.admin-order-sheet) .ot-modal-backdrop {z-index:6100}
+@media(max-width:700px) {
+ .manager-today:not(.manager-menu-open) .m-sidebar {display:none}
+ .manager-today .manager-menu-toggle {display:inline-flex;align-items:center;justify-content:center;min-height:44px}
+ .manager-today .m-header {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 0;margin-bottom:8px}
+ .manager-today .m-header h1 {font-size:23px;margin:0}
+ .manager-today .m-header small {display:none}
+ .manager-readable .manager-today-orders {padding:10px 8px;margin-top:8px}
+ .manager-today .oa-compact {margin:0 0 8px}
+ .manager-today .oa-compact .oa-status {flex-direction:row;align-items:center;gap:5px;padding:3px 8px;border-width:1px;border-radius:8px}
+ .manager-today .oa-compact .oa-status > div {gap:4px}
+ .manager-today .oa-compact .oa-status b {font-size:14px}
+ .manager-today .oa-compact .oa-status span,.manager-today .oa-compact .oa-status small {font-size:12px}
+ .manager-today .oa-compact .oa-status button {min-height:44px;font-size:12px;padding:4px 6px}
+ .manager-today .oa-compact .oa-healthy {display:none}
+ .ot-today .ot-tabs button {min-height:44px;padding:5px;font-size:14px}
+ .ap-backdrop:has(.admin-order-sheet) {align-items:end;padding:0}
+ .admin-order-sheet {width:100%;max-height:92dvh;border-radius:18px 18px 0 0;padding-bottom:env(safe-area-inset-bottom);animation:admin-order-sheet-in .2s ease-out}
+ .admin-order-sheet > header {padding:8px 14px}
+}
+@keyframes admin-order-sheet-in {from {transform:translateY(100%)} to {transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce) {.admin-order-sheet {animation:none}}

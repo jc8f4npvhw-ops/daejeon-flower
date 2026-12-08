@@ -16,7 +16,7 @@ export function AdminPanelDialog({title,onClose,children,className='',initialFoc
   viewport?.addEventListener('resize',resize);
   viewport?.addEventListener('scroll',resize);
   const key=(e:KeyboardEvent)=>{
-   if(document.querySelector('.ac-backdrop'))return;
+   if(document.querySelector('.ac-backdrop')||(ref.current?.classList.contains('admin-order-sheet')&&document.querySelector('.ot-modal-backdrop')))return;
    if(e.key==='Escape'){e.preventDefault();close.current()}
    if(e.key==='Tab'){
     const all=ref.current?.querySelectorAll<HTMLElement>('button:not(:disabled),input:not(:disabled),textarea:not(:disabled),select:not(:disabled),a[href],summary');
