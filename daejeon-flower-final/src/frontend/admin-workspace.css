@@ -110,3 +110,61 @@
   .admin-order-overview {background:white;color:black;break-inside:avoid}
   .admin-order-overview__schedule > strong[data-mode] {background:white;color:black}
 }
+
+/* Keep equal hit areas while making the reservations calendar read like a single surface. */
+.manager-readable .admin-reservations-layout .kc-grid.aw-calendar {
+  gap:2px;
+}
+.manager-readable .admin-reservations-layout .kc-grid.aw-calendar > button {
+  block-size:72px;
+  min-height:72px;
+  background:transparent;
+  border-color:transparent;
+  border-radius:8px;
+  padding:5px 1px;
+  gap:2px;
+}
+.manager-readable .admin-reservations-layout .aw-calendar > button > b {
+  min-width:1.65em;
+  line-height:1.55;
+  border-radius:50%;
+}
+.manager-readable .admin-reservations-layout .aw-calendar > button > small {
+  font-size:clamp(10px,2vw,12px);
+  line-height:1.2;
+  white-space:nowrap;
+}
+.manager-readable .admin-reservations-layout .aw-calendar > button.kc-selected {
+  color:#244b39;
+  background:#edf4eb;
+}
+.manager-readable .admin-reservations-layout .aw-calendar > button.kc-selected > b {
+  color:white;
+  background:#244b39;
+}
+.manager-readable .admin-reservations-layout .aw-calendar > button:not(.kc-selected):hover {
+  background:#f1f5ef;
+}
+.admin-order-actions {display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}
+.admin-order-actions .ot-cancel {
+  width:auto;
+  margin:0;
+  padding:7px 12px;
+  min-height:42px;
+  color:#923c32;
+  border:1px solid #d8aaa4;
+  border-radius:8px;
+  background:#fff7f5;
+}
+.admin-order-actions .ot-cancel:disabled {opacity:.6;cursor:wait}
+.admin-order-cancel p {color:#923c32;font-size:14px}
+.admin-order-contacts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-block:14px}
+.admin-order-contacts > div {background:#f6f7f2;border:1px solid #dce4d9;border-radius:10px;padding:11px;overflow-wrap:anywhere}
+.admin-order-contacts h3 {margin:0 0 5px;font-size:14px;color:#526654}
+.admin-order-contacts strong,.admin-order-contacts span {display:block}
+.admin-order-contacts span {font-size:15px;margin-top:3px}
+.admin-order-contacts__address {grid-column:1/-1}
+@media(max-width:420px) {
+  .admin-order-contacts {grid-template-columns:1fr}
+  .ot-detail-top {flex-wrap:wrap}
+}

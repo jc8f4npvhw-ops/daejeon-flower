@@ -14,7 +14,7 @@ export function AdminOrderOverview({fulfillment, date, time, items}:{
  return <section className="admin-order-overview" aria-label="주문 요약">
    <div className="admin-order-overview__schedule">
      <strong data-mode={fulfillment}>{mode}</strong>
-     <span>{date || '수령일 확인 필요'} <b>{time || '시간 확인 필요'}</b></span>
+     <span>{adminOrderDate(date)} <b>{time || '시간 확인 필요'}</b></span>
    </div>
    {items.length===0 && <p>상품 정보 확인 필요</p>}
    {items.map((item,index)=>{
@@ -29,4 +29,47 @@ export function AdminOrderOverview({fulfillment, date, time, items}:{
      </dl>;
    })}
  </section>;
+}
+
+const fullDate = new Intl.DateTimeFormat('ko-KR',{
+ year:'numeric',month:'long',day:'numeric',weekday:'long',timeZone:'UTC',
+});
+export function adminOrderDate(date?:string) {
+ if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return '수령일 확인 필요';
+ const parsed = new Date(date+'T00:00:00Z');
+ return Number.isNaN(parsed.getTime()) ? '수령일 확인 필요' : fullDate.format(parsed);
+}
+
+export function AdminOrderContacts({order}:{
+ order:{customerName?:string;phone?:string;receiver?:string;receiverPhone?:string;address?:string;fulfillment?:string;ordererHidden?:boolean}
+}) {
+ const {customerName,phone,receiver,receiverPhone,address,fulfillment}=order;
+ const isDelivery=fulfillment==='배송';
+ return <section className="admin-order-contacts" aria-label="주문자·수령 정보">
+   {!order.ordererHidden&&<div><h3>주문자</h3><strong>{customerName||'이름 확인 필요'}</strong><span>{phone||'연락처 확인 필요'}</span></div>}
+   {fulfillment==='픽업'&&<div><h3>픽업 장소</h3><strong>대전꽃백화점 매장</strong></div>}
+   {isDelivery&&<div><h3>받는 분</h3><strong>{receiver||'수령인 확인 필요'}</strong><span>{receiverPhone||'연락처 확인 필요'}</span></div>}
+   {isDelivery&&<div className="admin-order-contacts__address"><h3>배송지</h3><strong>{address||'배송지 확인 필요'}</strong></div>}
+ </section>;
+}
+
+export function AdminOrderCancel({onCancel}: {onCancel:()=>Promise<boolean>}) {
+ const [pending,setPending]=React.useState(false);
+ const [error,setError]=React.useState('');
+ const running=React.useRef(false);
+ async function cancel() {
+   if (running.current) return;
+   running.current=true;
+   setPending(true);
+   setError('');
+   try { await onCancel(); }
+   catch (cause) { setError(cause instanceof Error ? cause.message : '취소 처리 결과를 확인해주세요.'); }
+   finally { running.current=false;setPending(false); }
+ }
+ return <div className="admin-order-cancel">
+   <button type="button" className="ot-cancel" disabled={pending} onClick={cancel}>
+     {pending?'취소 처리 중…':'주문 취소·전액 환불'}
+   </button>
+   {error&&<p role="alert">{error}</p>}
+ </div>;
 }
