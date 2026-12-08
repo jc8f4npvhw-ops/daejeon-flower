@@ -52,3 +52,61 @@
 .manager .admin-photo-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.manager .admin-photo-grid article>img{height:130px;aspect-ratio:1;object-fit:contain}.manager .photo-visibility{display:flex;align-items:center;gap:9px;justify-content:center;width:100%;min-height:48px;font-size:16px;background:#eef0ed;color:#596158;border:2px solid #a4ada1}.photo-visibility i{width:34px;height:20px;background:#879183;border-radius:12px;position:relative;flex:none}.photo-visibility i:after{content:'';position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:white}.manager .photo-visibility.is-on{background:#e5f1e3;border-color:#385c39;color:#254b2a}.photo-visibility.is-on i{background:#385c39}.photo-visibility.is-on i:after{left:17px}.photo-pagination{justify-content:center;margin:22px 0}.manager .photo-pagination>span{font-size:16px}.manager .admin-photo-grid textarea{min-height:65px}@media(max-width:1100px){.manager .admin-photo-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:650px){.manager .admin-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .m-login{font-size:18px;width:min(90%,480px);box-sizing:border-box}.m-login h1{font-size:29px}.m-login .m-field>span{display:block;margin:18px 0 8px}.m-login .m-field>input{font-size:18px;min-height:50px}.m-login-options{display:grid;gap:12px;margin:24px 0 16px}.m-login-options>label{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer;line-height:1.5}.m-login .m-login-options input[type=checkbox]{width:24px;height:24px;padding:0;flex:0 0 24px;accent-color:#244b39}.m-login-options small{font-size:14px;color:#637565;margin-left:6px}.m-login .m-login-help{font-size:14px;line-height:1.7;color:#596b5d}.m-login button[type=submit]{width:100%;min-height:52px;font-size:19px}.m-login input:focus-visible,.m-login button:focus-visible{outline:3px solid #9cb994;outline-offset:3px}
+
+/* Keep calendar hit areas inside their weekday columns at every viewport. */
+.manager-readable .kc-grid.aw-calendar > button {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  block-size: 100px;
+  aspect-ratio: auto;
+  border: 1px solid #e3e9db;
+  overflow: hidden;
+}
+.manager-readable .kc-grid.aw-calendar > button[aria-pressed="true"] {
+  color: #fff;
+  background: #244b39;
+  border-color: #244b39;
+}
+.manager-readable .kc-grid.aw-calendar > button:focus-visible {
+  outline-offset: -4px;
+}
+@media (max-width: 700px) {
+  .manager-readable .kc-grid.aw-calendar > button {
+    block-size: 94px;
+  }
+}
+
+.admin-order-overview {
+  color:#203d2d;
+  border:1px solid #cedbd0;
+  border-radius:14px;
+  background:#f4f8f2;
+  padding:clamp(12px, 3vw, 20px);
+  margin-block:12px 18px;
+}
+.admin-order-overview__schedule {display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.admin-order-overview__schedule > strong {background:#e6e9e5;border-radius:6px;padding:4px 9px}
+.admin-order-overview__schedule > strong[data-mode="픽업"] {background:#244b39;color:white}
+.admin-order-overview__schedule > strong[data-mode="배송"] {background:#205579;color:white}
+.admin-order-overview__item {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(92px,auto);
+  gap:12px;
+  align-items:start;
+  border-top:1px solid #cedbd0;
+  margin:10px 0 0;
+  padding-top:10px;
+}
+.admin-order-overview__item dt {color:#4a6354;font-size:14px;margin-bottom:4px}
+.admin-order-overview__item dd {margin:0;overflow-wrap:anywhere}
+.admin-order-overview__item dd strong {font-size:clamp(17px,2.3vw,22px)}
+.admin-order-overview__item small {display:block;font-size:14px}
+.admin-order-overview__bag {display:inline-block;background:#e6e9e5;border-radius:6px;padding:3px 7px;font-weight:700;font-size:14px}
+.admin-order-overview__bag[data-added="true"] {color:#3b2a08;background:#f8db93}
+.admin-order-item-details {border-top:1px solid #dde5d4;margin-top:16px;padding-top:12px;overflow-wrap:anywhere}
+.admin-order-item-details p {white-space:pre-wrap}
+@media print {
+  .admin-order-overview {background:white;color:black;break-inside:avoid}
+  .admin-order-overview__schedule > strong[data-mode] {background:white;color:black}
+}
