@@ -214,13 +214,13 @@
  .manager-today .m-header h1 {font-size:23px;margin:0}
  .manager-today .m-header small {display:none}
  .manager-readable .manager-today-orders {padding:10px 8px;margin-top:8px}
- .manager-today .oa-compact {margin:0 0 8px}
- .manager-today .oa-compact .oa-status {flex-direction:row;align-items:center;gap:5px;padding:3px 8px;border-width:1px;border-radius:8px}
- .manager-today .oa-compact .oa-status > div {gap:4px}
- .manager-today .oa-compact .oa-status b {font-size:14px}
- .manager-today .oa-compact .oa-status span,.manager-today .oa-compact .oa-status small {font-size:12px}
- .manager-today .oa-compact .oa-status button {min-height:44px;font-size:12px;padding:4px 6px}
- .manager-today .oa-compact .oa-healthy {display:none}
+ .manager-readable .oa-compact {margin:0 0 8px}
+ .manager-readable .oa-compact .oa-status {flex-direction:row;align-items:center;gap:5px;padding:3px 8px;border-width:1px;border-radius:8px}
+ .manager-readable .oa-compact .oa-status > div {gap:4px}
+ .manager-readable .oa-compact .oa-status b {font-size:14px}
+ .manager-readable .oa-compact .oa-status span,.manager-readable .oa-compact .oa-status small {font-size:12px}
+ .manager-readable .oa-compact .oa-status button {min-height:44px;font-size:12px;padding:4px 6px}
+ .manager-readable .oa-compact .oa-healthy {display:none}
  .ot-today .ot-tabs button {min-height:44px;padding:5px;font-size:14px}
  .ap-backdrop:has(.admin-order-sheet) {align-items:end;padding:0}
  .admin-order-sheet {width:100%;max-height:92dvh;border-radius:18px 18px 0 0;padding-bottom:env(safe-area-inset-bottom);animation:admin-order-sheet-in .2s ease-out}
@@ -228,3 +228,37 @@
 }
 @keyframes admin-order-sheet-in {from {transform:translateY(100%)} to {transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce) {.admin-order-sheet {animation:none}}
+
+@media screen and (max-width:700px) {
+ .manager-readable .m-sidebar {
+  position:sticky;top:0;z-index:45;display:grid;
+  grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:2px 6px;
+  height:auto;padding:4px 9px 6px
+ }
+ .manager-readable .m-sidebar .m-brand {font-size:15px;margin:0;line-height:1.25}
+ .manager-readable .m-sidebar .m-brand small {display:none}
+ .manager-readable .m-sidebar > button {font-size:12px;min-height:44px;margin:0;padding:4px 6px;white-space:nowrap}
+ .manager-readable .m-sidebar nav {
+  grid-row:2;grid-column:1/-1;flex-direction:row;gap:5px;min-height:0;max-height:none;
+  overflow-x:auto;overflow-y:hidden;padding:1px 2px 3px;scrollbar-gutter:auto;scroll-behavior:auto
+ }
+ .manager-readable .m-sidebar nav button {min-height:44px;margin:0;padding:6px 10px;white-space:nowrap;font-size:14px}
+ .manager-readable .m-sidebar nav button[aria-current="page"] {background:#ecf3e9;color:#244b39;font-weight:700}
+ .manager-readable .m-workspace {min-width:0;padding:8px 12px 32px}
+ .manager-readable .m-header {gap:8px;flex-wrap:wrap;padding:8px 0;margin-bottom:8px}
+ .manager-readable .m-header h1 {font-size:23px;margin:0}
+ .manager-readable .m-header > div > small,.manager-readable .m-header .m-actions:not(.m-actions-dirty) {display:none}
+ .manager-readable .m-header .m-actions-dirty {display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+ .manager-readable .m-header .m-actions-dirty button {min-height:44px;padding:6px 10px;font-size:14px}
+ .manager-readable .m-header .m-actions-dirty > span {font-size:13px}
+ .manager-readable .m-workspace .m-panel {min-width:0;padding:12px;margin-block-start:10px}
+ .manager-readable .m-workspace .m-panel h2,.manager-readable .m-workspace .m-panel h3 {font-size:18px;line-height:1.4}
+ .manager-readable .m-workspace .m-panel p {font-size:15px;line-height:1.6;overflow-wrap:anywhere}
+ .manager-readable .aw-heading {margin:12px 0;gap:10px;flex-wrap:wrap}
+ .manager-readable .aw-heading h2 {font-size:20px;margin:4px 0}
+ .manager-readable .aw-toolbar,.manager-readable .m-editor-title {gap:8px;margin-block:8px;flex-wrap:wrap}
+ .manager-readable .aw-toolbar label,.manager-readable .m-field {min-width:0;white-space:normal}
+ .manager-readable .aw-two,.manager-readable .m-columns {gap:10px}
+ .manager-readable .m-columns > * {min-width:0}
+ .manager-readable .aw-table-wrap table {font-size:14px}
+}
