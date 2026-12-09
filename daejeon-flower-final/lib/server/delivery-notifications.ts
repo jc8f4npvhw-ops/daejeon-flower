@@ -20,21 +20,21 @@ async function setState(env: Env, id: string, from: string, status: string, code
     .bind(status, code, status, id, from).run();
 }
 
-async function checkDeliveryResult(env: Env, row: {id:string; provider_group_id:string}) {
+async function checkDeliveryResult(env: Env, row: {id:string;status?:string;provider_group_id:string}) {
   const response = await solapiRequest(env, '/messages/v4/groups/' + row.provider_group_id);
   assert(response.ok, 502, '솔라피 결과 조회에 실패했습니다. (HTTP '+response.status+')');
-  const data = await response.json() as {count?:{total:number;sentPending:number;sentSuccess:number;sentFailed:number;sentReplacement?:number}};
+  const data = await response.json() as {dateSent?:string;dateCompleted?:string;count?:{total:number;sentPending:number;sentSuccess:number;sentFailed:number;sentReplacement?:number}};
   const count = data.count;
   // Each group contains one original notification. Only explicit final counts are conclusive.
-  let result = 'ACCEPTED';
-  if (count?.total===1 && count.sentPending===0) {
+  let result = row.status || 'ACCEPTED';
+  if (result==='ACCEPTED' && count?.total===1 && count.sentPending===0) {
     if (count.sentSuccess===1 && count.sentFailed===0 && !count.sentReplacement) result='SENT';
     else if (count.sentFailed===1 && count.sentSuccess===0) result='FAILED';
   }
-  if (result!=='ACCEPTED') {
+  if ((!row.status||row.status==='ACCEPTED') && result!=='ACCEPTED') {
     await setState(env,row.id,'ACCEPTED',result,result==='FAILED'?'PROVIDER_DELIVERY_FAILED':null);
   }
-  return result;
+  return {status:result,providerSentAt:data.dateSent||null,providerCompletedAt:data.dateCompleted||null};
 }
 
 async function reconcile(env: Env) {
@@ -93,19 +93,26 @@ export async function deliveryNotificationsApi(req: Request, env: Env, path: str
     return json(await checkSolapiConnection(env));
   }
   if (path === '/admin/delivery-notifications' && req.method === 'GET') {
-    const page = Math.max(1, Math.min(100000, Math.floor(Number(new URL(req.url).searchParams.get('page')) || 1)));
-    const rows = await env.DB.prepare('SELECT n.id,n.status,n.attempts,n.failure_code,n.created_at,n.updated_at,n.sent_at,n.provider_group_id,n.provider_message_id,n.recipient_phone,o.order_no FROM delivery_notification_outbox n JOIN orders o ON o.id=n.order_id ORDER BY n.created_at DESC,n.id DESC LIMIT 25 OFFSET ?').bind((page-1)*25).all<any>();
-    const count: any = await env.DB.prepare('SELECT COUNT(*) AS total FROM delivery_notification_outbox').first();
+    const params = new URL(req.url).searchParams;
+    const page = Math.max(1, Math.min(100000, Math.floor(Number(params.get('page')) || 1)));
+    const query = (params.get('q')||'').trim().slice(0,100);
+    const filter = params.get('status');
+    const byStatus = filter==='sent'?"AND n.status='SENT'":filter==='failed'?"AND n.status IN ('FAILED','UNKNOWN','CANCELLED')":filter==='pending'?"AND n.status IN ('PENDING','WAITING_SETUP','SENDING','ACCEPTED')":"";
+    const scope = `FROM delivery_notification_outbox n JOIN orders o ON o.id=n.order_id
+      WHERE (?='' OR instr(COALESCE(o.orderer_name,''),?)>0 OR instr(lower(o.order_no),lower(?))>0
+      OR (length(?)=4 AND substr(replace(n.recipient_phone,'-',''),-4)=?)) ${byStatus}`;
+    const args = [query,query,query,query,query];
+    const rows = await env.DB.prepare(`SELECT n.id,n.status,n.attempts,n.failure_code,n.created_at,n.updated_at,n.sent_at,n.provider_group_id,n.provider_message_id,n.recipient_phone,o.order_no,o.orderer_name ${scope} ORDER BY n.created_at DESC,n.id DESC LIMIT 25 OFFSET ?`).bind(...args,(page-1)*25).all<any>();
+    const count: any = await env.DB.prepare(`SELECT COUNT(*) AS total ${scope}`).bind(...args).first();
     return json({page, total: count.total, config: {ready: sendingReady(env), enabled: env.KAKAO_SENDING_ENABLED === 'true', liveSend: true, originConfigured: !!configuredOrigin(env), keyConfigured: !!env.SOLAPI_API_KEY, secretConfigured: !!env.SOLAPI_API_SECRET, templateId: env.SOLAPI_DELIVERY_TEMPLATE_ID || deliveryTemplate, channelId: env.SOLAPI_CHANNEL_ID || deliveryChannel},
       rows: rows.results.map(r => ({...r, recipient_phone: '끝자리 ' + normalizePhone(r.recipient_phone).slice(-4)}))});
   }
   const resultMatch = path.match(/^\/admin\/delivery-notifications\/([a-f0-9]{64})\/check-result$/);
   if (resultMatch && req.method === 'POST') {
     const row = await env.DB.prepare('SELECT id,status,provider_group_id FROM delivery_notification_outbox WHERE id=?').bind(resultMatch[1]).first<{id:string;status:string;provider_group_id:string|null}>();
-    assert(row?.status==='ACCEPTED' && row.provider_group_id,409,'솔라피에 접수되어 결과 대기 중인 건만 조회할 수 있습니다.');
+    assert(row && ['ACCEPTED','SENT','FAILED'].includes(row.status) && row.provider_group_id,409,'솔라피 접수 기록이 있는 건만 조회할 수 있습니다.');
     assert(env.SOLAPI_API_KEY && env.SOLAPI_API_SECRET,503,'솔라피 API 연결 설정을 확인해주세요.');
-    const status = await checkDeliveryResult(env,{id:row.id,provider_group_id:row.provider_group_id});
-    return json({status});
+    return json(await checkDeliveryResult(env,{id:row.id,status:row.status,provider_group_id:row.provider_group_id}));
   }
   const match = path.match(/^\/admin\/delivery-notifications\/([a-f0-9]{64})\/retry$/);
   if (match && req.method === 'POST') {

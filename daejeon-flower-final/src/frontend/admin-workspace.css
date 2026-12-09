@@ -273,3 +273,16 @@
 .delivery-result-heading strong[data-status="FAILED"] {background:#f9e4e1;color:#862e24}
 .delivery-result-heading strong[data-status="ACCEPTED"] {background:#e2ecf8;color:#204c72}
 .delivery-result-row button {justify-self:start}
+
+.delivery-log-search {display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.delivery-log-search input {flex:1;min-width:160px}
+.delivery-log-filters {display:flex;flex-wrap:wrap;gap:6px}
+.delivery-log-filters button[aria-pressed="true"] {background:#284d36;color:white;border-color:#284d36}
+.delivery-log-count {color:#4c6255}
+.delivery-log .delivery-result-row {margin:10px 0;padding:14px;border:1px solid #dfe6de;border-radius:10px;background:#fbfcfa}
+.delivery-log .delivery-result-heading b {display:block;font-size:18px;color:#243b2c}
+.delivery-log .delivery-result-heading span {font-size:13px;color:#546759}
+.delivery-log-time {display:flex;gap:6px 12px;align-items:baseline;flex-wrap:wrap;padding:7px 0}
+.delivery-log-time span,.delivery-result-row summary {font-size:14px;color:#4c6255}
+.delivery-result-row summary,.delivery-log-settings summary {cursor:pointer}
+.delivery-log-settings {border-top:1px solid #dde5da;padding-top:12px}
