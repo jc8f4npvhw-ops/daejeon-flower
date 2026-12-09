@@ -1,11 +1,12 @@
 import React, {useEffect,useState} from 'react';
 import {adminOrderDate} from './admin-order-overview';
 import './reservation-operations.css';
+import {graduationPickLabel} from './graduation-pick';
 
 type Row = {
  id:number;item_id:number;order_no:string;fulfillment_type:string;fulfillment_at:string|null;
  status:string;request_note:string|null;product_name_snapshot:string;style_name_snapshot:string|null;
- variant_name_snapshot:string|null;quantity:number;card_message:string|null;ribbon_left:string|null;ribbon_right:string|null;bag:boolean;
+ variant_name_snapshot:string|null;quantity:number;card_message:string|null;ribbon_left:string|null;ribbon_right:string|null;bag:boolean;graduationPick?:'included'|'paid'|null;
 };
 type Result = {date:string;rows:Row[]};
 type Api = (path:string,method?:string,data?:unknown,options?:{signal?:AbortSignal})=>Promise<Result>;
@@ -42,6 +43,7 @@ export function AdminProductionToday({api,live,onOrder}:{api:Api;live:boolean;on
      {row.ribbon_left&&<div><dt>리본 왼쪽</dt><dd>{row.ribbon_left}</dd></div>}
      {row.ribbon_right&&<div><dt>리본 오른쪽</dt><dd>{row.ribbon_right}</dd></div>}
      {row.bag&&<div><dt>쇼핑백</dt><dd>추가</dd></div>}
+     {row.graduationPick&&<div><dt>졸업 옵션</dt><dd>{graduationPickLabel(row.graduationPick)}</dd></div>}
     </dl>
     <button type="button" onClick={()=>onOrder(row.id)}>주문 상세</button>
    </article>)}</div>

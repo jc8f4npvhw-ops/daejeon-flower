@@ -18,8 +18,13 @@ export async function productionToday(req: Request, env: Env) {
     ORDER BY o.fulfillment_at IS NULL,o.fulfillment_at,o.id,i.id`).bind(date, nextDay).all();
   const rows = results.map(({customization_json,...row})=>{
     let bag = false;
-    try { bag = JSON.parse(String(customization_json)).bag === true; } catch {}
-    return {...row,bag};
+    let graduationPick: 'included'|'paid'|null = null;
+    try {
+      const options = JSON.parse(String(customization_json));
+      bag = options.bag === true;
+      if(options.graduationPick==='included'||options.graduationPick==='paid')graduationPick=options.graduationPick;
+    } catch {}
+    return {...row,bag,graduationPick};
   });
   return json({date,rows});
 }

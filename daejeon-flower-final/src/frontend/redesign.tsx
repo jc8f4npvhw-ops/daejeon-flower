@@ -9,6 +9,8 @@ import {PhoneInput} from './phone-input';
 import {createStoreHistory,lastVisibleStepBack} from './store-history';
 import {outfitRequest,graduationSelection} from './graduation';
 import {GraduationPopup} from './graduation-home';
+import {graduationCardExamples,graduationPick,graduationPickChoice} from './graduation-pick';
+import {useGraduationPick} from './use-graduation-pick';
 import {homeHeroImages} from './home-hero-assets';
 import {StoreImage} from './store-image';
 import {MonthlyOrchids} from './monthly-orchids';
@@ -330,11 +332,17 @@ function PickupOrder({ title, price, size, requestPlaceholder = "요청사항이
   const [name, setName] = useState(""); const [phone, setPhone] = useState(""); const [date, setDate] = useState(""); const [time, setTime] = useState(""); const [detail, setDetail] = useState(""); const [receiver, setReceiver] = useState(""); const [receiverPhone, setReceiverPhone] = useState(""); const [request, setRequest] = useState(initialRequest); const [card, setCard] = useState(""); const [privacy, setPrivacy] = useState(false);
   useMemberOrderPrefill(setName,setPhone);
   const [bag,setBag]=useState(false);const flowId=useId();
+  const [addGraduationPick,setAddGraduationPick]=useState(false);
+  const pickSeason=useGraduationPick();
+  const seasonalPick=graduationEntry&&pickSeason;
+  const hasCard=!!card.trim();
+  const pick=graduationPickChoice(seasonalPick,card,addGraduationPick);
+  const updateCard=(value:string)=>{setCard(value);if(!value.trim())setAddGraduationPick(false)};
   const [destination,setDestination]=useState(emptyDestination);
   const deliveryArea=mode==='배송'?findDaejeonDeliveryArea(destination.district,destination.dong):null;
   const address=deliveryArea&&detail.trim()?daejeonAddress(deliveryArea,detail):'';
   const isBouquet=!!sku?.product&&productCategory(product(sku.product)||{})?.code==='FLOWER_BOUQUET';
-  const total=price ? price+(isBouquet&&bag?2000:0) : null;
+  const total=price ? price+(isBouquet&&bag?2000:0)+(pick==='paid'?graduationPick.price:0) : null;
   useEffect(()=>{if(size==="S"){setMode("픽업");if(!graduationEntry)smoothTo(`${title}-form`)}},[size,title]);
   const ready = !!(mode && name && phone && date && time && (mode !== "픽업" || pickupTimes.includes(time)) && (mode === "픽업" || (address && receiver.trim() && /^0\d{8,10}$/.test(receiverPhone.replace(/\D/g,'')))) && price);
   return <section className="section" data-quick-receive id={`${title}-receive`}><SectionHead eyebrow="ORDER" title="수령 방법" desc={size === "S" ? "S 사이즈는 매장 픽업 전용 상품입니다." : "픽업 또는 배송을 선택해주세요."} />
@@ -344,7 +352,12 @@ function PickupOrder({ title, price, size, requestPlaceholder = "요청사항이
       <SchedulePicker mode={mode} label={mode==='픽업'?'픽업 날짜와 시간':'배송 날짜와 시간'} date={date} setDate={setDate} time={time} setTime={setTime} times={pickupSlots()} nextStepId={flowId+(mode==='배송'?'-delivery':'-requests')}/>
 
       {mode === "배송" && <DeliveryDetails id={flowId+'-delivery'} destination={destination} setDestination={setDestination} detail={detail} setDetail={setDetail} receiver={receiver} setReceiver={setReceiver} phone={receiverPhone} setPhone={setReceiverPhone} nextId={flowId+'-requests'}/>}
-      <section className="order-input-step" id={flowId+'-requests'}><Area label="요청사항" value={request} setValue={setRequest} placeholder={requestPlaceholder} />{allowCard && <Area label="카드 메시지" value={card} setValue={setCard} />}</section><section className="order-input-step" id={flowId+'-confirm'}><div className="summary"><div className="summary-row"><span>상품 금액</span><b>{won(price)}</b></div>{isBouquet&&bag&&<div className="summary-row"><span>쇼핑백 추가</span><b>2,000원</b></div>}<div className="summary-row"><span>{mode==='배송'?'배송비 제외 합계':'합계'}</span><b>{won(total)}</b></div></div><Checkout onPrivacyChange={setPrivacy} disabled={!ready} title={title} payload={{sku,customization,productTitle:title,style:selectedStyle,mode,name,phone,date,time,address,deliveryArea,deliveryAddressDetail:mode==='배송'?detail:'',receiver:mode==='배송'?receiver:'',receiverPhone:mode==='배송'?receiverPhone:'',request,card,bag,privacy,optionTotal:total}}>{mode==='배송'?'결제하기':`${won(total)} 결제하기`}</Checkout></section></div></StepReveal>}
+      <section className="order-input-step" id={flowId+'-requests'}><Area label="요청사항" value={request} setValue={setRequest} placeholder={requestPlaceholder} />{allowCard && <Area label={graduationEntry?'인쇄할 카드 메시지 (선택)':'카드 메시지'} value={card} setValue={updateCard} />}
+      {graduationEntry&&allowCard&&<><p className="m-help">입력하신 문구를 카드에 인쇄해 꽃다발과 함께 넣어드려요.</p>
+       {!hasCard&&<button className="soft-btn" type="button" onClick={()=>updateCard(graduationCardExamples[1])}>졸업 축하 예시 문구 넣기</button>}</>}
+      {seasonalPick&&(hasCard?<label className={`bag-option ${pick==='paid'?'selected':''}`}><input type="checkbox" checked={pick==='paid'} onChange={e=>setAddGraduationPick(e.target.checked)}/>
+       <span><b>졸업을 축하합니다 픽 추가 <strong>+1,000원</strong></b><small>약 25cm · 인쇄 카드와 함께 보내드려요.</small></span></label>
+       :<p className="notice">카드 메시지를 남기지 않으면 졸업 축하 픽 1개를 무료로 넣어드려요.</p>)}</section><section className="order-input-step" id={flowId+'-confirm'}><div className="summary"><div className="summary-row"><span>상품 금액</span><b>{won(price)}</b></div>{isBouquet&&bag&&<div className="summary-row"><span>쇼핑백 추가</span><b>2,000원</b></div>}{pick&&<div className="summary-row"><span>졸업 축하 픽</span><b>{pick==='included'?'무료 증정':'1,000원'}</b></div>}<div className="summary-row"><span>{mode==='배송'?'배송비 제외 합계':'합계'}</span><b>{won(total)}</b></div></div><Checkout onPrivacyChange={setPrivacy} disabled={!ready} title={title} payload={{sku,customization,productTitle:title,style:selectedStyle,mode,name,phone,date,time,address,deliveryArea,deliveryAddressDetail:mode==='배송'?detail:'',receiver:mode==='배송'?receiver:'',receiverPhone:mode==='배송'?receiverPhone:'',request,card:card.trim(),bag,privacy,...(graduationEntry?{graduationOrder:true,graduationPickAdd:pick==='paid'}:{}),optionTotal:total}}>{mode==='배송'?'결제하기':`${won(total)} 결제하기`}</Checkout></section></div></StepReveal>}
   </section>;
 }
 

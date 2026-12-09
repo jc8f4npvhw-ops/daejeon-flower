@@ -1,3 +1,4 @@
+import {GraduationCardAndPick} from './card-and-pick';
 import {graduationHero, graduationOrderHref, graduationPath, graduationStyles} from '../../src/frontend/graduation';
 import {OrderLink,OutfitGuide,OutfitProvider} from './outfit';
 import {SizeComparison} from './size-comparison';
@@ -40,6 +41,7 @@ export default function GraduationBouquetPage() {
           </OrderLink>)}</div>
       </section>)}
     </section>
+    <GraduationCardAndPick/>
     <aside className={s.pickup}><h2>졸업식 날 꽃 받기</h2><p>식 전에 꽃을 건네신다면 이동 시간을 빼고 수령 시간을 골라주세요. 학교로 보내실 때는 정문·건물명처럼 만나기 쉬운 장소를 요청사항에 적어주세요.</p><p><b>매장 픽업</b>대전 동구 가오동 584 · 09:00–21:00</p><p><b>대전 배송</b>받으실 동을 고르면 배송비가 합산돼요.</p><small>예약 가능한 날짜와 시간은 주문 화면에서 확인해 주세요.</small></aside>
     <footer className={s.footer}><a href="/daejeon-bouquet">꽃다발 안내</a><a href="/daejeon-flower-delivery">배송 안내</a></footer>
   </main></OutfitProvider>;
