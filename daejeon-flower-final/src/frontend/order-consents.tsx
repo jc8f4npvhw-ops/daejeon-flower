@@ -1,12 +1,17 @@
 import React from 'react';
+import {kakaoLinks} from './kakao-channel';
 import {checkoutMarketingLabel,checkoutMarketingDetails} from './checkout-marketing';
 
 export function OrderConsents({
   settings, privacy, terms, onPrivacyChange, onTermsChange,
-  marketing, onMarketingChange, onAcceptAll, acceptAllDisabled,
+  marketing, onMarketingChange, onAcceptAll, acceptAllDisabled, deliveryPhotoNotice=false,
 }:any){
+  const channel=deliveryPhotoNotice?kakaoLinks(settings.kakao).home:'';
   return <fieldset className="order-consents">
     <legend>주문 전 동의</legend>
+    {deliveryPhotoNotice&&<p className="help">배송 완료 후 주문자 연락처로 사진 확인 링크를 카카오 알림톡으로 보내드려요.
+      {channel&&<>{' '}<a href={channel} target="_blank" rel="noopener noreferrer">매장 소식 받기 · 카카오톡 채널 추가 ↗</a></>}
+    </p>}
     <div className="order-consent-checks">
       <label className="check-row">
         <input type="checkbox" checked={privacy} onChange={e=>onPrivacyChange(e.target.checked)}/>

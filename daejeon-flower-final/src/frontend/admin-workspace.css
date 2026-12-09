@@ -262,3 +262,6 @@
  .manager-readable .m-columns > * {min-width:0}
  .manager-readable .aw-table-wrap table {font-size:14px}
 }
+
+.ot-photo-pickers {display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.ot-photo-pickers > button {flex:1;min-width:120px}

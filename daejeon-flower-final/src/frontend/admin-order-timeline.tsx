@@ -17,8 +17,49 @@ function CompleteDialog({order,onClose,onConfirm,restore=false}:any){const [busy
  useEffect(()=>{const prior=document.activeElement as HTMLElement,overflow=document.body.style.overflow;document.body.style.overflow='hidden';box.current?.querySelector<HTMLButtonElement>('button')?.focus();const key=(e:KeyboardEvent)=>{if(e.key==='Escape'&&!busy)onClose();if(e.key==='Tab'){const buttons=box.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)');if(!buttons?.length)return;const first=buttons[0],last=buttons[buttons.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}};document.addEventListener('keydown',key);return()=>{document.removeEventListener('keydown',key);document.body.style.overflow=overflow;prior?.focus()}},[busy]);
  return createPortal(<div className="ot-modal-backdrop"><div ref={box} className="ot-modal" role="dialog" aria-modal="true" aria-labelledby="ot-complete-title"><span className="ot-checkmark" aria-hidden="true">✓</span><h2 id="ot-complete-title">{restore?'제작 중으로 되돌리시겠습니까?':'완료하시겠습니까?'}</h2><p>{order.productName}<br/><b>{order.customerName}</b> 고객님 · {order.fulfillment}</p><p>{restore?'완료 처리를 취소하고 진행 중 목록으로 옮깁니다. 결제 내역과 배송사진은 그대로 유지됩니다.':order.fulfillment==='픽업'?'고객님께 상품을 전달했는지 확인해주세요.':'배송사진을 등록하고 상품이 도착했는지 확인해주세요.'}</p>{error&&<p role="alert" className="ot-error">{error}</p>}<div className="ot-modal-actions"><button disabled={busy} onClick={onClose}>아니요, 돌아가기</button><button className="m-primary" disabled={busy} onClick={async()=>{if(!restore&&order.fulfillment==='배송'&&!order.deliveryPhoto){setError('배송사진을 먼저 등록해주세요.');return;}setBusy(true);try{if(await onConfirm())onClose();else setError('처리 결과를 확인하지 못했습니다. 다시 확인해주세요.')}finally{setBusy(false)}}}>{busy?'처리 중…':restore?'네, 되돌립니다':'네, 완료합니다'}</button></div></div></div>,document.body)
 }
+const deliveryNoticeLabels:Record<string,string>={
+ PENDING:'발송 대기',WAITING_SETUP:'발송 설정 확인 필요',SENDING:'발송 요청 중',
+ ACCEPTED:'발송 업체 접수 · 전달 확인 중',SENT:'고객 전달 완료',FAILED:'발송 실패',
+ UNKNOWN:'발송 결과 미확정',CANCELLED:'발송 제외',
+};
+
+function DeliveryPhotoPanel({order,onPhoto,onBusy}:any) {
+ const camera=useRef<HTMLInputElement>(null);
+ const gallery=useRef<HTMLInputElement>(null);
+ const [uploading,setUploading]=useState(false);
+ const [error,setError]=useState('');
+ const notice=order.deliveryNotice;
+ async function register(event:React.ChangeEvent<HTMLInputElement>) {
+  const file=event.currentTarget.files?.[0];
+  event.currentTarget.value='';
+  if(!file||uploading)return;
+  setUploading(true);
+  onBusy(true);
+  setError('');
+  try{await onPhoto(order,file)}
+  catch(cause){setError(cause instanceof Error?cause.message:'사진을 저장하지 못했어요. 다시 선택해주세요.')}
+  finally{setUploading(false);onBusy(false)}
+ }
+ return <section className="ot-photo">
+  <h3>배송 완료 사진</h3>
+  {order.deliveryPhoto&&<><img src={order.deliveryPhoto} alt="비공개 배송 완료 사진"/><p role="status">사진 등록 완료</p></>}
+  {['NEW','IN_PRODUCTION'].includes(order.status)&&<div className="ot-photo-pickers">
+   <button type="button" disabled={uploading} onClick={()=>camera.current?.click()}>사진 찍기</button>
+   <button type="button" disabled={uploading} onClick={()=>gallery.current?.click()}>사진 보관함</button>
+   <input ref={camera} type="file" accept="image/*" capture="environment" hidden onChange={register}/>
+   <input ref={gallery} type="file" accept="image/*" hidden onChange={register}/>
+  </div>}
+  {uploading&&<p role="status">사진 저장 중…</p>}
+  {error&&<p role="alert">{error}</p>}
+  {notice&&<p><strong>고객 알림 · {notice.status
+   ? (notice.failure==='TEST_RECIPIENT_ONLY'?'테스트 번호 발송만 허용됨':deliveryNoticeLabels[notice.status]||notice.status)
+   : order.status==='DELIVERED'?'발송 기록 확인 필요':'배송 완료 시 발송 대기 등록'}</strong></p>}
+ </section>;
+}
+
 export function AdminOrderTimeline({orders,detail,setDetail,transition,onPhoto,error,live,onRefresh,onCalendar}:any){
  const [filter,setFilter]=useState('진행 중'),[mode,setMode]=useState('전체'),[search,setSearch]=useState(''),[date,setDate]=useState(storeToday),[confirmOrder,setConfirmOrder]=useState<any>(null),[printOrder,setPrintOrder]=useState<any>(null),[restoreOrder,setRestoreOrder]=useState<any>(null);
+ const [photoUploading,setPhotoUploading]=useState(false);
  const [searchOpen,setSearchOpen]=useState(false);
  const [mobile,setMobile]=useState(()=>typeof window!=='undefined'&&window.matchMedia('(max-width:700px)').matches);
  useEffect(()=>{
@@ -37,7 +78,8 @@ export function AdminOrderTimeline({orders,detail,setDetail,transition,onPhoto,e
  useEffect(()=>{if(!printOrder)return;document.body.classList.add('dfds-order-printing');let timer:any;const cleanup=()=>setPrintOrder(null);window.addEventListener('afterprint',cleanup);timer=setTimeout(()=>window.print(),80);return()=>{clearTimeout(timer);window.removeEventListener('afterprint',cleanup);document.body.classList.remove('dfds-order-printing')}},[printOrder]);
  const detailContent=detail&&<>
   <Details order={detail}/>
-  {detail.fulfillment==='배송'&&<div className="ot-photo"><h3>배송 완료 사진</h3>{detail.deliveryPhoto&&<img src={detail.deliveryPhoto} alt="비공개 배송 완료 사진"/>}{['NEW','IN_PRODUCTION'].includes(detail.status)&&<label className="m-upload">배송사진 등록<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>{if(e.target.files?.[0])onPhoto(detail,e.target.files[0]);e.target.value=''}}/></label>}<p>{detail.status==='DELIVERED'?'제작사진 모아보기에서 이 사진을 공개용으로 준비할 수 있습니다.':'배송완료 후 제작사진 모아보기의 검토 목록에 표시됩니다.'}</p></div>}{['NEW','IN_PRODUCTION'].includes(detail.status)&&<>{(!live||detail.allowedTransitions?.some((s:string)=>['IN_PRODUCTION','PICKED_UP','DELIVERED'].includes(s)))&&<button className="ot-complete" onClick={()=>setConfirmOrder(detail)}>{detail.fulfillment==='픽업'?'픽업 완료':'배송 완료'}</button>}</>}{!['NEW','IN_PRODUCTION'].includes(detail.status)&&<><p className="ot-done">{statusName[detail.status]||detail.status} 처리된 주문입니다.</p>{['PICKED_UP','DELIVERED'].includes(detail.status)&&(!live||detail.allowedTransitions?.includes('IN_PRODUCTION'))&&<button className="ot-reopen" onClick={()=>setRestoreOrder(detail)}>제작 중으로 되돌리기</button>}</>}
+  {detail.fulfillment==='배송'&&<DeliveryPhotoPanel key={detail.id} order={detail} onPhoto={onPhoto} onBusy={setPhotoUploading}/>}
+  {['NEW','IN_PRODUCTION'].includes(detail.status)&&<>{(!live||detail.allowedTransitions?.some((s:string)=>['IN_PRODUCTION','PICKED_UP','DELIVERED'].includes(s)))&&<button className="ot-complete" disabled={photoUploading} onClick={()=>setConfirmOrder(detail)}>{detail.fulfillment==='픽업'?'픽업 완료':'배송 완료'}</button>}</>}{!['NEW','IN_PRODUCTION'].includes(detail.status)&&<><p className="ot-done">{statusName[detail.status]||detail.status} 처리된 주문입니다.</p>{['PICKED_UP','DELIVERED'].includes(detail.status)&&(!live||detail.allowedTransitions?.includes('IN_PRODUCTION'))&&<button className="ot-reopen" onClick={()=>setRestoreOrder(detail)}>제작 중으로 되돌리기</button>}</>}
   <div className="admin-order-actions admin-order-actions--bottom">
     <button type="button" onClick={()=>setPrintOrder({...detail})}>이 주문서만 인쇄</button>
     {live&&detail.allowedTransitions?.includes('CANCELLED')&&<AdminOrderCancel key={detail.id} onCancel={()=>transition(detail,'CANCELLED')}/>}

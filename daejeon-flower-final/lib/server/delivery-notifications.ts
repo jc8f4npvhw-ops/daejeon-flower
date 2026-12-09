@@ -7,7 +7,7 @@ import { deliveryPayload, sendingReady, solapiRequest, normalizePhone, deliveryC
 export function deliveryEventStatement(env: Env, orderId: number, operation: string) {
   return env.DB.prepare(`INSERT OR IGNORE INTO delivery_notification_outbox(id,event_key,order_id,recipient_phone,status)
     SELECT ?, 'DELIVERY_COMPLETE:' || o.id, o.id, o.orderer_phone, ? FROM orders o
-    WHERE o.id=? AND o.status='DELIVERED' AND o.payment_status='PAID' AND o.kakao_updates_enabled=1
+    WHERE o.id=? AND o.status='DELIVERED' AND o.payment_status='PAID' AND o.fulfillment_type='DELIVERY'
     AND EXISTS(SELECT 1 FROM order_versions v WHERE v.order_id=o.id AND v.operation_token=?)
     AND EXISTS(SELECT 1 FROM order_media om WHERE om.order_id=o.id AND om.kind='DELIVERY_COMPLETE')
     ON CONFLICT(event_key) DO UPDATE SET status=excluded.status,failure_code=NULL,expires_at=datetime('now','+7 days'),updated_at=CURRENT_TIMESTAMP
@@ -44,7 +44,7 @@ export async function runDeliveryJobs(env: Env) {
   for (const row of rows.results) {
     const order: any = await env.DB.prepare("SELECT o.*,EXISTS(SELECT 1 FROM order_media om WHERE om.order_id=o.id AND om.kind='DELIVERY_COMPLETE') AS has_photo FROM orders o WHERE id=?").bind(row.order_id).first();
     const current = row.status;
-    if (!order || order.status !== 'DELIVERED' || order.payment_status !== 'PAID' || !order.kakao_updates_enabled || !order.has_photo || row.expires_at <= new Date().toISOString().replace('T',' ').slice(0,19)) {
+    if (!order || order.status !== 'DELIVERED' || order.payment_status !== 'PAID' || order.fulfillment_type !== 'DELIVERY' || !order.has_photo || row.expires_at <= new Date().toISOString().replace('T',' ').slice(0,19)) {
       await setState(env, row.id, current, 'CANCELLED', 'ORDER_NO_LONGER_ELIGIBLE'); continue;
     }
     const phone = normalizePhone(row.recipient_phone);
