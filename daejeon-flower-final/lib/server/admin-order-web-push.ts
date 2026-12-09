@@ -11,12 +11,15 @@ const hkdf = async (secret: BufferSource, salt: BufferSource, info: BufferSource
   const key = await crypto.subtle.importKey('raw', secret, 'HKDF', false, ['deriveBits']);
   return new Uint8Array(await crypto.subtle.deriveBits({name:'HKDF', hash:'SHA-256', salt, info}, key, length * 8));
 };
-export function applePushEndpoint(value: unknown): URL | null {
+export function orderPushEndpoint(value: unknown): URL | null {
   if (typeof value !== 'string' || value.length > 2048) return null;
   try {
     const url = new URL(value);
-    if (url.protocol === 'https:' && !url.port && !url.username && !url.password && !url.hash
-        && url.hostname.endsWith('.push.apple.com') && url.pathname.length > 1) return url;
+    if (url.protocol !== 'https:' || url.port || url.username || url.password || url.hash) return null;
+    const apple = url.hostname.endsWith('.push.apple.com') && url.pathname.length > 1;
+    const google = url.hostname === 'fcm.googleapis.com' && !url.search
+      && /^\/(?:fcm\/send|wp)\/[A-Za-z0-9_:.~-]+$/.test(url.pathname);
+    if (apple || google) return url;
   } catch {}
   return null;
 }
@@ -37,8 +40,8 @@ export async function encodePush(payload: string, receiverKey: Uint8Array<ArrayB
   const encrypted = new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM', iv:nonce}, key, record));
   return concat(salt, new Uint8Array([0, 0, 16, 0, senderKey.length]), senderKey, encrypted);
 }
-export async function sendAppleOrderPush(endpoint: string, key: string, auth: string, privateJwk: JsonWebKey, contact: string, message: string, topic?: string) {
-  const url = applePushEndpoint(endpoint);
+export async function sendOrderWebPush(endpoint: string, key: string, auth: string, privateJwk: JsonWebKey, contact: string, message: string, topic?: string) {
+  const url = orderPushEndpoint(endpoint);
   if (!url || !privateJwk.x || !privateJwk.y) throw new Error('PUSH_CONFIG');
   const signingKey = await crypto.subtle.importKey('jwk', privateJwk, {name:'ECDSA', namedCurve:'P-256'}, false, ['sign']);
   const jwt = base64url(bytes(JSON.stringify({typ:'JWT', alg:'ES256'}))) + '.'
