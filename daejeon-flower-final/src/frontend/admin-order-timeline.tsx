@@ -19,7 +19,7 @@ function CompleteDialog({order,onClose,onConfirm,restore=false}:any){const [busy
 }
 const deliveryNoticeLabels:Record<string,string>={
  PENDING:'발송 대기',WAITING_SETUP:'발송 설정 확인 필요',SENDING:'발송 요청 중',
- ACCEPTED:'발송 업체 접수 · 전달 확인 중',SENT:'고객 전달 완료',FAILED:'발송 실패',
+ ACCEPTED:'발송 업체 접수 · 전달 확인 중',SENT:'솔라피 발송 성공',FAILED:'발송 실패',
  UNKNOWN:'발송 결과 미확정',CANCELLED:'발송 제외',
 };
 
@@ -52,7 +52,7 @@ function DeliveryPhotoPanel({order,onPhoto,onBusy}:any) {
   {uploading&&<p role="status">사진 저장 중…</p>}
   {error&&<p role="alert">{error}</p>}
   {notice&&<p><strong>고객 알림 · {notice.status
-   ? (notice.failure==='TEST_RECIPIENT_ONLY'?'테스트 번호 발송만 허용됨':deliveryNoticeLabels[notice.status]||notice.status)
+   ? (deliveryNoticeLabels[notice.status]||notice.status)
    : order.status==='DELIVERED'?'발송 기록 확인 필요':'배송 완료 시 발송 대기 등록'}</strong></p>}
  </section>;
 }

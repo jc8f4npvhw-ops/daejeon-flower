@@ -265,3 +265,11 @@
 
 .ot-photo-pickers {display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .ot-photo-pickers > button {flex:1;min-width:120px}
+
+.delivery-result-row {display:grid;gap:6px;overflow-wrap:anywhere}
+.delivery-result-heading {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.delivery-result-heading strong {font-size:14px;padding:4px 9px;border-radius:6px;background:#edf1ea;color:#435746}
+.delivery-result-heading strong[data-status="SENT"] {background:#dcefe0;color:#255736}
+.delivery-result-heading strong[data-status="FAILED"] {background:#f9e4e1;color:#862e24}
+.delivery-result-heading strong[data-status="ACCEPTED"] {background:#e2ecf8;color:#204c72}
+.delivery-result-row button {justify-self:start}
