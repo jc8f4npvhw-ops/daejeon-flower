@@ -1,0 +1,118 @@
+.content.store-home-content {
+  padding-bottom: 36px;
+}
+
+.store-home-bottom {
+  display: grid;
+  gap: 32px;
+  margin-top: 24px;
+}
+
+.store-home-bottom > .section {
+  padding-top: 0;
+  min-width: 0;
+}
+
+.store-home-bottom > .store-flower-origins {
+  padding-top: 22px;
+  padding-bottom: 0;
+  border-top: 1px solid var(--line, #e5e1da);
+}
+
+.store-plant-care {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid #dce2d3;
+  border-radius: 16px;
+  background: #f5f7f0;
+  color: #273e32;
+  text-decoration: none;
+}
+
+.store-plant-care img {
+  display: block;
+  width: 64px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.store-plant-care h2 {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+
+.store-plant-care p {
+  margin: 4px 0 0;
+  color: #515e50;
+  font-size: 13px;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.store-plant-care-arrow {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 1px solid #dce2d3;
+  border-radius: 50%;
+  background: #fff;
+  font-size: 17px;
+}
+
+.store-plant-care:focus-visible {
+  outline: 2px solid #536f4e;
+  outline-offset: 3px;
+}
+
+.store-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.store-photo-grid-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.store-photo-grid figure {
+  overflow: hidden;
+  margin: 0;
+  border: 1px solid var(--line, #e5e1da);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.store-photo-grid img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  background: #f5f3ee;
+}
+
+.store-photo-grid-single img {
+  aspect-ratio: 4 / 3;
+  max-height: 340px;
+  object-fit: contain;
+}
+
+.store-photo-grid figcaption {
+  padding: 10px 12px;
+  color: #44443e;
+  font-size: 13px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.store-photo-more {
+  width: 100%;
+  margin-top: 12px;
+}

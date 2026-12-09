@@ -47,4 +47,31 @@ export function ContentTools({tab,draft,edit,upload,busy,baseGallery,onPhotos,ap
  const feed=draft.reviewFeed||[];
  return <><div className="aw-heading"><div><span className="aw-eyebrow">PHOTO JOURNAL</span><h2>매장에서 전한 마음들.</h2><p>공개 가능한 제작사진을 모아 보여줍니다. 고객 후기와 매장 제작사진을 혼동하지 않게 표시합니다.</p></div></div><DeliveryPhotoCandidates data={draft} edit={edit} busy={busy} onPhotoVisibility={onPhotoVisibility} live={live} api={api} onLocate={(id:string)=>{const index=(draft.reviewFeed||[]).findIndex((p:any)=>p.sourceDeliveryId===id);if(index<0)return;setFeedPage(Math.floor((draft.reviewFeed.length-1-index)/25));setTimeout(()=>document.getElementById('feed-'+draft.reviewFeed[index].id)?.scrollIntoView({behavior:'smooth',block:'center'}),120)}}/><label className="m-upload">공개용 제작사진 추가<input type="file" multiple accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={e=>upload(e.target.files,(images:any[])=>edit((d:any)=>{d.reviewFeed??=[];images.forEach(im=>{const id=crypto.randomUUID(),key='feed:'+id;d.covers[key]=im;d.reviewFeed.push({id,imageKey:key,caption:'',status:'draft',privacyChecked:false,permissionConfirmed:false})})}))}/></label><div className="m-media-grid aw-feed-editor admin-photo-grid">{feed.map((p:any,i:number)=>({p,i})).reverse().slice(feedPage*25,feedPage*25+25).map(({p,i}:any)=><article id={'feed-'+p.id} key={p.id}>{draft.covers[p.imageKey]&&<img src={draft.covers[p.imageKey].src} alt="공개 전 확인할 제작사진"/>}<label className="m-replace">개인정보를 가린 공개용 사진으로 교체<input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={e=>upload(e.target.files,(images:any[])=>edit((d:any)=>{d.covers[p.imageKey]=images[0];d.reviewFeed[i].status='draft';d.reviewFeed[i].privacyChecked=false;d.reviewFeed[i].permissionConfirmed=false}))}/></label><label className="m-field"><span>사진 설명</span><textarea value={p.caption} maxLength={500} onChange={e=>edit((d:any)=>d.reviewFeed[i].caption=e.target.value)}/></label><label className="m-field"><span>고객페이지 상품·스타일·사이즈 연결</span><select aria-label="제작사진 상품 스타일 사이즈" value={p.sku?JSON.stringify(p.sku):''} onChange={e=>edit((d:any)=>{if(e.target.value)d.reviewFeed[i].sku=JSON.parse(e.target.value);else delete d.reviewFeed[i].sku})}><option value="">상품 분류를 선택해주세요</option>{draft.products.flatMap((product:any)=>product.variants.filter((v:any)=>!v.retired).map((v:any)=>({product:product.id,style:v.style,size:v.size}))).map(s=><option key={JSON.stringify(s)} value={JSON.stringify(s)}>{s.product} · {s.style} · {s.size}</option>)}</select><small>{p.sku?'선택한 상품의 고객 상세페이지에도 표시됩니다.':'상품 분류가 없으면 메인 제작사진 모음에만 표시됩니다. 상세페이지에 올리려면 상품·스타일·사이즈를 선택해주세요.'}</small></label><PhotoVisibility entry={p} image={draft.covers[p.imageKey]} onChange={onPhotoVisibility} busy={busy}/><button onClick={()=>edit((d:any)=>{delete d.covers[p.imageKey];d.reviewFeed.splice(i,1)})}>목록에서 제거</button><small>매장 제작사진으로 표시됩니다. ON으로 전환하면 즉시 저장하고 선택한 스타일·사이즈의 고정 대표사진 뒤에 표시됩니다. 배송 원본은 별도로 보관되며, 이 공개용 사진만 홈페이지에 표시합니다.</small></article>)}</div>{feed.length>25&&<div className="m-actions"><button type="button" disabled={feedPage===0} onClick={()=>setFeedPage(n=>n-1)}>이전 제작사진</button><span>{feedPage+1} / {Math.ceil(feed.length/25)}</span><button type="button" disabled={(feedPage+1)*25>=feed.length} onClick={()=>setFeedPage(n=>n+1)}>다음 제작사진</button></div>}{!feed.length&&<p className="m-empty">아직 등록한 공개 제작사진이 없습니다. 사진을 추가하면 비공개 초안으로 저장됩니다.</p>}</>;
 }
-export function PublicPhotoJournal({data}:any){const [shown,setShown]=useState(12);const list=(data.reviewFeed||[]).filter((p:any)=>p.status==='published'&&p.privacyChecked&&p.permissionConfirmed&&data.covers[p.imageKey]).reverse();if(!list.length)return null;return <section className="section photo-journal"><small>FROM OUR STORE</small><h2>매장에서 전한 마음들</h2><p>고객님께 전해드린 매장 제작사진을 모았습니다.</p><div className="photo-journal-grid">{list.slice(0,shown).map((p:any)=><figure key={p.id}><img src={data.covers[p.imageKey].src} alt={p.caption||'매장 제작사진'} loading="lazy"/><figcaption><small>매장 제작사진</small>{p.caption}</figcaption></figure>)}</div>{shown<list.length&&<button type="button" className="soft-btn" onClick={()=>setShown(n=>n+12)}>제작사진 더 보기</button>}</section>}
+export function PublicPhotoJournal({data}: any) {
+ const [shown, setShown] = useState(12);
+ const photos = (data.reviewFeed || []).filter((photo: any) =>
+  photo.status === 'published' && photo.privacyChecked && photo.permissionConfirmed &&
+  data.covers[photo.imageKey]?.src
+ ).reverse();
+ if (!photos.length) return null;
+
+ return (
+  <section className="section store-photo-journal" aria-labelledby="store-photo-journal-title">
+   <h2 id="store-photo-journal-title" className="section-title">매장에서 전한 마음들</h2>
+   <p className="section-desc">고객님께 전해드린 매장 제작사진입니다.</p>
+   <div className={'store-photo-grid' + (photos.length === 1 ? ' store-photo-grid-single' : '')}>
+    {photos.slice(0, shown).map((photo: any) => (
+     <figure key={photo.id}>
+      <img src={data.covers[photo.imageKey].src} alt={photo.caption || '매장 제작사진'} loading="lazy"/>
+      {photo.caption && <figcaption>{photo.caption}</figcaption>}
+     </figure>
+    ))}
+   </div>
+   {shown < photos.length && (
+    <button type="button" className="soft-btn store-photo-more" onClick={() => setShown(count => count + 12)}>
+     제작사진 더 보기
+    </button>
+   )}
+  </section>
+ );
+}

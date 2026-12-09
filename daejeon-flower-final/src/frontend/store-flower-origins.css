@@ -1,0 +1,30 @@
+.store-flower-origins {
+  padding-bottom: 28px;
+}
+
+.store-flower-origins table {
+  width: 100%;
+  margin-top: 16px;
+  border-collapse: collapse;
+  color: var(--text, #272622);
+  text-align: left;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  word-break: keep-all;
+}
+
+.store-flower-origins th,
+.store-flower-origins td {
+  padding: 9px 8px;
+  border-bottom: 1px solid var(--line, #e5e1da);
+  vertical-align: top;
+}
+
+.store-flower-origins thead {
+  background: #f5f4ef;
+}
+
+.store-flower-origins tbody th {
+  width: 32%;
+  font-weight: 600;
+}
