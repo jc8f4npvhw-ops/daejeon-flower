@@ -18,9 +18,39 @@ export function TimeButtons({label,value,setValue,times,required=true,date='',mo
  mode?: ScheduledFulfillment;
 }){
  const now=useShopClock();
- const selectedUnavailable=!!value&&reservationTimeUnavailable(date,value,now,mode);
+ const live=!!mode&&!!date&&typeof window!=='undefined'&&!!(window as Window & {DFDS_API_BASE?:string}).DFDS_API_BASE;
+ const key=date+'|'+mode;
+ const [availability,setAvailability]=useState<{key:string;blocks:{start_time:string;end_time:string}[];closed:boolean}|null>(null);
+ const [failure,setFailure]=useState('');
+ const [retry,setRetry]=useState(0);
+ useEffect(()=>{
+  if(!live)return;
+  let controller:AbortController|undefined;
+  const refresh=async()=>{
+   controller?.abort();
+   const next=new AbortController();
+   controller=next;
+   try {
+    const params=new URLSearchParams({date,mode:mode==='픽업'?'PICKUP':'DELIVERY'});
+    const response=await fetch('/api/public/reservation-schedule?'+params,{signal:next.signal,cache:'no-store'});
+    if(!response.ok)throw Error();
+    const info=await response.json();
+    if(!next.signal.aborted){setAvailability({key,blocks:info.blocks,closed:info.closed});setFailure('');}
+   } catch {
+    if(!next.signal.aborted){setAvailability(previous=>previous?.key===key?null:previous);setFailure(key);}
+   }
+  };
+  void refresh();
+  window.addEventListener('focus',refresh);
+  const timer=window.setInterval(refresh,30_000);
+  return()=>{controller?.abort();window.removeEventListener('focus',refresh);window.clearInterval(timer);};
+ },[live,date,mode,key,retry]);
+ const info=availability?.key===key?availability:null;
+ const waiting=live&&!info;
+ const closedAt=(time:string)=>!!info&&(info.closed||info.blocks.some(block=>block.start_time<=time&&time<block.end_time));
+ const selectedUnavailable=!!value&&(reservationTimeUnavailable(date,value,now,mode)||closedAt(value));
  useEffect(()=>{if(selectedUnavailable)setValue('')},[selectedUnavailable,setValue]);
- const firstAvailable=times.find(time=>!reservationTimeUnavailable(date,time,now,mode));
+ const firstAvailable=times.find(time=>!closedAt(time)&&!reservationTimeUnavailable(date,time,now,mode));
  const summary=value&&!selectedUnavailable
    ? `${value} 선택`
    : mode?(firstAvailable?`가장 빠른 예약 시간 · ${firstAvailable}`:'이 날짜에는 선택할 수 있는 시간이 없어요. 다른 날짜를 선택해주세요.')
@@ -29,15 +59,17 @@ export function TimeButtons({label,value,setValue,times,required=true,date='',mo
  return <fieldset className="schedule-picker">
   <legend>{label}{required?' *':''}</legend>
   {mode&&<p className="help">{preparationNotice[mode]}</p>}
-  <p className="schedule-summary" aria-live="polite">{summary}</p>
+  <p className="schedule-summary" aria-live="polite">{waiting?(failure===key?'예약 시간을 확인하지 못했어요.':'예약 가능한 시간을 확인하고 있어요.'):info?.closed?'이 날짜는 예약이 마감됐어요. 다른 날짜를 선택해주세요.':summary}</p>
+  {waiting&&failure===key&&<button type="button" onClick={()=>{setFailure('');setRetry(value=>value+1)}}>다시 확인</button>}
   {periods.map(period=>{
    const slots=times.filter(time=>{const hour=Number(time.slice(0,2));return hour>=period.start&&hour<period.end});
    if(!slots.length)return null;
    return <div className="time-period" key={period.label}><b>{period.label}</b><div className="time-grid">
     {slots.map(time=>{
-     const unavailable=reservationTimeUnavailable(date,time,now,mode);
+     const blocked=closedAt(time);
+     const unavailable=waiting||blocked||reservationTimeUnavailable(date,time,now,mode);
      const selected=value===time&&!unavailable;
-     return <button type="button" key={time} disabled={unavailable} title={unavailable?(mode?'예약 준비시간이 부족합니다':'이미 지난 시간입니다'):undefined} aria-pressed={selected} className={selected?'selected':''} onClick={()=>{if(!reservationTimeUnavailable(date,time,Date.now(),mode))setValue(time)}}>{time}</button>;
+     return <button type="button" key={time} disabled={unavailable} title={waiting?undefined:blocked?'예약 마감':unavailable?(mode?'예약 준비시간이 부족합니다':'이미 지난 시간입니다'):undefined} aria-pressed={selected} className={selected?'selected':''} onClick={()=>{if(!waiting&&!closedAt(time)&&!reservationTimeUnavailable(date,time,Date.now(),mode))setValue(time)}}>{time}</button>;
     })}
    </div></div>;
   })}

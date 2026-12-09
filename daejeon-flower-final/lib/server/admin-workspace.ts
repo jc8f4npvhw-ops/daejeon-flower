@@ -28,7 +28,8 @@ export async function adminWorkspace(req:Request,env:Env,path:string):Promise<Re
    'SELECT a.id,a.action,a.target_type,a.target_id,a.created_at,u.display_name FROM admin_activity a LEFT JOIN admin_users u ON u.id=a.admin_user_id ORDER BY a.id DESC LIMIT 100'
   ];
   const start=month+'-01';const results=await Promise.all(queries.map((q,i)=>[4,5,6].includes(i)?env.DB.prepare(q).bind(start,start).all():env.DB.prepare(q).all()));
-  return json({month,customerCount:Number((results[0].results[0] as any)?.total||0),customers:[],anniversaries:results[1].results,notifications:results[2].results,closures:results[3].results,reservations:results[4].results,daily:results[5].results,ranking:results[6].results,activity:results[7].results,role:u.role,integrations:{membership:false,kakaoSending:false,coupons:false}});
+  const blocks=await env.DB.prepare("SELECT DISTINCT date_key FROM reservation_blackouts WHERE date_key>=? AND date_key<date(?,'+1 month')").bind(start,start).all<{date_key:string}>();
+  return json({month,blockedDates:blocks.results.map(row=>row.date_key),customerCount:Number((results[0].results[0] as any)?.total||0),customers:[],anniversaries:results[1].results,notifications:results[2].results,closures:results[3].results,reservations:results[4].results,daily:results[5].results,ranking:results[6].results,activity:results[7].results,role:u.role,integrations:{membership:false,kakaoSending:false,coupons:false}});
  }
  if(path==='/admin/customers'&&req.method==='GET'){
   await admin(req,env);const url=new URL(req.url),query=(url.searchParams.get('q')||'').trim().replace(/[\s-]/g,'');const raw=url.searchParams.get('page')||'1';

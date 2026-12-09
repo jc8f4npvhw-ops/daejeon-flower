@@ -1,0 +1,28 @@
+.reservation-blackouts { margin-top:20px; padding-top:20px; border-top:1px solid #dbe2d8; color:#263f32; }
+.reservation-blackouts h4,.reservation-blackouts h5,.production-today h2,.production-today h3 { margin:0; }
+.reservation-blackouts h5 { margin-top:18px; }
+.reservation-blackouts p,.production-today header p { margin:6px 0 12px; color:#465a4f; }
+.reservation-blackouts form,.production-list { display:grid; gap:12px; }
+.reservation-blackouts label { display:grid; gap:5px; font-weight:650; min-width:0; }
+.reservation-blackouts input,.reservation-blackouts select { width:100%; min-height:44px; }
+.rb-times,.production-filter { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:8px; }
+.reservation-blackouts .rb-primary,.production-filter [aria-pressed=true] { background:#29513d; color:#fff; border-color:#29513d; }
+.reservation-blackouts .rb-help { margin:0; font-size:.85rem; }
+.rb-blocks { list-style:none; margin:10px 0 0; padding:0; display:grid; gap:8px; }
+.rb-blocks li { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px; background:#f2f5ef; border-radius:10px; }
+.rb-blocks span { margin-left:8px; }
+.rb-blocks p { margin:4px 0 0; overflow-wrap:anywhere; }
+.production-today header { display:flex; align-items:start; gap:12px; justify-content:space-between; margin-bottom:14px; }
+.production-today button,.reservation-blackouts button { min-height:44px; }
+.production-list { margin-top:14px; }
+.production-list article { border:1px solid #dbe2d8; padding:14px; border-radius:12px; }
+.production-row-meta { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:6px; color:#34523f; }
+.production-row-meta span { font-size:.85rem; background:#eef3eb; padding:3px 7px; border-radius:5px; }
+.production-list dl { display:grid; gap:6px; margin:10px 0; }
+.production-list dl div { display:grid; grid-template-columns:5.5rem minmax(0,1fr); gap:6px; }
+.production-list dt { font-weight:650; }
+.production-list dd { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; }
+.aw-calendar .rb-calendar-mark { color:#793f20; font-weight:750; }
+.production-switch { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:12px 0; }
+.production-switch button { min-height:44px; padding:8px; border:1px solid #dbe2d8; border-radius:10px; background:#fff; color:#264035; }
+.production-switch [aria-pressed=true] { background:#29513d; color:#fff; border-color:#29513d; font-weight:700; }
