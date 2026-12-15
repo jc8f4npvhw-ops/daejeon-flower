@@ -1,5 +1,4 @@
 export const graduationPick = {
-  start: '2026-12-26',
   end: '2027-02-20',
   price: 1000,
 };
@@ -10,9 +9,9 @@ export const graduationCardExamples = [
 
 export type GraduationPickKind = 'included' | 'paid' | null;
 
-export function graduationPickAvailable(now = Date.now()) {
+export function graduationPickAvailable(receiptDate = '', now = Date.now()) {
   const date = new Date(now + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
-  return date >= graduationPick.start && date <= graduationPick.end;
+  return date <= graduationPick.end && receiptDate <= graduationPick.end;
 }
 
 export function graduationPickChoice(active: boolean, card: string, addPick: boolean): GraduationPickKind {

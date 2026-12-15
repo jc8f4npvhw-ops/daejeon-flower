@@ -5,7 +5,7 @@ export function GraduationCardAndPick() {
   return <section className={s.section} id="card-and-pick" aria-labelledby="graduation-card-title">
     <h2 id="graduation-card-title">카드로 전할까요, 꽃 위에 꽂을까요?</h2>
     <p className={s.intro}>졸업 시즌에는 꽃다발 한 다발에 <strong>메시지 카드와 축하 픽 중 하나</strong>를 무료로 담아드려요.</p>
-    <p className={s.season}>시즌 혜택 · 2026. 12. 26. – 2027. 2. 20. 주문 기준</p>
+    <p className={s.season}>지금 예약 가능 · 2027년 2월 20일까지 수령하는 꽃다발에 적용</p>
     <div className={s.pair}>
       <figure><img src="/graduation/printed-card-example.webp" alt="이름과 축하 문구가 인쇄된 바이닐 메시지 카드" width={768} height={768} loading="lazy"/><figcaption>인쇄 메시지 카드</figcaption></figure>
       <figure><img src="/graduation/bouquet-pick-example.webp" alt="꽃송이 위로 검은 학사모와 ‘졸업을 축하합니다’ 글자가 보이는 픽 연출 예시" width={768} height={768} loading="lazy"/><figcaption>졸업 축하 픽</figcaption></figure>

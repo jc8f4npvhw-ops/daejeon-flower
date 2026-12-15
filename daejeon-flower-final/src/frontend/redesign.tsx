@@ -333,8 +333,11 @@ function PickupOrder({ title, price, size, requestPlaceholder = "요청사항이
   useMemberOrderPrefill(setName,setPhone);
   const [bag,setBag]=useState(false);const flowId=useId();
   const [addGraduationPick,setAddGraduationPick]=useState(false);
-  const pickSeason=useGraduationPick();
+  const pickSeason=useGraduationPick(date);
   const seasonalPick=graduationEntry&&pickSeason;
+  useEffect(()=>{
+    if(!seasonalPick)setAddGraduationPick(false);
+  },[seasonalPick]);
   const hasCard=!!card.trim();
   const pick=graduationPickChoice(seasonalPick,card,addGraduationPick);
   const updateCard=(value:string)=>{setCard(value);if(!value.trim())setAddGraduationPick(false)};
@@ -356,7 +359,7 @@ function PickupOrder({ title, price, size, requestPlaceholder = "요청사항이
       {graduationEntry&&allowCard&&<><p className="m-help">입력하신 문구를 카드에 인쇄해 꽃다발과 함께 넣어드려요.</p>
        {!hasCard&&<button className="soft-btn" type="button" onClick={()=>updateCard(graduationCardExamples[1])}>졸업 축하 예시 문구 넣기</button>}</>}
       {seasonalPick&&(hasCard?<label className={`bag-option ${pick==='paid'?'selected':''}`}><input type="checkbox" checked={pick==='paid'} onChange={e=>setAddGraduationPick(e.target.checked)}/>
-       <span><b>졸업을 축하합니다 픽 추가 <strong>+1,000원</strong></b><small>약 25cm · 인쇄 카드와 함께 보내드려요.</small></span></label>
+       <span><b>졸업을 축하합니다 픽 추가 <strong>+1,000원</strong></b><small>약 25cm · 2월 20일까지 수령하는 꽃다발에 추가할 수 있어요.</small></span></label>
        :<p className="notice">카드 메시지를 남기지 않으면 졸업 축하 픽 1개를 무료로 넣어드려요.</p>)}</section><section className="order-input-step" id={flowId+'-confirm'}><div className="summary"><div className="summary-row"><span>상품 금액</span><b>{won(price)}</b></div>{isBouquet&&bag&&<div className="summary-row"><span>쇼핑백 추가</span><b>2,000원</b></div>}{pick&&<div className="summary-row"><span>졸업 축하 픽</span><b>{pick==='included'?'무료 증정':'1,000원'}</b></div>}<div className="summary-row"><span>{mode==='배송'?'배송비 제외 합계':'합계'}</span><b>{won(total)}</b></div></div><Checkout onPrivacyChange={setPrivacy} disabled={!ready} title={title} payload={{sku,customization,productTitle:title,style:selectedStyle,mode,name,phone,date,time,address,deliveryArea,deliveryAddressDetail:mode==='배송'?detail:'',receiver:mode==='배송'?receiver:'',receiverPhone:mode==='배송'?receiverPhone:'',request,card:card.trim(),bag,privacy,...(graduationEntry?{graduationOrder:true,graduationPickAdd:pick==='paid'}:{}),optionTotal:total}}>{mode==='배송'?'결제하기':`${won(total)} 결제하기`}</Checkout></section></div></StepReveal>}
   </section>;
 }

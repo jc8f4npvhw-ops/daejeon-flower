@@ -1,10 +1,10 @@
 import {useEffect,useState} from 'react';
 import {graduationPickAvailable} from './graduation-pick';
 
-export function useGraduationPick() {
- const [active,setActive]=useState(false);
+export function useGraduationPick(receiptDate: string) {
+ const [now,setNow]=useState<number|null>(null);
  useEffect(()=>{
-  const refresh=()=>setActive(graduationPickAvailable());
+  const refresh=()=>setNow(Date.now());
   refresh();
   const tick=window.setInterval(refresh,15_000);
   window.addEventListener('focus',refresh);
@@ -15,5 +15,5 @@ export function useGraduationPick() {
    document.removeEventListener('visibilitychange',refresh);
   };
  },[]);
- return active;
+ return now!==null&&graduationPickAvailable(receiptDate,now);
 }
