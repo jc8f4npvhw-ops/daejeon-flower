@@ -1,0 +1,60 @@
+.noel-banner,.noel-choice,.noel-field {display:flex;align-items:center;gap:14px}
+.noel-banner {margin:16px 0;background:#173c31;color:#fff7df;border-radius:12px;overflow:hidden;text-decoration:none;font-size:clamp(15px,4.6vw,21px);font-weight:650}
+.noel-banner img {width:31%;height:auto;display:block}
+.noel-banner>span {flex:1;display:flex;justify-content:space-between;align-items:center;padding-right:5%}
+.noel {background:#faf6ec;color:#153b30;padding:22px 12px;border-radius:16px;scroll-margin-top:76px;word-break:keep-all}
+.noel header {text-align:center;padding:12px 0 26px}
+.noel header span {color:#aa824c}
+.noel h1,.noel h2 {font-family:'Nanum Myeongjo',Batang,serif;letter-spacing:-.055em;margin:8px 0;color:#802332}
+.noel h1 {font-size:clamp(23px,6.7vw,32px)}
+.noel header p,.noel .noel-note {font-size:13px;line-height:1.6;margin:8px 0}
+.noel .noel-note {color:#615c50;margin:18px 4px 0}
+.noel section {position:relative;isolation:isolate}
+.noel section::before,.noel header::before {content:'❄';position:absolute;right:2%;top:-36px;font:100px/1 Georgia,serif;color:#33594114;pointer-events:none;z-index:-1}
+.noel header {position:relative;isolation:isolate}
+.noel header::before {left:-5%;right:auto;top:-12px;transform:rotate(14deg);font-size:122px}
+.noel section+section {margin-top:32px}
+.noel h2 {color:#173d31;font-size:21px;margin:0 0 13px}
+.noel-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.noel-grid article {display:flex;flex-direction:column;overflow:hidden;border-radius:11px;background:#fffefa;box-shadow:0 1px 5px #51442315}
+.noel-grid article[data-chosen=true] {outline:2px solid #842137}
+.noel-grid button {display:flex;border:0;padding:0;background:transparent;color:inherit;width:100%;text-align:left;font:inherit;cursor:pointer}
+.noel-grid .noel-photo {position:relative}
+.noel-photo img {width:100%;aspect-ratio:3/4;display:block;object-fit:cover}
+.noel-photo span {position:absolute;bottom:7px;right:7px;border-radius:50%;background:#fffef1ed;width:30px;line-height:30px;text-align:center}
+.noel-grid .noel-buy {padding:12px 9px 9px;flex:1;flex-direction:column;gap:7px;line-height:1.4;font-size:15px;letter-spacing:-.04em}
+.noel-buy small {color:#61594f;font-size:13px;margin-bottom:auto}
+.noel-buy span {width:100%;padding:12px 0;text-align:center;background:#193f33;color:white;border-radius:7px;font-weight:650;font-size:14px}
+.noel-buy[aria-pressed=true] span {background:#842137}
+.noel-buy:disabled span {background:#ece9e1;color:#655f54}
+.noel-grid .noel-buy:disabled {cursor:default;opacity:1}
+.noel-dialog {padding:0;border:none;margin:auto;background:transparent;max-width:94vw}
+.noel-dialog::backdrop {background:#111d}
+.noel-dialog img {display:block;max-height:82dvh;max-width:94vw}
+.noel-dialog button {position:absolute;top:10px;right:10px;background:white;padding:12px;border-radius:24px;color:#153b30}
+.noel-form {scroll-margin-top:80px}
+.noel-choice,.noel-field {padding:16px 0;border-bottom:1px solid #dbdfd6;line-height:1.6;font-size:15px}
+.noel-choice img,.noel-field img {width:62px;border-radius:7px}
+.noel-choice a {margin-left:auto;white-space:nowrap;text-decoration:underline;font-size:13px}
+.manager label.noel-field {display:flex;max-width:480px;align-items:center}
+.noel-field span {min-width:0;flex:1}
+.noel-field input {display:block;margin-top:4px;width:100%;font-size:16px;padding:9px}
+.noel section::after {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  pointer-events:none;
+  width:108px;
+  height:44px;
+  right:-10px;
+  top:-9px;
+  transform:rotate(-21deg);
+  opacity:.14;
+  background:
+    linear-gradient(#365f43,#365f43) center/100% 1px no-repeat,
+    repeating-linear-gradient(48deg,transparent 0 5px,#365f43 5px 6px) top/100% 50% no-repeat,
+    repeating-linear-gradient(-48deg,transparent 0 5px,#365f43 5px 6px) bottom/100% 50% no-repeat;
+  clip-path:polygon(0 50%,55% 0,100% 18%,100% 82%,55% 100%);
+}
+.noel section:nth-of-type(2)::before {right:12%;transform:rotate(18deg)}
+.noel-grid .noel-photo img {height:auto}
