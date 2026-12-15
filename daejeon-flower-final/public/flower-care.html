@@ -1,36 +1,103 @@
 <!doctype html>
 <html lang="ko">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>꽃다발·꽃바구니 오래 보는 법 | 대전꽃백화점</title>
-  <style>
-    body {margin:0;background:#efeee9;color:#233f31;font:16px/1.65 -apple-system,BlinkMacSystemFont,'Malgun Gothic',sans-serif}
-    main {box-sizing:border-box;max-width:560px;min-height:100vh;margin:auto;padding:22px 5% 36px;background:#fffdf9;word-break:keep-all}
-    a {display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:none;font-weight:650}
-    h1 {font:700 clamp(24px,6.3vw,32px)/1.4 Batang,serif;letter-spacing:-.055em;margin:28px 0 12px}
-    p {color:#566055;margin:0 0 26px}
-    .guides {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-    img {display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:12px}
-    h2 {font-size:18px;margin:10px 0}
-    @media(min-width:560px){main{padding-inline:32px}}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>꽃다발·꽃바구니 오래 보는 법 | 대전꽃백화점</title>
+<meta name="description" content="꽃다발의 줄기 단면을 그림으로 비교하고 꽃별로 자르는 법과 꽃바구니 플로랄폼에 물 주는 법을 알아보세요.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#213d32;background:#eeede8;font:16px/1.6 system-ui,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;letter-spacing:-.035em}
+main{background:#fdfcf8;max-width:600px;min-height:100vh;margin:auto;padding:0 clamp(16px,5vw,30px) 40px}
+a{color:inherit;text-decoration:none}
+header,nav,article,summary{display:flex;align-items:center}
+header{justify-content:space-between;height:58px;border-bottom:1px solid #dedfd6;font-size:14px}
+header a{padding:10px 0}
+h1,h2,h3,p,ol{margin:0}
+h1,h2{font-family:'Nanum Myeongjo','Batang',serif;line-height:1.38}
+h1{font-size:clamp(25px,6vw,32px);margin-bottom:22px}
+h2{font-size:23px;margin-bottom:6px}
+small{display:block;font: bold 11px/1.5 Georgia,serif;letter-spacing:.17em;color:#836037;margin:27px 0 7px}
+nav{gap:5px;background:#eeefe8;padding:4px;border-radius:15px;margin-bottom:25px}
+nav a{flex:1;text-align:center;padding:10px 0;font-weight:650;border-radius:12px}
+#basket:target~nav a:last-child,#basket:not(:target)~nav a:first-child{background:#264d3d;color:white}
+#basket:target~#bouquet,#basket:not(:target)~#foam{display:none}
+#basket,#flowers{position:absolute;top:0}
+ol{counter-reset:step;list-style:none;padding:0}
+li{position:relative;padding:0 0 17px 39px;counter-increment:step}
+li:before{content:counter(step,decimal-leading-zero);position:absolute;left:0;top:0;font:italic 16px/30px Georgia;text-align:center;background:#e9eee4;border-radius:50%;width:30px;height:30px}
+p{font-size:15px;color:#495a51;margin-top:4px}
+aside{background:#f3eee3;padding:14px 16px;border-radius:12px;color:#64492c;font-size:14px}
+article{gap:clamp(12px,4vw,21px);padding:18px 0;border-bottom:1px solid #e4e4da}
+.art{background:url('/flower-stems.webp') var(--pos) / 303% 303% no-repeat;flex:none;width:35%;aspect-ratio:1;border-radius:14px}
+em{font-style:normal;color:#786043;font-size:13px}
+h3{font-size:17px;line-height:1.4;margin:2px 0 5px}
+article p{font-size:14px;line-height:1.55}
+#foam .art{width:min(100%,335px);margin:0 auto 20px}
+#foam h2{text-align:center;margin-bottom:22px}
+footer{padding-top:22px}
+details{margin:18px 0;color:#536158;font-size:14px}
+summary{cursor:pointer;justify-content:space-between;padding:13px 0;border-block:1px solid #dedfd6}
+summary:after{content:'＋'}details[open] summary:after{content:'−'}
+details a{display:block;text-decoration:underline;text-underline-offset:4px;padding:11px 0}
+footer>a{display:block;text-align:center;padding:12px;font-size:14px}
+</style>
 </head>
 <body>
-  <main>
-    <a href="/">← 대전꽃백화점</a>
-    <h1>꽃다발·꽃바구니 오래 보는 법</h1>
-    <p>선물 받은 꽃을 오래 즐기실 수 있도록 매장에서 생화 관리 가이드를 준비하고 있어요.</p>
-    <div class="guides">
-      <section id="bouquet">
-        <img src="/christmas/red-m.webp" alt="붉은 장미와 겨울 소재를 담은 꽃다발">
-        <h2>꽃다발</h2>
-      </section>
-      <section id="basket">
-        <img src="/christmas/basket.webp" alt="분홍 장미가 담긴 꽃바구니">
-        <h2>꽃바구니</h2>
-      </section>
-    </div>
-  </main>
-</body>
-</html>
+<main>
+<span id="basket"></span><span id="flowers"></span>
+<header><a href="/"><strong>대전꽃백화점</strong></a><a href="/">홈으로 ↗</a></header>
+<small>FLOWER CARE</small>
+<h1>선물 받은 꽃, 오래 보는 법</h1>
+<nav aria-label="선물 종류"><a href="#flowers" aria-controls="bouquet">꽃다발</a><a href="#basket" aria-controls="foam">꽃바구니</a></nav>
+<section id="bouquet" aria-label="꽃다발 관리">
+<ol>
+<li><b>포장을 풀고 물에 잠길 잎을 떼세요</b><p>깨끗이 씻은 화병에 새 물을 담아주세요.</p></li>
+<li><b>줄기 끝을 잘라 바로 물에 꽂으세요</b><p>깨끗하고 날이 잘 드는 꽃가위를 쓰세요. 가장 짧은 줄기 끝까지 물에 잠겼는지 확인해 주세요.</p></li>
+<li><b>매일 새 물로 갈아주세요</b><p>화병 안쪽도 씻고, 이틀에서 나흘마다 줄기 끝을 조금씩 다시 잘라주세요.</p></li>
+</ol>
+<aside>절화 영양제를 사용한다면 포장에 적힌 물의 양과 교체 주기를 따라주세요.</aside>
+<small>STEM GUIDE</small>
+<h2>어디를 어떻게 자를까요?</h2>
+<p>줄기 단면을 그림과 비교해 보세요. 꽃 이름은 같은 방법으로 손질하는 대표적인 예예요.</p>
+<article><div class="art" role="img" aria-label="속이 찬 줄기의 사선 단면" style="--pos:0% 0%"></div><div><em>속이 찬 줄기</em><h3>비스듬히 한 번에</h3><strong>맨드라미 · 스타티스</strong><p>속이 꽉 찬 줄기는 끝을 사선으로 자르면 충분해요.</p></div></article>
+<article><div class="art" role="img" aria-label="속이 빈 관 모양의 줄기" style="--pos:50% 0%"></div><div><em>속이 빈 줄기</em><h3>빈 통이 눌리지 않게 사선으로</h3><strong>델피늄 · 다알리아</strong><p>물이 잘 오르지 않으면 줄기를 거꾸로 들어 속에 물을 채운 뒤 입구를 막고 물속에서 놓아주세요.</p></div></article>
+<article><div class="art" role="img" aria-label="수선화 줄기의 수평 절단면" style="--pos:100% 0%"></div><div><em>구근 꽃의 줄기</em><h3>아주 무른 끝은 수평으로</h3><strong>수선화 · 히아신스</strong><p>흰 밑동이 남아 있다면 초록색이 시작되는 곳에서 잘라요. 수선화는 수액이 다른 꽃에 영향을 줘 따로 꽂아주세요.</p></div></article>
+<article><div class="art" role="img" aria-label="길게 비스듬히 잘린 연한 줄기" style="--pos:0% 50%"></div><div><em>부드러운 줄기</em><h3>짓누르지 말고 긴 사선으로</h3><strong>프리지아 · 아네모네</strong><p>줄기를 가볍게 잡고 날이 잘 드는 도구로 매끈하게 잘라주세요.</p></div></article>
+<article><div class="art" role="img" aria-label="비스듬한 절단면 아래로 짧게 갈라진 가지" style="--pos:50% 50%"></div><div><em>나무처럼 단단한 줄기</em><h3>사선으로 자르고 필요하면 세로로</h3><strong>장미 · 라일락</strong><p>굵고 단단한 가지는 끝을 세로로 약 2cm 갈라도 좋아요. 두드려 으깨지 마세요.</p></div></article>
+<article><div class="art" role="img" aria-label="섬유질이 보이는 국화의 사선 단면" style="--pos:100% 50%"></div><div><em>반쯤 단단한 줄기</em><h3>단단한 밑동을 사선으로</h3><strong>국화 · 백합</strong><p>손으로 꺾으면 섬유가 찢어질 수 있어요. 꽃가위로 깔끔하게 잘라주세요.</p></div></article>
+<article><div class="art" role="img" aria-label="절단면에 흰 수액이 맺힌 줄기" style="--pos:0% 100%"></div><div><em>흰 수액이 나오는 줄기</em><h3>장갑을 끼고 사선으로 자른 뒤 헹구기</h3><strong>유포르비아</strong><p>피부와 눈에 수액이 닿지 않게 하세요. 자른 끝은 흐르는 미지근한 물에 헹군 뒤 꽂아주세요.</p></div></article>
+<article><div class="art" role="img" aria-label="두꺼운 마디를 피해 아래쪽을 자른 카네이션" style="--pos:50% 100%"></div><div><em>마디가 있는 줄기</em><h3>마디와 마디 사이를 사선으로</h3><strong>카네이션</strong><p>볼록한 마디를 피해 매끈한 부분을 자르면 물을 흡수하기 좋아요.</p></div></article>
+</section>
+<section id="foam" aria-label="꽃바구니 관리">
+<div class="art" role="img" aria-label="꽃 사이로 보이는 초록색 플로랄폼에 컵으로 물을 천천히 붓는 모습" style="--pos:100% 100%"></div>
+<h2>꽃 사이 스펀지에 물을 주세요</h2>
+<ol>
+<li><b>꽃 사이로 안쪽을 살펴보세요</b><p>줄기가 꽂힌 초록색 스펀지가 물을 머금는 ‘플로랄폼’이에요. 꽃은 그대로 두세요.</p></li>
+<li><b>매일 확인하고 마르기 전에 보충하세요</b><p>꽃잎을 피해 폼 위로 천천히 부어주세요. 물이 고이기 시작하면 멈춰주세요.</p></li>
+<li><b>시든 꽃은 하나씩 정리하세요</b><p>다른 꽃이 움직이지 않도록 시든 꽃의 줄기만 잘라내고 남은 꽃을 감상하세요.</p></li>
+</ol>
+<aside><b>물은 얼마나 줄까요?</b><br>매장에서는 한 번에 종이컵 반 컵에서 한 컵 정도를 기준으로 안내해요. 작은 바구니는 조금씩 나눠 붓고, 이미 충분히 젖어 있다면 건너뛰세요.</aside>
+</section>
+<footer>
+<b>꽃을 두기 좋은 자리</b>
+<p>햇볕이 직접 들지 않는 서늘한 곳이 좋아요. 난방기와 익어가는 과일 옆은 피해주세요.</p>
+<details><summary>관리 기준과 참고 자료</summary>
+<p>영국 플로리스트협회의 줄기 7가지에 카네이션의 마디 손질법을 따로 더했어요. 그림은 단면을 이해하기 위한 예시예요. 매일 물을 가는 방법과 종이컵 분량은 대전꽃백화점의 관리 팁이에요.</p>
+<a href="https://www.rhs.org.uk/plants/for-places/cut-flowers-conditioning">영국 왕립원예협회 · 절화 관리 ↗</a>
+<a href="https://britishfloristassociation.org/caring-for-your-flowers/understanding-different-flower-stem-types/">영국 플로리스트협회 · 줄기별 손질 ↗</a>
+<a href="https://extension.k-state.edu/news-and-publications/news/stories/2024/02/horticulture-Roses.html">캔자스주립대 · 플로랄폼 수분 관리 ↗</a>
+</details>
+<a href="#">맨 위로 ↑</a>
+</footer>
+</main>
+<script>
+function update(){
+ const basket=location.hash==='#basket';
+ document.querySelectorAll('nav a').forEach((a,i)=>a.setAttribute('aria-current',String(i===Number(basket))));
+ document.querySelector('footer>a').href=basket?'#basket':'#flowers';
+}
+update();
+addEventListener('hashchange',update);
+</script>
+</body></html>

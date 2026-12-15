@@ -330,7 +330,7 @@ function StoreHome({navigate,consult,active=true}:any){return <>
   <img src="/christmas/red-m.webp" width="1080" height="1440" alt="" loading="lazy"/>
   <div>
    <h2>꽃다발·꽃바구니 오래 보는 법</h2>
-   <p>생화 관리 가이드 준비 중</p>
+   <p>줄기별 자르는 법과 꽃바구니 물주기</p>
   </div>
   <span className="store-plant-care-arrow" aria-hidden="true">→</span>
  </a>
