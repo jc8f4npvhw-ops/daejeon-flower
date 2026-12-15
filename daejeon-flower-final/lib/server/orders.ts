@@ -1,4 +1,4 @@
-import {christmasProducts,christmasPrice} from '../../src/frontend/christmas-products';
+import {christmasProducts,christmasPrice,christmasSoldOut} from '../../src/frontend/christmas-products';
 import {graduationPick,graduationPickAvailable,graduationPickChoice} from '../../src/frontend/graduation-pick';
 import {checkReservationBlackout} from './reservation-schedule';
 import {preparationNotice,reservationTimeUnavailable,type ScheduledFulfillment} from '../../src/frontend/reservation-time';
@@ -15,6 +15,7 @@ import {loadContent,storeImage} from './content';
 function christmasQuote(content:any,b:any){
  const item=christmasProducts.find(entry=>entry.id===b.sku.christmas);
  assert(item&&item.product===b.sku.product&&item.size===b.sku.size,400,'크리스마스 상품을 다시 선택해 주세요.');
+ assert(!christmasSoldOut(content,item),409,'선택한 크리스마스 상품이 품절되었어요. 다른 상품을 선택해 주세요.');
  const price=christmasPrice(content,item);
  assert(price&&categoryVisible(content,'FLOWER'),409,'지금은 예약할 수 없는 상품입니다.');
  assert(b.mode==='픽업'||b.mode==='배송',400,'수령 방법을 선택해 주세요.');
