@@ -1,10 +1,10 @@
 export const christmasProducts = [
-  {id:'red-s', product:'꽃다발', size:'S', name:'레드 꽃다발', note:'붉은 튤립과 겨울 열매를 한 손에'},
-  {id:'red-m', product:'꽃다발', size:'M', name:'레드 꽃다발', note:'장미 사이로 솔방울이 보이는 풍성한 한 다발'},
-  {id:'snow-s', product:'꽃다발', size:'S', name:'눈사람 꽃다발', note:'초록 모자를 쓴 작은 눈사람 하나'},
-  {id:'snow-m', product:'꽃다발', size:'M', name:'눈사람 꽃다발', note:'하얀 꽃 사이에 나란히 앉은 눈사람 둘'},
-  {id:'basket', product:'꽃바구니', size:'S', name:'눈사람 꽃바구니', note:'원하는 꽃 색상을 요청사항에 적어주세요.'},
-  {id:'vase', product:'화병꽃이', size:'S', name:'눈사람 화병꽂이', note:'식탁 한쪽을 밝히는 유리 화병과 겨울 가지'},
+  {id:'red-s', product:'꽃다발', size:'S', name:'레드 꽃다발', note:'크리스마스 데이트에 가볍게 건네는 한 다발'},
+  {id:'red-m', product:'꽃다발', size:'M', name:'레드 꽃다발', note:'연인과의 저녁을 특별하게 해 줄 풍성한 붉은 장미'},
+  {id:'snow-s', product:'꽃다발', size:'S', name:'눈사람 꽃다발', note:'귀여운 선물을 좋아하는 친구에게, 초록 모자 눈사람 하나'},
+  {id:'snow-m', product:'꽃다발', size:'M', name:'눈사람 꽃다발', note:'둘이 함께 맞는 크리스마스에 눈사람 한 쌍'},
+  {id:'basket', product:'꽃바구니', size:'S', name:'눈사람 꽃바구니', note:'가족에게 선물할 꽃을 원하는 색으로 요청해 보세요.'},
+  {id:'vase', product:'화병꽃이', size:'S', name:'눈사람 화병꽂이', note:'내 방이나 식탁 한쪽에 작은 겨울을 들이고 싶을 때'},
 ] as const;
 
 export type ChristmasProduct = typeof christmasProducts[number];

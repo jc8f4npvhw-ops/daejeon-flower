@@ -31,13 +31,17 @@ export function ChristmasShop({data,order}:{data:any;order:(item:ChristmasProduc
   }
   return <>
     <div className="noel" id="christmas-flowers">
-      <header>
-        <span aria-hidden="true">✧　 ✦　 ✧</span>
-        <h1>크리스마스 꽃 예약</h1>
-        <p>두 손에 건넬 꽃부터 식탁에 놓을 작은 겨울까지</p>
+      <header className="noel-hero">
+        <img src={photo('snow-m')} alt="하얀 꽃과 두 눈사람을 붉은 포장지로 감싼 크리스마스 꽃다발" fetchPriority="high"/>
+        <div>
+          <h1>크리스마스 꽃 예약</h1>
+          <p>올겨울, 당신의 산타가 되어줄 꽃</p>
+          <a href="#noel-products">여섯 가지 선물 둘러보기 ↓</a>
+        </div>
       </header>
-      <p className="noel-market">꽃시장 상황에 따라 꽃 구성이 변경될 수 있습니다.</p>
-      {groups.map((group,index)=><section key={group}>
+      <p className="noel-intro">사랑하는 사람에게 건네는 한 다발부터<br/>가족이 모이는 식탁 위 작은 겨울까지.<br/>대전꽃백화점의 겨울 한정 컬렉션을 만나보세요.</p>
+      <p id="noel-products" className="noel-market">꽃시장 상황에 따라 꽃 구성이 변경될 수 있습니다.</p>
+      {groups.map((group,index)=><section key={group} id={index===1?"noel-snow":undefined}>
         <h2>{group}</h2>
         <div className="noel-grid">{christmasProducts.slice(index*2,index*2+2).map(item=>{
           const value=christmasPrice(data,item);
@@ -56,7 +60,15 @@ export function ChristmasShop({data,order}:{data:any;order:(item:ChristmasProduc
           </article>;
         })}</div>
       </section>)}
-      <p className="noel-note">사진을 누르면 크게 볼 수 있어요.</p>
+      <article className="noel-story">
+        <h2>꽃 사이에 찾아온 작은 눈사람</h2>
+        <img src={photo('snowman-detail')} width={966} height={1288} loading="lazy"
+          alt="빨간 털모자와 목도리를 두른 눈사람의 얼굴과 몸에 하얀 꽃잎이 겹겹이 보이는 모습"/>
+        <h3>하얀 생화로 만든 눈사람이에요.</h3>
+        <p>동그란 얼굴을 가까이 들여다보세요. 눈처럼 포근해 보이는 건 겹겹이 핀 하얀 꽃잎이에요.</p>
+        <p>꽃송이 두 개를 포개고 작은 털모자를 씌운 뒤, 목도리를 둘러주었어요. 선물을 풀어 보는 순간 한 번 더 웃으시길 바라면서요.</p>
+        <a href="#noel-snow">눈사람 선물 다시 보기 ↑</a>
+      </article>
     </div>
     <dialog className="noel-dialog" ref={dialog} aria-label="제작 사진 확대" onClick={()=>dialog.current?.close()}>
       {photoItem&&<img src={photo(photoItem.id)} alt={title(photoItem)}/>}
@@ -64,7 +76,7 @@ export function ChristmasShop({data,order}:{data:any;order:(item:ChristmasProduc
     </dialog>
     <div ref={form} className="noel-form">
       {chosen&&price&&<div key={chosen.id}>
-        <div className="noel-choice"><img src={photo(chosen.id)} alt=""/><strong>{title(chosen)}<br/>{price.toLocaleString('ko-KR')}원</strong><a href="#christmas-flowers">상품 변경</a></div>
+        <div className="noel-choice"><img src={photo(chosen.id)} alt=""/><strong>{title(chosen)}<br/>{price.toLocaleString('ko-KR')}원</strong><a href="#noel-products">상품 변경</a></div>
         {chosen.id==='basket'&&<p className="noel-market">사진은 핑크 색상 예시예요. 원하시는 꽃 색상을 아래 요청사항에 적어주세요.</p>}
         {order(chosen,price)}
       </div>}
