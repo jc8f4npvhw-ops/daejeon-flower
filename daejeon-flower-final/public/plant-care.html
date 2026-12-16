@@ -75,6 +75,15 @@ form output:empty,#warn:empty{display:none}form output h3{font-size:17px}
 #warn{color:#923d20;font-size:14px;margin:8px 0}
 @media(max-width:380px){.opts label>span{font-size:13px}.opts{gap:4px}.opts.size input:checked+span:after{display:none}.size input:checked+span{text-decoration:underline;text-underline-offset:4px}.opts.place label>span{font-size:12px}.moist label>span{font-size:12px}}
 @media(max-width:370px){.chips button{padding:6px 9px;font-size:13px}.meta{padding:9px}.grid{gap:8px}.hero{gap:10px}}
+
+.problem[open]{padding-bottom:18px}
+.clinic{margin:2px 0 0;display:grid;gap:12px}
+.clinic div{padding-left:14px;border-left:2px solid #d3dfd3}
+.clinic dt{font-size:15px;font-weight:700;line-height:1.5}
+.clinic dd{font-size:15px;color:#42584c;margin:3px 0 0;line-height:1.7}
+.problem .tip{font-size:14px;margin:14px 0 0;line-height:1.65}
+.problem .tip strong{display:block;margin-bottom:4px}
+.problem .tip p{font-size:14px;margin:3px 0}
 </style></head>
 <body><main id="app"><noscript>식물별 안내를 보려면 자바스크립트를 켜주세요.</noscript></main>
 <script>
@@ -129,13 +138,14 @@ const months=['겨울','봄','여름','가을'];
 const notes=['차가운 유리창과 난방기 바람을 피해 주세요. 난방 중이라도 화분 안쪽의 수분을 먼저 확인하세요.','새잎이 자라면 물이 더 빨리 마를 수 있어요. 뿌리가 화분을 가득 채웠는지도 살펴보세요.','강한 한낮 빛은 얇은 커튼으로 걸러주세요. 장마에는 습기가 오래 남으니 환기하고 물이 잘 빠지는지 살펴보세요.','해가 짧아지면 빛이 드는 자리를 다시 찾아주세요. 밤에 기온이 떨어지는 베란다를 조심하세요.'];
 function month(){return Number(new Intl.DateTimeFormat('en-US',{month:'numeric',timeZone:'Asia/Seoul'}).format(new Date()))}
 const issues=[
- ['잎이 노랗게 변해요','오래된 아래 잎 한두 장만 변한다면 새잎 상태를 함께 보세요. 여러 잎이 동시에 변하고 안쪽이 축축하면 물을 쉬고 고인 물부터 비워주세요.'],
- ['잎이 축 처져요','마른 경우와 너무 젖은 경우 모두 잎이 처질 수 있어요. 안쪽이 말랐다면 위의 물주기 기준을 확인하세요. 젖어 있는데도 계속 처지면 배수구와 뿌리 상태를 확인하세요.'],
- ['잎 끝이 갈색이에요','난방 바람이나 반복된 건조, 비료 성분의 축적을 확인하세요. 최근 비료를 많이 줬다면 추가 시비를 멈추고 물 빠짐을 살피세요.'],
- ['잎이 갑자기 떨어져요','최근 이동했거나 찬바람이 닿았나요? 온도 변화가 적은 밝은 곳에 두고 잎 뒷면에 벌레가 있는지 살펴보세요.'],
- ['작은 벌레가 날아다녀요','화분 주변에서 올라오면 뿌리파리류일 수 있어요. 떨어진 잎과 고인 물을 치우고 노란 끈끈이로 발생량을 확인하세요.'],
- ['새잎이 나오지 않아요','빛이 충분한지, 추워지면서 성장이 느려졌는지 살펴보세요. 원인을 확인하기 전에 비료부터 늘리지 마세요.'],
- ['표면에 하얀 것이 보여요','딱딱한 가루는 물이나 비료의 염류, 솜털처럼 퍼진 부분은 곰팡이일 수 있어요. 통풍과 배수를 살피고 잎과 줄기에도 보이면 따로 두고 사진으로 문의해 주세요.']];
+ ['잎이 노랗게 변해요',['아래쪽 잎 한두 장만 노랗다면','오래된 잎일 수 있어요. 새잎도 노랗게 변하는지 살펴보세요.'],['여러 잎이 변하고 화분 안쪽이 젖어 있다면','물주기를 잠시 멈추고 받침과 겉화분에 고인 물을 비워주세요.']],
+ ['잎이 축 처져요',['화분 안쪽까지 말랐다면','아래의 물주기 기준을 확인하고, 물이 잘 빠지는 화분이라면 골고루 적셔주세요.'],['안쪽이 젖었는데도 계속 처진다면','물을 더 주지 말고 배수구가 막혔는지, 뿌리가 물렀는지 살펴보세요.']],
+ ['잎 끝이 갈색이에요',['난방 바람이 직접 닿나요?','바람이 닿지 않는 곳으로 옮기고 화분이 자주 바싹 마르는지 확인하세요.'],['최근 비료를 많이 줬나요?','비료 성분이 쌓였을 수 있어요. 당분간 비료를 쉬고 물 빠짐을 확인하세요.']],
+ ['잎이 갑자기 떨어져요',['최근에 자리를 옮겼나요?','찬바람을 피하고 온도 변화가 적은 밝은 곳에 두세요.'],['잎 뒷면과 줄기도 살펴보세요','작은 벌레나 끈적한 흔적이 보이면 주변 식물과 잠시 떨어뜨려 놓으세요.']],
+ ['작은 벌레가 날아다녀요',['화분 주변에서 벌레가 올라오나요?','뿌리파리류일 수 있어요. 떨어진 잎과 고인 물을 치워주세요.'],['며칠간 변화를 살펴보세요','화분 근처에 노란 끈끈이를 두면 벌레가 늘어나는지 확인하기 쉬워요.']],
+ ['새잎이 나오지 않아요',['빛과 실내 온도를 확인하세요','빛이 부족하거나 날씨가 추워지면 성장이 느려질 수 있어요.'],['비료를 더 주기 전에','지금 놓인 자리가 식물에 맞는지 위의 햇빛과 계절 관리법을 먼저 확인하세요.']],
+ ['표면에 하얀 것이 보여요',['딱딱한 가루가 남았다면','물이나 비료의 염류가 쌓였을 수 있어요. 비료 사용량과 물 빠짐을 확인하세요.'],['솜털처럼 번진다면','통풍과 배수를 살펴보세요. 잎이나 줄기에도 보이면 다른 식물과 분리하고 사진으로 문의해 주세요.']]
+];
 function detail(i){
  const p=plants[i],orch=i===6||i===7,medium=i===6?'난석':i===7?'수태·바크':'흙',zz=i===8;
  const check=orch?'화분 무게와 '+medium+' 안쪽의 습기를 확인하세요. 뿌리 사이를 찌르지 마세요.':'화분 가장자리에 나무젓가락을 조심히 넣었다 빼세요. 젖은 흙이 많이 묻으면 더 기다려요.';
@@ -171,7 +181,9 @@ function detail(i){
  </section><section><div class="eyebrow">03　SEASONS</div><h2>${m}월, ${months[s]} 관리법</h2><div class="tip warm">${notes[s]}<p>${p.temp.hint}</p></div>
  ${fold('다른 계절 관리법',blocks(months.map((name,j)=>[name,notes[j]]).filter((_,j)=>s!==j)))}</section>
  <section><div class="eyebrow">04　PLANT CLINIC</div><h2>어떤 변화가 보이나요?</h2><p>증상 하나에 여러 원인이 있을 수 있어요.</p>
- ${issues.map(([t,d],j)=>'<details class="problem"><summary>'+art(9+j)+t+'</summary><p>'+d+'</p>'+(j<2?'<div class="tip">'+water[i]+' 물을 주세요. '+check+'</div>':'')+'</details>').join('')}</section>
+ ${issues.map(([t,...cases],j)=>`<details class="problem"><summary>${art(9+j)}${t}</summary>
+ <dl class="clinic">${cases.map(([label,action])=>`<div><dt>${label}</dt><dd>${action}</dd></div>`).join('')}</dl>
+ ${j<2?`<div class="tip"><strong>${title(i)} 물주기</strong><p>${water[i]} 물을 주세요.</p>${check.split('. ').map(v=>'<p>'+v.replace(/\.$/,'')+'.</p>').join('')}</div>`:''}</details>`).join('')}</section>
  <section><h2>오래 함께하는 법</h2>
  ${fold('분갈이 · 비료 · 환기',blocks([['분갈이',orch?'심은 재료가 부서져 물이 잘 빠지지 않으면 뿌리를 살펴보세요. '+(i===7?'꽃이 진 뒤 새 뿌리가 날 때 통기성 좋은 난용 재료를 사용하세요.':'배수와 통기가 좋은 난석을 사용하세요.'):'뿌리가 빽빽하게 감기고 물이 너무 빨리 마른다면 생장기에 배수구가 있는 한 치수 큰 화분으로 옮겨주세요.'],['비료','새잎이나 뿌리가 자랄 때 '+(orch?'난용':'관엽용')+' 비료를 제품 설명대로 사용하세요. 성장이 멎거나 아플 때는 쉬어주세요.'],['환기','찬바람과 냉난방기 바람을 직접 맞지 않도록 자리를 옮기고 짧게 환기하세요.']]))}
  ${fold('이 식물의 이야기',blocks([[p.funFact.heading,p.funFact.body],...p.story.sections]))}
