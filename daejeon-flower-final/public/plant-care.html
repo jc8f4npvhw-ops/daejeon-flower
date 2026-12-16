@@ -24,7 +24,7 @@ p{font-size:15px;color:#425b50;margin:5px 0 10px}small,.muted{display:block;colo
 summary{list-style:none;min-height:50px;font-size:15px;font-weight:650;padding:12px 0}
 summary::-webkit-details-marker{display:none}summary:after{content:'＋';font-size:19px;font-weight:400}details[open]>summary:after{content:'−'}
 details[open]{padding-bottom:12px}
-.grid,.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .grid{margin-top:10px}.grid a{border:1px solid var(--line);background:white;border-radius:16px;overflow:hidden}
 .photo{position:relative}.photo img{display:block;width:100%;aspect-ratio:1.08;object-fit:cover}
 .photo span{position:absolute;bottom:6px;left:6px;background:#ffffffe6;font-size:11px;border-radius:5px;padding:2px 6px}
@@ -46,11 +46,35 @@ figcaption,.trio b{display:block;margin:6px 0}.trio button{align-self:start;bord
 .step{display:grid;grid-template-columns:24% 1fr;gap:13px;align-items:center;margin:12px 0}.step p,.tip p{margin:3px 0}
 .tip{margin:12px 0}.warm{background:#f6efe2;color:#694d28}
 details+details{border-top:1px solid var(--line)}.problem summary{justify-content:flex-start;gap:14px}.problem summary:after{margin-left:auto}.problem .art{width:64px;flex:none}
-.fields{margin:12px 0}.fields label{font-size:14px;font-weight:bold}.fields select{margin-top:5px;font:16px system-ui;padding:9px 6px}
-form{padding:14px;background:#f1f4ed;border-radius:16px;margin-top:18px}
-form label:last-child{grid-column:1/-1}form .cta{background:#fff;border:1px solid #99ac99;color:#214832}output{display:block}output:empty{display:none}
-.source{display:block;text-decoration:underline;text-underline-offset:4px;padding:9px 0;font-size:14px}
-@media(max-width:370px){.chips button{padding:6px 9px;font-size:13px}.fields{grid-template-columns:1fr}.meta{padding:9px}.grid{gap:8px}.hero{gap:10px}}
+form{scroll-margin-top:64px;margin-top:14px;background:white;border:1px solid #dce4da;border-radius:22px;box-shadow:0 6px 24px #254b3410;padding:clamp(13px,4vw,23px);--green:#24543e}
+form .row{align-items:center}form #quiz:focus{outline:none}form h3{font-size:19px;margin:0}form .eyebrow{font-size:10px;margin-bottom:4px}
+#reset{font-size:13px;color:#536e60;min-height:44px;padding:0 3px}
+.meter{display:flex;gap:5px;margin:10px 0 0}.meter span{height:3px;flex:1;background:#e8ede6;border-radius:4px}
+.meter .done{background:#498163}
+form fieldset{border:0;padding:0;margin:14px 0;min-width:0;scroll-margin:90px}
+form legend{padding:0;font-weight:700;font-size:15px;margin-bottom:7px}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.opts.place{grid-template-columns:repeat(4,minmax(0,1fr))}.opts.moist{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opts label{position:relative;cursor:pointer}
+.opts input{position:absolute;inset:0;margin:0;opacity:0;height:100%;cursor:pointer;padding:0;min-height:0}
+.opts label>span{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;font-size:14px;letter-spacing:-.045em;color:#465a50;font-weight:550;padding:5px 2px;background:#f7f8f4;border:1px solid transparent;border-radius:11px;height:100%}
+.opts input:checked+span{background:#e4f0e6;border-color:var(--green);color:#15422d;font-weight:750}
+.opts input:focus-visible+span{outline:2px solid #ac741c;outline-offset:2px}
+.place label>span,.light label>span{flex-direction:column}
+.place label>span{padding:10px 1px 7px;gap:4px}
+.light label>span{padding:3px 3px 6px;gap:4px}
+.light .art{width:100%;height:clamp(55px,16vw,85px);aspect-ratio:auto;background-size:316% auto;background-position-y:93%;border-radius:8px}
+.opts input:checked+span:after{content:"✓";font:bold 11px/16px system-ui;color:white;text-align:center;background:var(--green);width:16px;border-radius:50%;position:absolute;right:3px;top:3px}
+.opts svg{color:#4b7561;flex:none}
+.moist label:last-child:nth-child(odd){grid-column:span 2}
+.moist input:checked+span:after{position:static}
+.moist label>span{gap:4px}
+form .cta{background:var(--green);color:white;font-size:16px}
+form output{display:block;border-radius:14px;background:#ecf5ed;padding:16px;margin-top:14px;scroll-margin:70px}
+form output:empty,#warn:empty{display:none}form output h3{font-size:17px}
+#warn{color:#923d20;font-size:14px;margin:8px 0}
+@media(max-width:380px){.opts label>span{font-size:13px}.opts{gap:4px}.opts.size input:checked+span:after{display:none}.size input:checked+span{text-decoration:underline;text-underline-offset:4px}.opts.place label>span{font-size:12px}.moist label>span{font-size:12px}}
+@media(max-width:370px){.chips button{padding:6px 9px;font-size:13px}.meta{padding:9px}.grid{gap:8px}.hero{gap:10px}}
 </style></head>
 <body><main id="app"><noscript>식물별 안내를 보려면 자바스크립트를 켜주세요.</noscript></main>
 <script>
@@ -94,7 +118,12 @@ const art=n=>`<span aria-hidden="true" class="art ${n>=9?'leaf':''}" style="--po
 const step=(n,t,d)=>`<div class="step">${art(n)}<div><b>${t}</b><p>${d}</p></div></div>`;
 const fold=(t,d)=>`<details><summary>${t}</summary>${d}</details>`;
 const blocks=a=>a.map(([t,d])=>`<h3>${t}</h3><p>${d}</p>`).join('');
-const select=(t,a)=>`<label>${t}<select required><option value="">선택해 주세요</option>${a.map((v,i)=>`<option value="${i}">${v}</option>`).join('')}</select></label>`;
+const line=(path,size=23)=>`<svg aria-hidden="true" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
+const places=['M3 11L12 3l9 8M5 10v11h14V10M10 21v-7h4v7','M3 21h18M5 21V4h10v17M15 10h4v11M8 8h1m3 0h.1M8 12h1m3 0h.1M9 21v-5h2v5','M3 10l2-6h14l2 6q-2 4-5 0-4 4-8 0-3 4-5 0M5 12v9h14v-9M9 21v-6h5v6','M5 19V4h14v15M12 4v8M2 13h20M3 21h18M7 13v8m5-8v8m5-8v8'];
+function options(key,t,values){
+ const order=values.length===5?[0,1,2,4,3]:values.map((_,j)=>j);const glyph=j=>key==='place'?line(places[j]):key==='light'?art(6+j):key==='size'?line('M3 6h18v4H3ZM5 10l2 11h10l2-11',15+j*5):'';
+ return `<fieldset><legend>${t}</legend><div class="opts ${key}">${order.map(j=>`<label><input type="radio" name="${key}" value="${j}" required><span>${glyph(j)}${values[j]}</span></label>`).join('')}</div></fieldset>`
+}
 const season=m=>Math.floor(m%12/3);
 const months=['겨울','봄','여름','가을'];
 const notes=['차가운 유리창과 난방기 바람을 피해 주세요. 난방 중이라도 화분 안쪽의 수분을 먼저 확인하세요.','새잎이 자라면 물이 더 빨리 마를 수 있어요. 뿌리가 화분을 가득 채웠는지도 살펴보세요.','강한 한낮 빛은 얇은 커튼으로 걸러주세요. 장마에는 습기가 오래 남으니 환기하고 물이 잘 빠지는지 살펴보세요.','해가 짧아지면 빛이 드는 자리를 다시 찾아주세요. 밤에 기온이 떨어지는 베란다를 조심하세요.'];
@@ -127,12 +156,13 @@ function detail(i){
  ${orch?step(i===7?16:17,water[i],check):`<div class="trio">${['전체가 젖음','겉만 마름','속까지 마름'].map((t,j)=>'<figure>'+art(j)+'<figcaption>'+t+'</figcaption></figure>').join('')}</div><small>흙 색은 배합에 따라 달라요. 중간까지 말랐을 때는 아래쪽에 젖은 흙이 남아 있는지도 확인하세요.</small>`}
  <p>${zz?'겉이 말라도 속이 촉촉하면 기다려요. 금전수는 땅속줄기에 물을 저장해요.':p.water.sections.find(x=>/겉흙이 마르면 물을 주되|표면이 마르기|봄부터 가을까지는|호접난은|금황은/.test(x[1]))?.[1]||'겉흙이 마르면 안쪽도 확인하세요. 속이 흠뻑 젖어 있다면 조금 더 기다려요.'}</p>
  ${fold('물 주는 순서와 참고 간격', (orch?'':step(3,'겉흙 만져보기','장식돌을 살짝 젖히고 흙을 만져보세요.')+step(4,'안쪽 확인하기',check))+step(5,'전체에 고르게 주기',pour)+step(17,'받침 비우기','겉화분 안에 남은 물도 비워주세요.')+'<p>수분 확인 간격 예시 · '+p.water.schedule.map(x=>x.join(' ')).join(' / ')+'</p><small>매장 참고치예요. 물 주는 날짜는 실제 마른 상태를 보고 정하세요.</small>')}
- <form style="scroll-margin-top:65px"><b>우리 집 물주기 확인</b><div class="fields">
- ${select('키우는 곳',['거실','사무실','매장·상가','베란다'])}
- ${select('빛',['강한 직사광','밝은 간접광','어두운 실내'])}
- ${select('화분 크기',['소형','중형','대형'])}
- ${select(medium+' 상태',['안쪽이 젖음','겉만 마름',i===6?'안쪽도 마름':orch?'거의 마름':zz?'속까지 마름':'속은 살짝 촉촉','잘 모르겠어요',...(!orch&&!zz?['속까지 마름']:[])])}</div>
- <button class="cta">결과 확인하기</button><output aria-live="polite"></output></form>
+ <form novalidate aria-labelledby="quiz"><div class="row"><div><div class="eyebrow">WATERING CHECK</div><h3 id="quiz" tabindex="-1">오늘 물을 줘도 될까요?</h3></div><button id="reset" type="reset">↺ 초기화</button></div>
+ <div class="meter" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+ ${options('place','키우는 곳',['거실','사무실','매장','베란다'])}
+ ${options('light','햇빛',['직사광','밝은 간접광','어두운 실내'])}
+ ${options('size','화분 크기',['소형','중형','대형'])}
+ ${options('moist',medium+' 상태',['안쪽이 젖음','겉만 마름',i===6?'안쪽도 마름':orch?'거의 마름':zz?'속까지 마름':'속은 살짝 촉촉','잘 모르겠어요',...(!orch&&!zz?['속까지 마름']:[])])}
+ <div id="warn" role="alert"></div><button class="cta" type="submit">물주기 결과 보기　→</button><output aria-live="polite"></output></form>
  </section>
  <section><div class="eyebrow">02　LIGHT</div><h2>어디에 두면 좋을까요?</h2><p>잎에 닿는 빛과 비슷한 그림을 눌러보세요.</p>
  <div class="trio" id="rooms">${['직사광','커튼 너머','실내 안쪽'].map((t,j)=>'<button>'+art(j+6)+'<b>'+t+'</b></button>').join('')}</div>
@@ -155,11 +185,15 @@ function detail(i){
  const rooms=[...app.querySelectorAll('#rooms button')];
  rooms.forEach((b,j)=>b.onclick=()=>{rooms.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('#advice').textContent=p.roomAdvice[['direct','curtain','inside'][j]]});rooms[1].click();
  const form=$('form'),result=$('output');
- $('#jump').onclick=()=>{form.scrollIntoView();$('select').focus({preventScroll:true})};
- form.onchange=()=>result.replaceChildren();
+ $('#jump').onclick=()=>{form.scrollIntoView();$('#quiz').focus({preventScroll:true})};
+ const groups=[...form.querySelectorAll('fieldset')];
+ const refresh=()=>{result.replaceChildren();$('#warn').textContent='';const count=form.querySelectorAll(':checked').length;form.querySelectorAll('.meter span').forEach((el,j)=>el.classList.toggle('done',j<count))};
+ form.onchange=refresh;form.onreset=()=>requestAnimationFrame(refresh);
  form.onsubmit=e=>{
  e.preventDefault();
- const [place,light,size,state]=Array.from(form.querySelectorAll('select'),x=>Number(x.value));
+ const missing=groups.find(g=>!g.querySelector(':checked'));
+ if(missing){$('#warn').textContent=missing.querySelector('legend').textContent+' 항목을 선택해 주세요.';missing.scrollIntoView({block:'center'});missing.querySelector('input').focus({preventScroll:true});return}
+ const [place,light,size,state]=groups.map(g=>Number(g.querySelector(':checked').value));
  const wait=state<2,unknown=state===3;
  result.innerHTML='<h3>'+(wait?'지금은 조금 더 기다리세요':unknown?'먼저 안쪽을 확인하세요':'배수가 잘 된다면 물을 주세요')+'</h3><p>'+(wait?'아직 수분이 남아 있어요. 받침의 물을 버리고 '+water[i]+' 다시 확인하세요.':unknown?check:pour)+'</p><small>'+['난방기 바람을 피해 주세요.','주말에도 냉난방이 유지되는지 살펴보세요.','출입문에서 들어오는 찬바람을 피해 주세요.','밤 기온과 한낮의 열기를 확인하세요.'][place]+' '+['강한 빛은 커튼으로 걸러주세요.','지금처럼 부드러운 빛을 유지하세요.','조금씩 밝은 창가로 옮겨주세요.'][light]+' '+['작은 화분은 빠르게 마를 수 있어요.','화분의 양쪽이 고르게 마르는지 살펴보세요.','큰 화분은 안쪽에 수분이 오래 남을 수 있어요.'][size]+'</small>';
  result.scrollIntoView({block:'nearest'})
