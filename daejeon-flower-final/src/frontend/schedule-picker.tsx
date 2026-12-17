@@ -34,7 +34,7 @@ export function TimeButtons({label,value,setValue,times,required=true,date='',mo
     const params=new URLSearchParams({date,mode:mode==='픽업'?'PICKUP':'DELIVERY'});
     const response=await fetch('/api/public/reservation-schedule?'+params,{signal:next.signal,cache:'no-store'});
     if(!response.ok)throw Error();
-    const info=await response.json();
+    const info=await response.json() as {blocks:{start_time:string;end_time:string}[];closed:boolean};
     if(!next.signal.aborted){setAvailability({key,blocks:info.blocks,closed:info.closed});setFailure('');}
    } catch {
     if(!next.signal.aborted){setAvailability(previous=>previous?.key===key?null:previous);setFailure(key);}

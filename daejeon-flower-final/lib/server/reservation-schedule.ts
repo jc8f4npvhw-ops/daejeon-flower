@@ -22,7 +22,7 @@ export async function reservationScheduleApi(req: Request, env: Env, path: strin
     const date = checkedDate(url.searchParams.get('date'));
     const mode = url.searchParams.get('mode');
     assert(mode === 'PICKUP' || mode === 'DELIVERY', 400, '수령 방식을 확인해주세요.');
-    const data = await env.DB.batch([
+    const data = await env.DB.batch<{start_time?:string;end_time?:string;is_closed?:number;is_accepting_orders?:number}>([
       env.DB.prepare(`SELECT start_time,end_time FROM reservation_blackouts WHERE date_key=? AND mode IN (?, 'BOTH') ORDER BY start_time`).bind(date, mode),
       env.DB.prepare('SELECT is_closed FROM store_closures WHERE closure_date=?').bind(date),
       env.DB.prepare('SELECT is_accepting_orders FROM daily_capacity WHERE capacity_date=?').bind(date),

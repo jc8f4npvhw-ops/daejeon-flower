@@ -23,15 +23,15 @@ export default function OrderStatusPage() {
   const path='/api/order-status/'+encodeURIComponent(number);
   const options={signal:controller.signal,cache:'no-store' as const};
   setCanCopy(!!token);setError('');setLoading(true);
-  async function read(response:Response) {
-   const data=await response.json();
+  async function read<T>(response:Response) {
+   const data=await response.json() as T & {message?:string};
    if(!response.ok)throw Error(data.message||'주문을 확인하지 못했어요.');
    return data;
   }
   async function load() {
    if(!/^[A-Za-z0-9_-]{1,100}$/.test(number))throw Error('결제 완료 화면에서 받은 주문 확인 링크를 열어주세요.');
    if(token)await read(await fetch(path+'/session',{...options,method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token})}));
-   const data=await read(await fetch(path,options));
+   const data=await read<Order>(await fetch(path,options));
    if(!controller.signal.aborted)setOrder(data);
   }
   void load().catch(err=>{if(!controller.signal.aborted){setOrder(null);setError(err.message||'잠시 후 다시 시도해주세요.')}}).finally(()=>{if(!controller.signal.aborted)setLoading(false)});

@@ -1,6 +1,21 @@
 // Autoplay may stay suspended until the next user gesture.
 export const ORDER_ALERT_REPEAT_MS=2500;
 export const ORDER_ALERT_MAX_GAIN=.85;
+// Use the normal login gesture before the async admin session mounts.
+// No sound is played here and credentials are never read.
+let prepared:AudioContext|null=null;
+export async function unlockOrderAlertAudio(): Promise<void> {
+ const Audio=window.AudioContext||(window as Window & {webkitAudioContext?:typeof AudioContext}).webkitAudioContext;
+ if(!Audio)throw Error('이 브라우저는 알림음을 지원하지 않습니다.');
+ if(!prepared||prepared.state==='closed'){
+  const ctx=new Audio();
+  prepared=ctx;
+  // Discard unused contexts if login fails or the account has no alert panel.
+  setTimeout(()=>{if(prepared===ctx){prepared=null;void ctx.close().catch(()=>{})}},30000);
+ }
+ const ctx=prepared;
+ if(ctx.state!=='running')await ctx.resume();
+}
 export function orderAlertAudio(){
  let context:AudioContext|null=null,gain:GainNode|null=null,volume=1;
  const tones:OscillatorNode[]=[];
@@ -11,6 +26,7 @@ export function orderAlertAudio(){
    const Audio=(window as any).AudioContext||(window as any).webkitAudioContext;
    if(!Audio)throw Error('이 브라우저는 알림음을 지원하지 않습니다.');
    if(context?.state==="closed"){context=null;gain=null}
+   if(!context&&prepared){context=prepared;prepared=null}
    context??=new Audio();
    if(!gain){gain=context!.createGain();gain.connect(context!.destination)}
    const current=context!;
@@ -19,12 +35,12 @@ export function orderAlertAudio(){
     await Promise.race([current.resume(),new Promise<void>(resolve=>{timer=setTimeout(resolve,1200)})]).finally(()=>clearTimeout(timer));
    }
    if(context!==current) return;
-   if(context!.state!=='running')throw Error('소리 재생을 허용한 뒤 다시 시작해주세요.');
+   if(context!.state!=='running')throw Error('브라우저에서 화면 알림음 재생을 제한하고 있어요.');
    gain.gain.value=volume*ORDER_ALERT_MAX_GAIN;
   },
   volume(value:number){volume=Math.min(1,Math.max(0,value));if(gain)gain.gain.value=volume*ORDER_ALERT_MAX_GAIN},
   play(){
-   if(!context||context.state!=='running'||!gain)throw Error('소리가 일시 중지되었습니다. 화면을 한 번 눌러주세요.');
+   if(!context||context.state!=='running'||!gain)throw Error('화면 알림음이 중단되어 자동으로 복구 중입니다.');
    // A repeated sound test replaces the prior chime instead of stacking loud tones.
    stop();
    for(const [i,f]of [784,988,1175].entries()){
