@@ -59,13 +59,14 @@ export async function handleAdminOrderPush(req: Request, env: PushEnv, path: str
     if (action === 'config') {
       assert(await env.DB.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='admin_order_push_devices'").first(),
         503,'푸시 알림 데이터베이스 설정이 아직 준비되지 않았습니다.');
-      return json({publicKey});
+      return json({publicKey,adminId:user.id});
     }
     const input = await body(req, 4096);
     const url = orderPushEndpoint(input.endpoint);
     assert(url, 400, '이 브라우저의 푸시 연결을 지원하지 않습니다. 갤럭시는 Chrome에서 다시 시도해 주세요.');
     const endpoint = url.toString();
     if (action === 'subscribe') {
+      assert(input.expectedAdminId===undefined||input.expectedAdminId===user.id,409,'관리자 계정이 변경됐습니다. 화면을 다시 열어주세요.');
       const k = input.keys;
       assert(typeof k?.p256dh === 'string' && /^[\w-]{87}$/.test(k.p256dh)
         && typeof k?.auth === 'string' && /^[\w-]{22}$/.test(k.auth), 400, '기기 알림 정보를 확인해 주세요.');
@@ -89,9 +90,14 @@ export async function handleAdminOrderPush(req: Request, env: PushEnv, path: str
       return json({enabled:true});
     }
     if (action === 'status') {
-      const found = await env.DB.prepare('SELECT id FROM admin_order_push_devices WHERE endpoint=? AND admin_user_id=?')
-        .bind(endpoint,user.id).first();
-      return json({enabled:Boolean(found)});
+      const found = await env.DB.prepare(`SELECT d.id, EXISTS(
+        SELECT 1 FROM admin_order_push_deliveries l
+        JOIN admin_order_push_events e ON e.id=l.event_id
+        WHERE l.device_id=d.id AND l.done=0 AND l.attempts>=3 AND e.created_at>=unixepoch()-3600
+        AND NOT EXISTS(SELECT 1 FROM order_alert_acknowledgements a WHERE a.order_id=e.order_id)
+      ) AS delayed FROM admin_order_push_devices d WHERE d.endpoint=? AND d.admin_user_id=?`)
+        .bind(endpoint,user.id).first<{id:number;delayed:number}>();
+      return json({enabled:Boolean(found),delayed:Boolean(found?.delayed)});
     }
     if (action === 'unsubscribe') {
       await env.DB.prepare('DELETE FROM admin_order_push_devices WHERE endpoint=? AND admin_user_id=?').bind(endpoint,user.id).run();
@@ -128,13 +134,13 @@ export async function dispatchAdminOrderPush(env: PushEnv, cleanup = false) {
     WHERE e.created_at>=unixepoch()-3600
       AND EXISTS(SELECT 1 FROM payments p WHERE p.order_id=o.id AND p.approved_at IS NOT NULL AND COALESCE(p.provider_payment_key,'')<>'')
       AND NOT EXISTS(SELECT 1 FROM order_alert_acknowledgements a WHERE a.order_id=o.id)
-      AND (l.event_id IS NULL OR (l.done=0 AND l.attempts<3 AND l.next_at<=unixepoch()))
+      AND (l.event_id IS NULL OR (l.done=0 AND l.attempts<6 AND l.next_at<=unixepoch()))
     ORDER BY e.id,d.id LIMIT 12`).all<Device & OrderPushDetails & {event_id:number}>();
   await Promise.all(results.map(async d => {
     const claim = await env.DB.prepare(`INSERT INTO admin_order_push_deliveries(event_id,device_id,attempts,next_at)
       VALUES(?,?,1,unixepoch()+60) ON CONFLICT(event_id,device_id) DO UPDATE
-      SET attempts=attempts+1,next_at=unixepoch()+60
-      WHERE done=0 AND attempts<3 AND next_at<=unixepoch()`).bind(d.event_id,d.id).run();
+      SET attempts=attempts+1,next_at=unixepoch()+MIN(600,60*(1 << attempts))
+      WHERE done=0 AND attempts<6 AND next_at<=unixepoch()`).bind(d.event_id,d.id).run();
     if (claim.meta.changes !== 1) return;
     let status = 0;
     try { status = await push(d,privateKey,d); } catch {}
