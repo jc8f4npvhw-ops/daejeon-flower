@@ -1,7 +1,7 @@
 import React, {useEffect,useState} from 'react';
 import {adminOrderDate} from './admin-order-overview';
 import './reservation-operations.css';
-import {graduationPickLabel} from './graduation-pick';
+import {AdminTime,pickStatus} from './admin-order-receipt';
 
 type Row = {
  id:number;item_id:number;order_no:string;fulfillment_type:string;fulfillment_at:string|null;
@@ -32,7 +32,7 @@ export function AdminProductionToday({api,live,onOrder}:{api:Api;live:boolean;on
    </div>
    {error?<p role="alert">{error}</p>:!data?<p role="status">오늘 주문을 불러오고 있어요.</p>:rows.length===0&&<p>이 조건에 남은 제작 주문이 없어요.</p>}
    <div className="production-list">{rows.map(row=><article key={row.item_id}>
-    <div className="production-row-meta"><strong>{row.fulfillment_at?.slice(11,16)||'시간 확인 필요'}</strong>
+    <div className="production-row-meta"><strong><AdminTime time={row.fulfillment_at?.slice(11,16)}/></strong>
      <span>{row.fulfillment_type==='DELIVERY'?'배송':row.fulfillment_type==='PICKUP'?'픽업':'상담'}</span>
      <span>{row.status==='IN_PRODUCTION'?'제작 중':'접수'}</span>
     </div>
@@ -43,7 +43,7 @@ export function AdminProductionToday({api,live,onOrder}:{api:Api;live:boolean;on
      {row.ribbon_left&&<div><dt>리본 왼쪽</dt><dd>{row.ribbon_left}</dd></div>}
      {row.ribbon_right&&<div><dt>리본 오른쪽</dt><dd>{row.ribbon_right}</dd></div>}
      {row.bag&&<div><dt>쇼핑백</dt><dd>추가</dd></div>}
-     {row.graduationPick&&<div><dt>졸업 옵션</dt><dd>{graduationPickLabel(row.graduationPick)}</dd></div>}
+     {[pickStatus(row.product_name_snapshot,row.fulfillment_at?.slice(0,10),row.graduationPick)].map(label=>label&&<div key={label}><dt>졸업 픽</dt><dd>{label}</dd></div>)}
     </dl>
     <button type="button" onClick={()=>onOrder(row.id)}>주문 상세</button>
    </article>)}</div>
