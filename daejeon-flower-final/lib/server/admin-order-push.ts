@@ -1,3 +1,4 @@
+import {remindUnconfirmed} from './admin-unconfirmed-kakao';
 import {admin} from './auth';
 import {type Env, HttpError, assert, body, json} from './types';
 import {orderPushEndpoint, base64url, decodePushBytes, sendOrderWebPush} from './admin-order-web-push';
@@ -121,6 +122,9 @@ export async function handleAdminOrderPush(req: Request, env: PushEnv, path: str
   }
 }
 export async function dispatchAdminOrderPush(env: PushEnv, cleanup = false) {
+  await Promise.all([dispatchDevices(env,cleanup),cleanup ? remindUnconfirmed(env).catch(() => console.error("ADMIN_KAKAO_JOB_FAILED")) : Promise.resolve()]);
+}
+async function dispatchDevices(env: PushEnv, cleanup:boolean) {
   if (!env.ADMIN_ORDER_PUSH_JWK) return;
   const {privateKey} = config(env);
   const {results} = await env.DB.prepare(`SELECT e.id AS event_id,e.order_id,d.id,d.endpoint,d.p256dh,d.auth_secret,
