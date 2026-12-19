@@ -334,6 +334,14 @@ function StoreHome({navigate,consult,active=true}:any){return <>
   </div>
   <span className="store-plant-care-arrow" aria-hidden="true">→</span>
  </a>
+ <a className="store-plant-care store-flower-meanings" href="/flower-meanings.html">
+  <img src="/flower-art-v3/83.webp" width="216" height="216" alt="" loading="lazy" style={{objectFit:'contain',mixBlendMode:'multiply'}}/>
+  <div>
+   <h2>꽃말 찾기</h2>
+   <p>꽃 이름이나 전하고 싶은 마음으로 찾아보세요.</p>
+  </div>
+  <span className="store-plant-care-arrow" aria-hidden="true">→</span>
+ </a>
  <PublicPhotoJournal data={cms}/>
  <StoreFlowerOrigins/>
 </div></div></>}
