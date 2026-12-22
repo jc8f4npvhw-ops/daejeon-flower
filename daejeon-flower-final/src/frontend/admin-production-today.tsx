@@ -4,7 +4,7 @@ import './reservation-operations.css';
 import {AdminTime,pickStatus} from './admin-order-receipt';
 
 type Row = {
- id:number;item_id:number;order_no:string;fulfillment_type:string;fulfillment_at:string|null;
+ schedule_changed?:number;id:number;item_id:number;order_no:string;fulfillment_type:string;fulfillment_at:string|null;
  status:string;request_note:string|null;product_name_snapshot:string;style_name_snapshot:string|null;
  variant_name_snapshot:string|null;quantity:number;card_message:string|null;ribbon_left:string|null;ribbon_right:string|null;bag:boolean;graduationPick?:'included'|'paid'|null;
 };
@@ -36,7 +36,7 @@ export function AdminProductionToday({api,live,onOrder}:{api:Api;live:boolean;on
      <span>{row.fulfillment_type==='DELIVERY'?'배송':row.fulfillment_type==='PICKUP'?'픽업':'상담'}</span>
      <span>{row.status==='IN_PRODUCTION'?'제작 중':'접수'}</span>
     </div>
-    <h3>{[row.product_name_snapshot,row.style_name_snapshot,row.variant_name_snapshot].filter(Boolean).join(' · ')}{row.quantity>1?' × '+row.quantity:''}</h3>
+    <h3>{!!row.schedule_changed&&<span className="rs-badge">일정 변경됨</span>} {[row.product_name_snapshot,row.style_name_snapshot,row.variant_name_snapshot].filter(Boolean).join(' · ')}{row.quantity>1?' × '+row.quantity:''}</h3>
     <dl>
      {row.request_note&&<div><dt>제작 요청</dt><dd>{row.request_note}</dd></div>}
      {row.card_message&&<div><dt>카드</dt><dd>{row.card_message}</dd></div>}

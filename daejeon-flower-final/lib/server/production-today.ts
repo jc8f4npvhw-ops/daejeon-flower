@@ -1,3 +1,4 @@
+import {movedSql} from './admin-reschedule';
 import {approvedOrder} from './approved-order';
 import {admin} from './auth';
 import {type Env, json} from './types';
@@ -8,7 +9,7 @@ export async function productionToday(req: Request, env: Env) {
   const now = Date.now();
   const date = shopDate(now);
   const nextDay = shopDate(now + 86400000);
-  const {results} = await env.DB.prepare(`SELECT o.id,o.order_no,o.fulfillment_type,o.fulfillment_at,o.status,o.request_note,
+  const {results} = await env.DB.prepare(`SELECT ${movedSql} schedule_changed,o.id,o.order_no,o.fulfillment_type,o.fulfillment_at,o.status,o.request_note,
       i.id AS item_id,i.product_name_snapshot,i.style_name_snapshot,i.variant_name_snapshot,i.quantity,
       i.customization_json,m.card_message,m.ribbon_left,m.ribbon_right
     FROM orders o JOIN order_items i ON i.order_id=o.id LEFT JOIN order_item_messages m ON m.order_item_id=i.id

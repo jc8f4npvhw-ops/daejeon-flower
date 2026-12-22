@@ -1,3 +1,4 @@
+import {Reschedule,ScheduleBadge} from './admin-reschedule';
 import {AdminTime,OrderReceipt} from './admin-order-receipt';
 import {AdminOrderCancel,AdminOrderContacts,AdminOrderOverview} from './admin-order-overview';
 import {AdminPanelDialog} from './admin-dialog';
@@ -58,7 +59,7 @@ function DeliveryPhotoPanel({order,onPhoto,onBusy}:any) {
  </section>;
 }
 
-export function AdminOrderTimeline({orders,detail,setDetail,transition,onPhoto,error,live,onRefresh,onCalendar}:any){
+export function AdminOrderTimeline({api,onMoved,orders,detail,setDetail,transition,onPhoto,error,live,onRefresh,onCalendar}:any){
  const [filter,setFilter]=useState('진행 중'),[mode,setMode]=useState('전체'),[search,setSearch]=useState(''),[date,setDate]=useState(storeToday),[confirmOrder,setConfirmOrder]=useState<any>(null),[printOrder,setPrintOrder]=useState<any>(null),[restoreOrder,setRestoreOrder]=useState<any>(null);
  const [photoUploading,setPhotoUploading]=useState(false);
  const [searchOpen,setSearchOpen]=useState(false);
@@ -78,6 +79,7 @@ export function AdminOrderTimeline({orders,detail,setDetail,transition,onPhoto,e
  const list=sortedOrders(today).filter(o=>(filter==='전체'||(filter==='진행 중'?['NEW','IN_PRODUCTION'].includes(o.status):['PICKED_UP','DELIVERED','CANCELLED'].includes(o.status)))&&(mode==='전체'||o.fulfillment===mode)&&[o.orderNo,o.customerName,o.productName].join(' ').includes(search));
  useEffect(()=>{if(!printOrder)return;document.body.classList.add('dfds-order-printing');let timer:any;const cleanup=()=>setPrintOrder(null);window.addEventListener('afterprint',cleanup);timer=setTimeout(()=>window.print(),80);return()=>{clearTimeout(timer);window.removeEventListener('afterprint',cleanup);document.body.classList.remove('dfds-order-printing')}},[printOrder]);
  const detailContent=detail&&<>
+  {live&&api&&!detail.ordererHidden&&detail.requestedDate&&detail.requestedTime&&['픽업','배송'].includes(detail.fulfillment)&&<Reschedule key={detail.id} order={detail} api={api} onSave={onMoved}/>}
   <Details order={detail}/>
   {detail.fulfillment==='배송'&&<DeliveryPhotoPanel key={detail.id} order={detail} onPhoto={onPhoto} onBusy={setPhotoUploading}/>}
   {['NEW','IN_PRODUCTION'].includes(detail.status)&&<>{(!live||detail.allowedTransitions?.some((s:string)=>['IN_PRODUCTION','PICKED_UP','DELIVERED'].includes(s)))&&<button className="ot-complete" disabled={photoUploading} onClick={()=>setConfirmOrder(detail)}>{detail.fulfillment==='픽업'?'픽업 완료':'배송 완료'}</button>}</>}{!['NEW','IN_PRODUCTION'].includes(detail.status)&&<><p className="ot-done">{statusName[detail.status]||detail.status} 처리된 주문입니다.</p>{['PICKED_UP','DELIVERED'].includes(detail.status)&&(!live||detail.allowedTransitions?.includes('IN_PRODUCTION'))&&<button className="ot-reopen" onClick={()=>setRestoreOrder(detail)}>제작 중으로 되돌리기</button>}</>}
@@ -101,7 +103,7 @@ export function AdminOrderTimeline({orders,detail,setDetail,transition,onPhoto,e
       if(!mobile&&window.innerWidth<=1150)window.requestAnimationFrame(()=>document.getElementById('ot-selected-order')?.scrollIntoView({block:'start'}));
     }} aria-haspopup={mobile?'dialog':undefined}>
       <span className="ot-row-top"><strong><AdminTime time={o.requestedTime}/></strong><span className="ot-row-mode" data-mode={o.fulfillment}>{o.fulfillment==='픽업'?'매장 픽업':o.fulfillment}</span><small>{statusName[productionStatus(o)]||o.status}</small></span>
-      <b className="ot-row-product">{o.productName}</b><span className="ot-row-customer">{o.customerName}{o.customization?.bag===true&&<b>쇼핑백 추가</b>}<span aria-hidden="true">›</span></span>
+      <b className="ot-row-product">{o.scheduleChanged&&<ScheduleBadge/>} {o.productName}</b><span className="ot-row-customer">{o.customerName}{o.customization?.bag===true&&<b>쇼핑백 추가</b>}<span aria-hidden="true">›</span></span>
     </button>)}
     {!error&&!list.length&&<div className="ot-empty"><p>{today.length?'조건에 맞는 주문이 없어요.':'오늘 수령할 주문이 없어요.'}</p>
       {today.length>0?<button type="button" onClick={reset}>필터 초기화</button>:onCalendar&&<button type="button" onClick={onCalendar}>예약 달력 보기</button>}
