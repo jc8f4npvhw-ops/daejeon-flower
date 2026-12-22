@@ -1,0 +1,60 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {fixture} from './helpers';
+import {handleApi} from '../lib/server/router';
+import {hash} from '../lib/server/types';
+import {loadContent} from '../lib/server/content';
+import {createCheckout} from '../lib/server/orders';
+import {daejeonDongBoundaries as map} from '../src/frontend/daejeon-district-boundaries';
+
+test('배송비 권한, 변경 이력, 동시 수정, 177개 동 결제 검증',async()=>{
+ const env:any=fixture(),sql=env.sql;
+ sql.exec(fs.readFileSync(new URL('../migrations/0014_reservation_blackouts.sql',import.meta.url),'utf8'));
+ const data=await loadContent(env);
+ Object.assign(data.settings,{paymentsEnabled:true,policiesConfirmed:true,privacy:'개인정보',terms:'약관',refund:'환불',orderPrivacy:'주문 안내'});
+ sql.prepare("INSERT INTO content_blocks(block_key,payload_json) VALUES('STOREFRONT_V1',?)").run(JSON.stringify(data));
+ sql.exec("INSERT INTO admin_users(id,username,password_hash,display_name,role) VALUES(21,'test','test','테스트','OWNER')");
+ sql.prepare("INSERT INTO admin_sessions(admin_user_id,token_hash,expires_at) VALUES(21,?,datetime('now','+1 hour'))").run(await hash('test'));
+ const origin='https://store.example',admin='/admin/dong-fees',pub='/public/dong-fees';
+ const headers={origin,cookie:'__Host-dfds_admin=test','x-csrf-token':await hash('test'+env.SESSION_SECRET),'content-type':'application/json'};
+ const call=(path:string,b?:any,h:any=headers)=>handleApi(new Request(origin+'/api'+path,{method:b?'PATCH':'GET',headers:h,body:JSON.stringify(b)}),env);
+ const get=async(path:string)=>{const r=await call(path);assert.equal(r.status,200);return await r.json() as any};
+ const all=async()=> (await get(admin)).rates;
+ const key='유성구 둔곡동',current=async()=>(await all()).find(r=>r.key===key);
+ assert.equal((await call(admin,undefined,{})).status,401);
+ const rates=await all();
+ assert.equal(rates.length,177);
+ assert.deepEqual(rates.map(r=>r.key).sort(),Object.entries(map).flatMap(([g,v])=>v.map(([n])=>g+' '+n)).sort());
+ assert.equal((await current()).fee,15000);
+ const save={key,version:'initial',before:15000,fee:16000};
+ assert.equal((await call(admin,save,{...headers,'x-csrf-token':'bad'})).status,403);
+ assert.equal((await call(pub,save)).status,405);
+ for(const fee of [-1,0,1.4,'10000',1000001,undefined])assert.equal((await call(admin,{...save,fee})).status,400);
+ assert.equal((await call(admin,{...save,key:'동구 둔곡동'})).status,400);
+ let i=0;
+ async function order(zone:string,fee:number){
+  const [deliveryDistrict,deliveryDong]=zone.split(' ');
+  const b={sku:{product:'꽃다발',style:'대전꽃백화점 스타일',size:'M'},mode:'배송',deliveryDistrict,deliveryDong,deliveryAddressDetail:'테스트 123',receiver:'테스트',receiverPhone:'01012345678',name:'테스트 고객',phone:'01012345678',date:'2099-10-20',time:'10:00',privacy:true,termsAgreed:true,marketing:true,idempotencyKey:'test_dong_fee_checkout_'+i++,expectedDeliveryTotal:50000+fee};
+  const result=await createCheckout(env,b,origin);
+  const no=new URL(result.redirectUrl).searchParams.get('orderId');
+  const stored=sql.prepare('SELECT delivery_fee_krw,total_krw FROM orders WHERE order_no=?').get(no);
+  assert.equal(stored.delivery_fee_krw,fee);assert.equal(stored.total_krw,50000+fee);return no;
+ }
+ for(const r of rates)if(r.fee===null)await assert.rejects(order(r.key,0),/카카오톡/);else await order(r.key,r.fee);
+ const no=await order(key,15000);
+ sql.prepare("UPDATE orders SET payment_status='PAID',status='NEW' WHERE order_no=?").run(no);
+ assert.deepEqual((await Promise.all([call(admin,save),call(admin,save)])).map(r=>r.status).sort(),[200,409]);
+ assert.equal((await get(pub)).rates.find(r=>r.key===key).fee,16000);
+ await assert.rejects(order(key,15000),/달라졌어요/);await order(key,16000);
+ async function change(fee:number|null){const r=await current();return (await call(admin,{...r,before:r.fee,fee})).status}
+ assert.equal(await change(null),200);await assert.rejects(order(key,16000),/카카오톡/);
+ assert.equal(await change(15000),200);
+ assert.equal((await call(admin,save)).status,409);
+ sql.exec("CREATE TRIGGER fail_log BEFORE INSERT ON admin_activity BEGIN SELECT RAISE(ABORT,'test'); END");
+ assert.equal(await change(18000),500);assert.equal((await current()).fee,15000);
+ const history=await get(admin+'/history');
+ assert.equal(history.entries.length,3);assert.equal(history.entries[0].actor,'테스트');
+ assert.equal(sql.prepare("SELECT total_krw FROM orders WHERE order_no=? AND payment_status='PAID'").get(no).total_krw,65000);
+ sql.close();
+});

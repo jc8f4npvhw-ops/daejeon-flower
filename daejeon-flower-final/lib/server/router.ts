@@ -1,3 +1,4 @@
+import {dongApi} from './dong-fees';
 import {movedSql,reschedule} from './admin-reschedule';
 import {reservationScheduleApi,slotClosedMessage} from './reservation-schedule';
 import {guestOrderApi} from './guest-order-status';
@@ -42,6 +43,7 @@ async function orderStatus(req:Request,env:Env,id:number){
  const data=await orderList(env,user.role);return json({order:data.orders.find(o=>o.id===id)});
 }
 export async function handleApi(req:Request,env:Env):Promise<Response>{try{const url=new URL(req.url),path=url.pathname.replace(/^\/api/,'');assert(env.DB&&env.MEDIA,503,'매장 데이터 연결 준비 중입니다.');if(path.startsWith('/order-status/')){const r=await guestOrderApi(req,env,path);if(r)return r;}
+if(['/public/dong-fees','/admin/dong-fees','/admin/dong-fees/history'].includes(path))return await dongApi(req,env,path);
 const scheduleMatch=path.match(/^\/admin\/reservations\/(\d+)\/schedule$/);
 if(scheduleMatch)return await reschedule(req,env,Number(scheduleMatch[1]));
 if(path==='/public/reservation-schedule'||path.startsWith('/admin/reservation-blackouts')){const r=await reservationScheduleApi(req,env,path);if(r)return r;}

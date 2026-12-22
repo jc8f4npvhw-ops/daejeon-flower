@@ -1,0 +1,18 @@
+.manager .df-fees{color:#203d32;min-width:0;overflow-wrap:anywhere}
+.manager .df-fees .df-line,.manager .df-fees .df-call{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap;margin:0}
+.manager .df-fees h2,.manager .df-fees h3{margin:0}
+.manager .df-fees p,.manager .df-fees small{font-size:14px;line-height:1.6;color:#53665e;display:block}
+.manager .df-fees button{width:auto;min-height:44px;padding:8px 12px;border-radius:10px;background:white;color:#264a3a;border:1px solid #d4ddd6;font-size:14px}
+.manager .df-fees .df-filter{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin:12px 0}
+.manager .df-fees .df-filter>*{min-width:0;width:100%;font-size:16px}
+.manager .df-fees .df-list{max-height:min(50vh,450px);overflow:auto;margin-top:8px;overscroll-behavior:contain}
+.manager .df-fees .df-list .df-line{width:100%;padding:14px 6px;border:none;border-bottom:1px solid #e1e7e1;border-radius:0;font-size:15px;text-align:left}
+.manager .df-fees .df-list button:hover{background:#f2f6ef}
+.manager .df-fees .df-editor,.manager .df-fees [role=status]{background:#f0f5ef;border-radius:14px;padding:16px}
+.manager .df-fees .df-editor label{display:block;margin:14px 0}
+.manager .df-fees .df-editor .df-call{display:flex;justify-content:flex-start;font-size:14px;min-height:40px}
+.manager .df-fees .df-call input{width:20px;height:20px;accent-color:#265441}
+.manager .df-fees .df-save{background:#214c39;color:white;flex:1}
+.manager .df-fees button:disabled{opacity:.55}
+.manager .df-fees [role=alert]{color:#95351e;padding:12px}
+@media(max-width:680px){.manager .df-fees .df-filter{grid-template-columns:1fr 1fr}.manager .df-fees .df-filter input{grid-column:span 2}.manager .df-fees .df-editor{padding:12px}}

@@ -1,3 +1,4 @@
+import {useDongFee} from './use-dong-fee';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   daejeonAddress, daejeonDeliveryFeeText, findDaejeonDeliveryArea,
@@ -17,6 +18,8 @@ export function DaejeonDeliveryPicker({ destination, onChange }: {
 }) {
   const { district, dong } = destination;
   const area = findDaejeonDeliveryArea(district, dong);
+  const latest=useDongFee(area);
+  const feeLabel=latest.area?daejeonDeliveryFeeText(latest.area):latest.status;
   const [editing, setEditing] = useState(false);
   const [choosingDistrict, setChoosingDistrict] = useState(false);
   const [query, setQuery] = useState('');
@@ -66,11 +69,11 @@ export function DaejeonDeliveryPicker({ destination, onChange }: {
   }
 
   if (!expanded && area) return <div className="daejeon-delivery-picker">
-    <div className="daejeon-address-summary" ref={summary} tabIndex={-1} aria-label={`${daejeonAddress(area)}, 배송비 ${daejeonDeliveryFeeText(area)}`}>
+    <div className="daejeon-address-summary" ref={summary} tabIndex={-1} aria-label={`${daejeonAddress(area)}, 배송비 ${feeLabel}`}>
       <div>
         <span>배송 지역</span>
         <strong>{daejeonAddress(area)}</strong>
-        <p>배송비 <b>{daejeonDeliveryFeeText(area)}</b></p>
+        <p>배송비 <b>{feeLabel}</b></p>
       </div>
       <button type="button" className="daejeon-text-action" onClick={() => {
         focusTarget.current = 'heading';
