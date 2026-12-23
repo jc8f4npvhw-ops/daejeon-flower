@@ -19,7 +19,10 @@ export function orderPushEndpoint(value: unknown): URL | null {
     const apple = url.hostname.endsWith('.push.apple.com') && url.pathname.length > 1;
     const google = url.hostname === 'fcm.googleapis.com' && !url.search
       && /^\/(?:fcm\/send|wp)\/[A-Za-z0-9_:.~-]+$/.test(url.pathname);
-    if (apple || google) return url;
+    // Windows Edge subscriptions use regional WNS hosts. Preserve the signed URL and query.
+    const microsoft = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.notify\.windows\.com$/.test(url.hostname)
+      && url.pathname.length > 1 && !/[\s\\#]/.test(value);
+    if (apple || google || microsoft) return url;
   } catch {}
   return null;
 }
