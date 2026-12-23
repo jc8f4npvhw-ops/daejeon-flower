@@ -1,0 +1,154 @@
+import React,{useEffect,useRef,useState} from 'react';
+import {Item,kinds,vendors,left,bought,norm,Purchase} from './shop-model';
+import {shopDate} from './reservation-time';
+const path='/admin/shopping';
+const event='dfds-shopping';
+const fmt=(d:string)=>d?new Date(d+'T12:00:00+09:00').toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'short',timeZone:'Asia/Seoul'}):'기한 없음';
+export function ShopBadge({api,active}:any){
+ const [count,set]=useState<number|null>(null);
+ useEffect(()=>{
+  let live=true;
+  const tick=()=>{if(!document.hidden)api(path+'?count').then((r:any)=>{if(live)set(r.n)}).catch(()=>{if(live)set(null)})};
+  const update=(e:any)=>set(e.detail);
+  tick();const t=setInterval(tick,active?30000:20000);
+  window.addEventListener(event,update);window.addEventListener('focus',tick);
+  return()=>{live=false;clearInterval(t);window.removeEventListener(event,update);window.removeEventListener('focus',tick)}
+ },[active]);
+ return count?<span className="shop-badge">{count}</span>:null
+}
+const blank=()=>({id:crypto.randomUUID(),version:0,name:'',qty:1,unit:'개',kind:kinds[0],vendor:vendors[0],due:'',memo:'',urgent:false});
+const modes=['구매 예정','시장 모드','구매 이력'];
+export function Shopping({api,photoFile}:any){
+ const [rows,set]=useState<Item[]>([]),[freq,frequent]=useState<any[]>([]),[mode,view]=useState(0),[kind,category]=useState(''),[vendor,source]=useState(''),[q,search]=useState('');
+ const [today,day]=useState(shopDate()),[message,note]=useState(''),[error,fail]=useState(''),[offline,warn]=useState(false),[ready,loaded]=useState(false);
+ const [form,edit]=useState<any>(null),[part,split]=useState<Item|null>(null),[qty,num]=useState(''),[amount,cost]=useState('');
+ const [undo,offer]=useState<{row:Item,e:Purchase}|null>(null),[busy,wait]=useState(false),[zoom,show]=useState(''),[awake,wake]=useState(false);
+ const [history,log]=useState<Item[]>([]),[offset,page]=useState(0),[more,next]=useState(false);
+ const version=useRef(0),last=useRef<Set<string>|null>(null),lock=useRef(false),dialog=useRef<HTMLDialogElement>(null);
+ const market=mode===1,modal=!!(form||part||zoom);
+ const close=()=>{if(lock.current)return;edit(null);split(null);show('');fail('')};
+ const picture=(r:Item)=>'/api'+path+'?photo='+r.id+'&v='+r.version;
+ useEffect(()=>{if(modal)dialog.current?.showModal();else dialog.current?.close()},[modal]);
+ async function load(quiet=false){
+  const id=++version.current;
+  try{
+   const [data,h]=await Promise.all([api(path),mode===2?api(path+'?history='+offset):null]);
+   if(id!==version.current)return;
+   const items:Item[]=data.items;
+   const added=items.filter(r=>left(r)&&last.current&&!last.current.has(r.id));
+   if(added.length&&!quiet&&market)note('새 물품 · '+added.map(r=>r.by+' 님이 '+r.name+' 추가').join(', '));
+   last.current=new Set(items.map(r=>r.id));set(items);frequent(data.frequent);day(data.today);warn(false);loaded(true);
+   if(h){log(h.items);next(h.more)}
+   window.dispatchEvent(new CustomEvent(event,{detail:items.filter(r=>left(r)).length}));
+  }catch{if(id===version.current)warn(true)}
+ }
+ useEffect(()=>{
+  const tick=()=>{if(!document.hidden&&!lock.current)void load()};
+  tick();const timer=setInterval(tick,market?4000:10000);
+  window.addEventListener('focus',tick);document.addEventListener('visibilitychange',tick);
+  return()=>{version.current++;clearInterval(timer);window.removeEventListener('focus',tick);document.removeEventListener('visibilitychange',tick)}
+ },[mode,offset]);
+ useEffect(()=>{
+  if(!market||!awake)return;
+  let hold:any,alive=true;
+  async function request(){if(!document.hidden)try{
+   const h=await navigator.wakeLock.request('screen');if(!alive)await h.release();else hold=h;
+  }catch{if(alive){wake(false);note('이 기기에서는 화면 켜두기를 사용할 수 없어요.')}}}
+  void request();document.addEventListener('visibilitychange',request);
+  return()=>{alive=false;void hold?.release();document.removeEventListener('visibilitychange',request)}
+ },[market,awake]);
+ async function save(r:any,action:string,extra:any={}){
+  if(lock.current)return;
+  lock.current=true;wait(true);fail('');note('');version.current++;
+  try{
+   const data=await api(path,'POST',{id:r.id,version:r.version,action,...extra});
+   const item:Item=data.item;
+   edit(null);split(null);
+   set(old=>[...(item.removed?[]:[item]),...old.filter(x=>x.id!==item.id)]);
+   if(action==='buy'){offer({row:item,e:item.events[item.events.length-1]});note(item.name+' · '+(left(item)?left(item)+item.unit+' 남음':'구매 완료'))}
+   else {offer(null);note(item.name+' · '+(action==='undo'?'구매 취소됨':action==='remove'?'삭제됨':'저장됨')+(data.push?' · '+data.push:''))}
+   await load(true);
+  }catch(e:any){fail(e.message||'저장 상태를 확인해 주세요.');await load(true)}
+  finally{lock.current=false;wait(false)}
+ }
+ const field=(x:any)=>edit((old:any)=>({...old,...x}));
+ async function photo(f?:File){
+  if(!f||lock.current)return;
+  lock.current=true;wait(true);fail('');
+  try{field({photo:(await photoFile(f,true)).src})}catch(e:any){fail(e.message)}finally{lock.current=false;wait(false)}
+ }
+ const open=rows.filter(r=>left(r)>0),done=rows.filter(r=>!left(r));
+ const match=(r:Item)=>(!kind||r.kind===kind)&&(!vendor||r.vendor===vendor)&&norm(r.name+r.memo).includes(norm(q));
+ const rank=(r:Item)=>r.paused?5:r.urgent?0:r.due&&r.due<today?1:r.due===today?2:r.due?3:4;
+ const list=open.filter(match).sort((a,b)=>rank(a)-rank(b)||a.due.localeCompare(b.due)||a.name.localeCompare(b.name,'ko'));
+ const completed=done.filter(match);
+ const dup:Item|undefined=form&&!form.version?open.find(r=>norm(r.name)===norm(form.name)):undefined;
+ const undoBuy=(r:Item,e:Purchase)=>save(r,'undo',{event:e.id});
+ const start=(f:any={})=>{edit({...blank(),...f});fail('')};
+ function row(r:Item){
+  const status=r.paused?'보류':r.due&&r.due<today?'기한 지남':r.due===today?'오늘까지':fmt(r.due);
+  return <article key={r.id} className={'sc-row sc-r'+rank(r)}>
+  <div className="sc-line">
+   {r.photo&&<button className="sc-photo" onClick={()=>show(picture(r))}><img src={picture(r)} alt={r.name+' 사진 확대'}/></button>}
+   <div className="sc-body"><small>{r.urgent?'긴급 · ':''}{status}{r.due&&rank(r)<=2&&r.due!==today?' · '+fmt(r.due):''}　{r.kind}{r.vendor!=='미정'?' · '+r.vendor:''}</small>
+   <strong>{r.name} <em>{left(r)}{r.unit}</em></strong>
+   {!!bought(r)&&<small>일부 구매 · 총 {r.qty}{r.unit} 중 {bought(r)}{r.unit} 구매</small>}
+   </div>
+   <button className="sc-main" disabled={busy} onClick={()=>r.paused?save(r,'pause'):save(r,'buy',{qty:left(r),amount:null})}>{r.paused?'다시 담기':'✓ 완료'}</button>
+  </div>
+  {r.memo&&<p>{r.memo}</p>}
+  {!market&&<small>{r.by} 등록 · {r.created.slice(5,16)}</small>}
+  <div className="sc-tools">
+   {!r.paused&&<button onClick={()=>{split(r);num(String(left(r)));cost('');fail('')}}>일부 구매 · 금액</button>}
+   {!r.paused&&<button disabled={busy} onClick={()=>save(r,'pause')}>보류</button>}
+   <button onClick={()=>start({...r,photo:undefined,existing:r.photo?picture(r):''})}>수정</button>
+  </div></article>
+ }
+ const records=(items:Item[])=>items.flatMap(r=>r.events.map(e=>({r,e}))).sort((a,b)=>b.e.at.localeCompare(a.e.at)).map(({r,e})=><article key={e.id} className="sc-record sc-line">
+  <div className="sc-body"><strong>{r.name} · {e.qty}{r.unit}</strong>
+  <small>{e.by} · {e.at.slice(0,16)}{e.amount!==null?' · '+e.amount.toLocaleString('ko-KR')+'원':''}</small>
+  {e.undo&&<small>취소 · {e.undo}</small>}</div>
+  {!e.undo&&<button disabled={busy} onClick={()=>{if(confirm(r.name+' '+e.qty+r.unit+' 구매를 취소하고 다시 담을까요?'))void undoBuy(r,e)}}>구매 취소</button>}</article>);
+ return <div className={'sc'+(market?' sc-market':'')}>
+ <nav>{modes.map((m,i)=><button key={m} aria-pressed={mode===i} onClick={()=>{view(i);page(0);source('');category('');search('');note('');fail('');offer(null)}}>{m}</button>)}</nav>
+ {offline&&<div role="alert">연결을 확인해 주세요. 목록이 최신 상태가 아닐 수 있어요. <button onClick={()=>void load()}>다시 확인</button></div>}
+ {!modal&&error&&<div role="alert">{error}</div>}
+ {(message||undo)&&<div className="sc-line sc-toast" role="status"><span>{message}</span>{undo&&<button disabled={busy} onClick={()=>undoBuy(undo.row,undo.e)}>{undo.row.name} 실행 취소</button>}<button aria-label="안내 닫기" onClick={()=>{note('');offer(null)}}>×</button></div>}
+ {!ready?<p>공유 목록을 불러오는 중…</p>:mode===2?<><div className="sc-line"><h3>구매 기록</h3><small>최근 변경한 물품순 · 40개씩</small></div>
+ {records(history)}{!history.length&&<p>구매 기록이 없어요.</p>}
+ <div className="sc-line"><button disabled={!offset} onClick={()=>page(offset-40)}>이전</button><button disabled={!more} onClick={()=>page(offset+40)}>다음</button></div></>:<>
+ <section className="sc-info"><div className="sc-line"><div><small>{fmt(today)} · {market?'시장 모드':'전체 목록'}</small>
+ <h2>{market?completed.length+' / '+(list.length+completed.length)+'개 완료':'살 물품 '+open.length+'개'}</h2></div>
+ <button onClick={()=>start()}>＋ 물품 추가</button></div>
+ {market?<><progress max={list.length+completed.length||1} value={completed.length}/>{'wakeLock'in navigator&&<label><input type="checkbox" checked={awake} onChange={e=>wake(e.target.checked)}/> 화면 켜두기</label>}</>:<div>오늘까지 {open.filter(x=>x.due&&x.due<=today).length}개　·　오늘 완료 {done.length}개</div>}</section>
+ <div className="sc-line sc-find"><input type="search" placeholder="물품명·메모 검색" aria-label="물품 검색" value={q} onChange={e=>search(e.target.value)}/><select aria-label="구매처" value={vendor} onChange={e=>source(e.target.value)}><option value="">모든 구매처</option>{vendors.map(x=><option key={x}>{x}</option>)}</select></div>
+ <div className="sc-tabs">{['',...kinds].map(k=><button key={k} aria-pressed={kind===k} onClick={()=>category(k)}>{k||'전체'}</button>)}</div>
+ {list.map(row)}
+ {!list.length&&<p>{open.length?'선택한 조건에 맞는 물품이 없어요.':done.length?'오늘 장보기를 모두 마쳤어요.':'함께 살 물품을 추가해 주세요.'}</p>}
+ {!!completed.length&&<details><summary>오늘 구매 완료 · {completed.length}개</summary>{records(completed)}</details>}
+ </>}
+ <dialog ref={dialog} onCancel={e=>{e.preventDefault();close()}}>
+ <div className="sc-line"><h3>{zoom?'물품 사진':part?part.name:form?.version?'물품 수정':'물품 추가'}</h3><button disabled={busy} onClick={close}>닫기</button></div>
+ {zoom?<img src={zoom} alt="물품 크게 보기"/>:part?<form onSubmit={e=>{e.preventDefault();void save(part,'buy',{qty:Number(qty),amount:amount===''?null:Number(amount)})}}>
+ <label>이번에 산 수량 · 남은 {left(part)}{part.unit}<input type="number" inputMode="numeric" required min={1} max={left(part)} value={qty} onChange={e=>num(e.target.value)}/></label>
+ <label>이번 구매 총액 (원) · 선택<input type="number" inputMode="numeric" min={0} max={1000000000} value={amount} onChange={e=>cost(e.target.value)}/></label>
+ <button className="sc-main sc-wide" disabled={busy}>구매 기록하기</button></form>:form&&<form onSubmit={e=>{e.preventDefault();const {name,qty,unit,due,urgent,memo,kind,vendor,photo}=form;void save(form,form.version?'edit':'add',{name,qty:Number(qty),unit,due,urgent,memo,kind,vendor,photo,separate:!!dup})}}>
+ {!form.version&&!!freq.length&&<><small>자주 산 물품</small><div className="sc-tabs">{freq.map((x:any)=><button type="button" key={x.name} onClick={()=>field(x)}>＋ {x.name}</button>)}</div></>}
+ <label>물품명 *<input required maxLength={70} placeholder="예) 화이트 리시안셔스" value={form.name} onChange={e=>field({name:e.target.value})}/></label>
+ <div className="sc-grid"><label>수량<input type="number" required inputMode="numeric" min={1} max={99999} value={form.qty} onChange={e=>field({qty:e.target.value})}/></label>
+ <label>단위<input list="sc-units" maxLength={12} required value={form.unit} onFocus={e=>e.target.select()} onChange={e=>field({unit:e.target.value})}/><datalist id="sc-units">{['단','송이','개','박스','롤','묶음','장'].map(x=><option key={x}>{x}</option>)}</datalist></label>
+ <label>분류<select value={form.kind} onChange={e=>field({kind:e.target.value})}>{kinds.map(k=><option key={k}>{k}</option>)}</select></label>
+ <label>구매처<select value={form.vendor} onChange={e=>field({vendor:e.target.value})}>{vendors.map(k=><option key={k}>{k}</option>)}</select></label></div>
+ <label>필요 날짜<input type="date" value={form.due} onChange={e=>field({due:e.target.value})}/></label>
+ <div className="sc-tabs">{[['오늘',today],['내일',new Date(Date.parse(today)+86400000).toISOString().slice(0,10)],['기한 없음','']].map(([l,d])=><button key={l} type="button" aria-pressed={form.due===d} onClick={()=>field({due:d})}>{l}</button>)}</div>
+ <label><input type="checkbox" checked={form.urgent} onChange={e=>field({urgent:e.target.checked})}/> 긴급 · 새로 지정 시 연결된 관리자 기기에 푸시</label>
+ <label>메모<textarea rows={2} maxLength={400} placeholder="색상이나 품종, 필요한 이유 등" value={form.memo} onChange={e=>field({memo:e.target.value})}/></label>
+ <div className="sc-line">{[true,false].map(cam=><label className="sc-file" key={String(cam)}>{cam?'사진 촬영':'사진 보관함'}<input disabled={busy} type="file" accept="image/*" capture={cam?'environment':undefined} onChange={e=>{void photo(e.target.files?.[0]);e.target.value=''}}/></label>)}</div>
+ {(form.photo||form.photo===undefined&&form.existing)&&<div className="sc-line"><img width="110" src={form.photo||form.existing} alt="첨부 미리보기"/><button type="button" onClick={()=>field({photo:null})}>사진 제거</button></div>}
+ {dup&&<div className="sc-dup">이미 {dup.by} 님이 등록했어요. {left(dup)}{dup.unit} 남음
+ {dup.unit===form.unit&&!form.photo&&!form.memo&&Number(form.qty)>0?<button type="button" disabled={busy} onClick={()=>save(dup,'merge',{qty:Number(form.qty),due:form.due,urgent:form.urgent})}>기존에 {form.qty}{dup.unit} 추가 · 기존 분류와 구매처 유지</button>:<p>단위가 다르거나 메모·사진이 있으면 별도로 등록해 주세요.</p>}</div>}
+ <button className="sc-main sc-wide" disabled={busy||!form.name.trim()}>{busy?'처리 중…':form.version?'수정 저장':dup?'별도로 등록':'목록에 추가'}</button>
+ {!!form.version&&!bought(form)&&<button disabled={busy} type="button" onClick={()=>{if(confirm('이 물품을 삭제할까요?'))void save(form,'remove')}}>물품 삭제</button>}</form>}
+ {error&&<div role="alert">{error}</div>}
+ </dialog></div>
+}

@@ -1,0 +1,54 @@
+.manager .shop-badge{display:inline-block;background:#ffe8bc;color:#633812;font-size:13px;border-radius:20px;padding:1px 7px;margin-left:6px}
+.manager .sc{max-width:760px;margin:0 auto 80px;width:100%;color:#203f34;font-size:15px;line-height:1.55;overflow-wrap:anywhere}
+.manager .sc *{box-sizing:border-box;min-width:0}
+.manager .sc button,.manager .sc .sc-file{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:7px 12px;border-radius:12px;background:white;color:#234c3e;border:1px solid #d7e1d8;font:inherit;font-size:14px;font-weight:600;cursor:pointer;width:auto;margin:0;white-space:normal}
+.manager .sc button:disabled{opacity:.53;cursor:default}
+.manager .sc nav,.manager .sc .sc-line,.manager .sc .sc-tabs,.manager .sc .sc-tools{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.manager .sc nav{position:static;width:100%;background:#e6ece6;border-radius:15px;padding:4px;margin:0 0 14px;flex-direction:row}
+.manager .sc nav button,.manager .sc .sc-tools button{flex:1;background:transparent;border:none;padding:6px 2px}
+.manager .sc nav button[aria-pressed=true]{background:white;box-shadow:0 2px 6px #16342415}
+.manager .sc .sc-info{background:#204e3f;color:white;padding:18px;border-radius:18px;font-size:14px}
+.manager .sc .sc-info h2{font-size:24px;color:white;margin:4px 0}
+.manager .sc small{display:block;color:#5b7065;font-size:13px}
+.manager .sc .sc-info small,.manager .sc .sc-info label{color:#eef5ef}
+.manager .sc progress{width:100%;accent-color:#b9e7ac;margin:8px 0}
+.manager .sc :is(input:not([type=checkbox]),textarea,select){width:100%;max-width:100%;height:46px;border:1px solid #d5e0d9;border-radius:10px;background:white;color:#193931;padding:8px;font-size:16px;margin:0}
+.manager .sc textarea{height:auto}
+.manager .sc input[type=checkbox]{width:20px;height:20px;vertical-align:middle;accent-color:#215441}
+.manager .sc .sc-find{margin:14px 0 10px}
+.manager .sc .sc-find select{width:42%;max-width:172px;flex-shrink:0;font-size:14px}
+.manager .sc .sc-tabs{flex-wrap:wrap;justify-content:flex-start;gap:5px;margin-bottom:16px}
+.manager .sc .sc-tabs button{border-radius:24px;padding:6px 11px}
+.manager .sc .sc-tabs [aria-pressed=true],.manager .sc button.sc-main{background:#215441;color:white;border-color:#215441}
+.manager .sc button.sc-main{min-height:50px;flex:none;font-size:16px}
+.manager .sc .sc-row,.manager .sc .sc-record{background:white;padding:14px;border-radius:16px;border:1px solid #dee6dd;margin:10px 0}
+.manager .sc .sc-r0,.manager .sc .sc-r1{border-left:4px solid #b34331}
+.manager .sc :is(.sc-r0,.sc-r1) small:first-child{color:#a12f20;font-weight:bold}
+.manager .sc .sc-r2{border-left:4px solid #d5a04b}
+.manager .sc .sc-r5{background:#eef0ed}
+.manager .sc .sc-body,.manager .sc .sc-file{flex:1}
+.manager .sc strong{display:block;font-size:18px;margin:3px 0}
+.manager .sc em{font-style:normal;color:#226946;white-space:normal}
+.manager .sc .sc-photo{padding:0;overflow:hidden;flex:none}
+.manager .sc .sc-photo img{width:52px;height:62px;object-fit:cover}
+.manager .sc p{white-space:pre-wrap;margin:8px 0}
+.manager .sc .sc-tools{margin-top:8px;border-top:1px solid #edf0ed}
+.manager .sc .sc-tools button:first-child{flex:1.8}
+.manager .sc .sc-row{padding-bottom:3px}
+.manager .sc.sc-market strong{font-size:21px}
+.manager .sc.sc-market .sc-main{min-height:58px}
+.manager .sc .sc-toast,.manager .sc [role=alert],.manager .sc .sc-dup{padding:12px;background:#ffefcf;border-radius:12px;margin:10px 0;color:#704515;font-size:14px;flex-wrap:wrap}
+.manager .sc .sc-toast{position:sticky;top:85px;z-index:3;box-shadow:0 3px 12px #2342}
+.manager .sc [role=alert]{background:#ffe6de;color:#882b21}
+.manager .sc dialog{margin:auto;width:min(94vw,480px);max-height:88dvh;overflow:auto;border:none;padding:18px;border-radius:20px;color:inherit;overscroll-behavior:contain;background:#fff}
+.manager .sc dialog::backdrop{background:#10251ed1}
+.manager .sc dialog img{max-width:100%;max-height:65vh;object-fit:contain}
+.manager .sc form,.manager .sc .sc-grid{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);margin-top:12px}
+.manager .sc .sc-grid{grid-template-columns:1fr 1fr;margin:0}
+.manager .sc label{font-size:14px;font-weight:600;display:block}
+.manager .sc form .sc-tabs{margin:0}
+.manager .sc .sc-file{position:relative;overflow:hidden}
+.manager .sc .sc-file input[type=file]{position:absolute;inset:0;opacity:0;height:100%;cursor:pointer}
+.manager .sc .sc-file:focus-within{outline:2px solid #a97521}
+.manager .sc button.sc-wide{width:100%}
+@media(max-width:420px){.manager .sc .sc-tabs button{padding:5px 8px;font-size:13px}.manager .sc .sc-info,.manager .sc dialog{padding:12px}.manager .sc .sc-line{gap:6px}.manager .sc .sc-photo img{width:40px;height:50px}.manager .sc button{padding:6px 8px}.manager .sc .sc-tools button{font-size:13px}}
