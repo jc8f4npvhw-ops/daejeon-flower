@@ -1,6 +1,6 @@
 import {admin} from './auth';
 import {assert,body,json,Env} from './types';
-import {Item,kinds,vendors,norm,bought,left} from '../../src/frontend/shop-model';
+import {Item,validDate,sameLot,kinds,vendors,norm,bought,left} from '../../src/frontend/shop-model';
 import {sendOrderWebPush} from './admin-order-web-push';
 import {shopDate} from '../../src/frontend/reservation-time';
 
@@ -58,9 +58,43 @@ export async function shopping(req:Request,env:Env){
  }
  assert(req.method==='POST',405,'요청 방식을 확인해주세요.');
  const b=await body(req,6000000);
+ if(['move','groupBuy','groupUndo'].includes(b.action)){
+  const items=b.items;
+  assert(Array.isArray(items)&&items.length>0&&new Set(items.map((x:any)=>x.id)).size===items.length,400,'대상 물품을 확인해 주세요.');
+  const query="SELECT data FROM shop_list_v1 WHERE id IN (SELECT json_extract(value,'$.id') FROM json_each(?))";
+  const {results}=await db.prepare(query).bind(JSON.stringify(items)).all<{data:string}>();
+  assert(results.length===items.length,409,conflict);
+  const selected:Item[]=results.map(x=>JSON.parse(x.data));
+  for(const row of selected){
+   const source=items.find((x:any)=>x.id===row.id);
+   assert(!row.removed&&row.version===source?.version,409,conflict);
+   if(b.action==='groupUndo'){
+    const e=row.events.find(p=>p.id===source.event&&!p.undo);
+    assert(e,409,conflict);e.undo=by+' · '+stamp;
+   }else{
+    assert(left(row)>0,409,conflict);
+    if(b.action==='move'){
+     assert(validDate(b.market),400,'구매 날짜를 선택해 주세요.');
+     assert(!row.due||b.market<=row.due||b.confirmLate===true,400,'사용 예정일보다 늦은 구매일입니다.');
+     row.market=b.market;row.paused=false;
+    }else{
+     assert(!row.paused&&!!row.market&&sameLot(row)===sameLot(selected[0]),409,conflict);
+     row.events.push({id:crypto.randomUUID(),by,qty:left(row),at:stamp,amount:null});
+    }
+   }
+   row.version++;
+  }
+  // One guarded UPDATE so a stale item cancels the entire group.
+  const changes=selected.map(row=>({id:row.id,rev:row.version-1,state:left(row)?'open':'done',data:JSON.stringify(row)}));
+  const result=await db.prepare(`WITH edits AS MATERIALIZED (SELECT json_extract(value,'$.id') id,json_extract(value,'$.rev') rev,json_extract(value,'$.state') state,json_extract(value,'$.data') data FROM json_each(?)),
+  checked AS MATERIALIZED (SELECT count(*) n FROM shop_list_v1 s JOIN edits e ON e.id=s.id AND s.rev=e.rev)
+  UPDATE shop_list_v1 AS s SET data=e.data,rev=e.rev+1,state=e.state,stamp=? FROM edits AS e WHERE s.id=e.id AND (SELECT n FROM checked)=?`).bind(JSON.stringify(changes),stamp,changes.length).run();
+  assert(result.meta.changes===changes.length,409,conflict);
+  return json({items:selected});
+ }
  assert(typeof b?.id==='string'&&/^[a-f0-9-]{36}$/.test(b.id),400,'항목 번호가 올바르지 않아요.');
  const add=b.action==='add';
- const r:Item=add?{id:b.id,created:stamp,by,version:0,events:[],paused:false,removed:false,photo:''} as Item:await load(b.id);
+ const r:Item=add?{id:b.id,created:stamp,by,name:'',qty:0,unit:'',kind:'',vendor:'',memo:'',urgent:false,due:'',version:0,events:[],paused:false,removed:false,photo:''} as Item:await load(b.id);
  assert(!r.removed&&r.version===b.version,409,conflict);
  const prev=r.photo;
  const oldUrgent=!!r.urgent;
@@ -71,7 +105,10 @@ export async function shopping(req:Request,env:Env){
   assert(norm(name)&&kinds.includes(b.kind)&&vendors.includes(b.vendor)&&typeof b.urgent==='boolean',400,'분류와 구매처를 확인해주세요.');
   assert(!due||(/^\d{4}-\d\d-\d\d$/.test(due)&&Number.isFinite(Date.parse(due))&&new Date(due).toISOString().startsWith(due)),400,'필요 날짜를 확인해 주세요.');
   assert(quantity(b.qty)>bought(r)&&(!bought(r)||unit===r.unit),400,'이미 산 수량보다 크게 입력하고 단위는 유지해 주세요.');
-  Object.assign(r,{name,unit,due,kind:b.kind,vendor:b.vendor,urgent:b.urgent,qty:b.qty,memo:str(b.memo,400)});
+  const market=str(b.market??r.market??'',10),color=str(b.color??r.color??'',30),variety=str(b.variety??r.variety??'',40);
+  assert(!market||validDate(market),400,'구매 날짜를 확인해 주세요.');
+  assert(!market||!due||market<=due||b.confirmLate===true,400,'사용 예정일보다 늦은 구매일입니다.');
+  Object.assign(r,{market,color,variety,name,unit,due,kind:b.kind,vendor:b.vendor,urgent:b.urgent,qty:b.qty,memo:str(b.memo,400)});
   if(b.photo===null)r.photo='';
   if(b.photo){
    assert(typeof b.photo==='string'&&/^data:image\/webp;base64,[a-zA-Z0-9+/]+=*$/.test(b.photo),400,'사진 형식을 확인해 주세요.');
@@ -80,9 +117,9 @@ export async function shopping(req:Request,env:Env){
    upload=Uint8Array.from(raw,c=>c.charCodeAt(0));r.photo=crypto.randomUUID();
   }
  }else if(b.action==='merge'){
-  r.qty=quantity(r.qty+quantity(b.qty));r.paused=false;
+  assert(typeof b.name==='string'&&typeof b.unit==='string'&&sameLot(r)===sameLot({...b,paused:false})&&b.due===r.due,409,conflict);
+  r.qty=quantity(r.qty+quantity(b.qty));
   if(b.urgent)r.urgent=true;
-  if(b.due&&(!r.due||b.due<r.due)){assert(typeof b.due==='string'&&/^\d{4}-\d\d-\d\d$/.test(b.due)&&Number.isFinite(Date.parse(b.due))&&new Date(b.due).toISOString().startsWith(b.due),400,'날짜를 확인해주세요.');r.due=b.due}
  }else if(b.action==='buy'){
   assert(quantity(b.qty)<=left(r)&&!r.paused,409,conflict);
   assert(b.amount===null||Number.isSafeInteger(b.amount)&&b.amount>=0&&b.amount<=1e9,400,'구매 금액을 확인해주세요.');
@@ -96,7 +133,7 @@ export async function shopping(req:Request,env:Env){
  const state=r.removed?'removed':left(r)?'open':'done';
  const values=[++r.version,norm(r.name),state,stamp,JSON.stringify(r)];
  if(upload)await env.MEDIA.put('private-shopping/'+r.photo,upload,{httpMetadata:{contentType:'image/webp'}});
- const result=add?await db.prepare("INSERT OR IGNORE INTO shop_list_v1(id,rev,label,state,stamp,data) SELECT ?,?,?,?,?,? WHERE ?=1 OR NOT EXISTS(SELECT 1 FROM shop_list_v1 WHERE label=? AND state='open')").bind(r.id,...values,Number(b.separate===true),norm(r.name)).run()
+ const result=add?await db.prepare("INSERT OR IGNORE INTO shop_list_v1(id,rev,label,state,stamp,data) SELECT ?,?,?,?,?,? WHERE ?=1 OR NOT EXISTS(SELECT 1 FROM shop_list_v1 WHERE label=? AND state='open' AND coalesce(json_extract(data,'$.market'),'')=? AND json_extract(data,'$.due')=? AND coalesce(json_extract(data,'$.color'),'')=? AND coalesce(json_extract(data,'$.variety'),'')=? AND json_extract(data,'$.unit')=? AND json_extract(data,'$.kind')=? AND json_extract(data,'$.vendor')=? AND json_extract(data,'$.paused')=0)").bind(r.id,...values,Number(b.separate===true),norm(r.name),r.market,r.due,r.color,r.variety,r.unit,r.kind,r.vendor).run()
  :await db.prepare('UPDATE shop_list_v1 SET rev=?,label=?,state=?,stamp=?,data=? WHERE id=? AND rev=?').bind(...values,r.id,b.version).run();
  if(result.meta.changes!==1){
   if(upload)await env.MEDIA.delete('private-shopping/'+r.photo).catch(()=>{});

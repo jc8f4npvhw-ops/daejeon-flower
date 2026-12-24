@@ -52,3 +52,31 @@
 .manager .sc .sc-file:focus-within{outline:2px solid #a97521}
 .manager .sc button.sc-wide{width:100%}
 @media(max-width:420px){.manager .sc .sc-tabs button{padding:5px 8px;font-size:13px}.manager .sc .sc-info,.manager .sc dialog{padding:12px}.manager .sc .sc-line{gap:6px}.manager .sc .sc-photo img{width:40px;height:50px}.manager .sc button{padding:6px 8px}.manager .sc .sc-tools button{font-size:13px}}
+.manager .sc .market-group{margin:24px 0}
+.manager .sc .market-title{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:#214c3f;color:#fff;border-radius:16px;padding:14px}
+.manager .sc .market-title b,.manager .sc.sc-market .sc-info small{display:block;color:#fff;font-size:22px;font-weight:750;letter-spacing:-.6px}
+.manager .sc .market-title span{font-size:13px;color:#e0efe6}
+.manager .sc .market-title button{font-size:13px;background:#ffffff14;color:white;border-color:#ffffff52}
+.manager .sc .market-use{font-size:17px;font-weight:700;margin:10px 0 6px;letter-spacing:-.25px;border-radius:9px;background:#eff3ed;color:#29483c;padding:8px 12px}
+.manager .sc .market-pager{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:16px 0}
+.manager .sc .market-pager button[aria-pressed=true]{color:white;background:#204e3f}
+.manager .sc .market-lot,.manager .sc .market-old{margin:12px 0;background:#e7eee6;padding:12px;border-radius:16px}
+.manager .sc .market-lot>strong{margin-bottom:12px}
+.manager .sc .market-lot .sc-row{margin-bottom:0}
+.manager .sc .market-old summary{font-weight:700;cursor:pointer;padding:5px}
+.manager .sc .market-old>div{border-top:1px solid #b9cdb9;padding:14px 0}
+.manager .sc .sc-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:0}
+.manager .sc .sc-tools button{width:100%;min-height:44px}
+.manager .sc .sc-tabs{margin-top:7px}
+.manager .sc dialog .sc-tabs{gap:6px}
+.manager .sc dialog .sc-tabs button{flex:auto}
+.manager .sc .sc-record button{flex-shrink:0}
+.manager .sc .sc-info .sc-line{flex-wrap:wrap}
+.manager .sc .sc-row .sc-main{max-width:98px}
+@media(max-width:560px){.manager .sc .sc-tools{grid-template-columns:repeat(2,1fr)}.manager .sc .market-lot{padding:9px}.manager .sc .market-lot .sc-row{padding:10px}.manager .sc .market-title b{font-size:21px}}
+.manager .sc .market-filter{border-block:1px solid #dce4db;margin:10px 0}
+.manager .sc .market-filter summary{font-size:15px;cursor:pointer;padding:11px 3px;font-weight:600}
+.manager .sc .market-old{padding:6px 10px;margin:6px 0}
+.manager .sc-market .market-group{margin-top:8px}
+.manager .sc-market .market-bulk button{border:0;background:transparent;font-size:14px;text-decoration:underline;text-underline-offset:4px}
+.manager .sc-market .market-lot .sc-body strong{font-size:17px}
