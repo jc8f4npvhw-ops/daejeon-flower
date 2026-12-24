@@ -80,3 +80,37 @@
 .manager .sc-market .market-group{margin-top:8px}
 .manager .sc-market .market-bulk button{border:0;background:transparent;font-size:14px;text-decoration:underline;text-underline-offset:4px}
 .manager .sc-market .market-lot .sc-body strong{font-size:17px}
+.manager .sc dialog.easy-modal{padding:0 20px;max-width:100%;width:min(540px,96vw);max-height:92dvh}
+.manager .sc .easy-modal>.sc-line{padding:14px 0;border-bottom:1px solid #dae1da}
+.manager .sc .easy-modal h3{margin:0;font-size:26px}
+.manager .sc .easy-add{gap:20px;display:grid;margin-top:18px;font-size:20px}
+.manager .sc .easy-add :is(b,label,summary){color:#172e25;font-size:20px;font-weight:700;line-height:1.45}
+.manager .sc .easy-add small{color:#425748;font-size:17px}
+.manager .sc .easy-add :is(input:not([type=checkbox]),textarea,select){font-size:20px;min-height:56px;padding:10px;margin-top:6px;border-color:#9cad9f}
+.manager .sc .easy-add :is(input,textarea)::placeholder{color:#586a60;font-size:17px}
+.manager .sc .easy-modal button,.manager .sc .easy-modal .sc-file,.manager .sc .easy-modal .easy-date{min-height:56px;font-size:18px;font-weight:650;line-height:1.3;padding:6px;border:1px solid #a4b6ab;border-radius:12px;word-break:keep-all}
+.manager .sc .easy-add :is(.easy-pair,.easy-days,.easy-freq,.easy-units,.easy-qty){display:grid;gap:6px;margin-top:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.manager .sc .easy-add .easy-qty{grid-template-columns:22% 1fr 22%}
+.manager .sc .easy-qty :is(button,input[type=number]){font-size:30px;text-align:center;margin:0;font-weight:bold}
+.manager .sc .easy-add .easy-units{grid-template-columns:repeat(5,1fr)}
+.manager .sc .easy-add .easy-units button{padding:2px}
+.manager .sc .easy-add .easy-days{grid-template-columns:repeat(3,1fr)}
+.manager .sc .easy-add .easy-days button{display:block;min-height:80px;font-size:clamp(17px,5vw,20px);padding:4px}
+.manager .sc .easy-modal .easy-date{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+.manager .sc .easy-date input[type=date]{position:absolute;inset:0;opacity:0;height:100%;margin:0;cursor:pointer}
+.manager .sc .easy-date:focus-within{outline:3px solid #996529}
+.manager .sc .easy-add :is([aria-pressed=true],[data-on=true]){background:#174d39;color:white;border-color:#174d39}
+.manager .sc .easy-add :is([aria-pressed=true],[data-on=true])::before{content:'✓';font-size:15px}
+.manager .sc .easy-add details{background:#f2f5f0;padding:14px;border-radius:14px}
+.manager .sc .easy-add details label,.manager .sc .easy-add summary{font-size:17px;cursor:pointer;display:block;padding:6px 0}
+.manager .sc .easy-add .sc-file{text-align:center;background:white}
+.manager .sc .easy-footer{position:sticky;bottom:0;padding:6px 0 max(12px,env(safe-area-inset-bottom));background:white;box-shadow:0 -8px 14px #fffffffa;z-index:2}
+.manager .sc .easy-footer button{min-height:64px;font-size:clamp(18px,5vw,21px)}
+.manager .sc .easy-footer button:only-child{grid-column:1/-1}
+.manager .sc .easy-add [role=status]{color:#144d38;background:#e2f3e9;padding:10px}
+.manager .sc .sc-row .sc-body strong{font-size:22px}
+.manager .sc .sc-row .sc-body em,.manager .sc .market-title b,.manager .sc.sc-market .sc-info small{font-size:24px}
+.manager .sc .market-use{font-size:19px}
+.manager .sc .sc-row .sc-main{min-height:62px;font-size:19px}
+.manager .sc .sc-row summary{cursor:pointer;min-height:46px;padding:10px 0;font-size:16px}
+@media(max-width:640px){.manager .sc dialog.easy-modal{width:100vw;height:100dvh;max-height:100dvh;max-width:100vw;margin:0;border-radius:0;padding:env(safe-area-inset-top) 14px 0}.manager .sc .easy-add .sc-grid{grid-template-columns:1fr}}

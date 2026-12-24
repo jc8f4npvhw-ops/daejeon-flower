@@ -1,3 +1,4 @@
+import {ReservationFinish} from './reservation-finish';
 import {Reschedule} from './admin-reschedule';
 import {OrderReceipt} from './admin-order-receipt';
 import {AdminOrderCancel,AdminOrderContacts,AdminOrderOverview} from './admin-order-overview';
@@ -23,7 +24,7 @@ export function ReservationDetail({reservation,live,api,products,role,onChanged,
    await onChanged?.();
    return true;
  };
- return <><AdminPanelDialog title="예약 상세정보" onClose={onClose}>{error&&<p role="alert">{error}</p>}{!data&&!error&&<p role="status">예약 정보를 불러오고 있습니다.</p>}{data&&<>{live&&role!=='DRIVER'&&data.requestedDate&&data.requestedTime&&['픽업','배송'].includes(data.fulfillment)&&<Reschedule key={data.id} order={data} api={api} onSave={(change:any)=>{setData({...data,...change});onChanged?.(change)}}/>}<ReservationContent data={data}/><div className="admin-order-actions admin-order-actions--bottom"><button className="ap-primary" onClick={()=>setPrintData(data)}>이 예약서만 인쇄</button>{canCancel&&<AdminOrderCancel key={data.id} onCancel={cancel}/>}</div></>}</AdminPanelDialog>{printData&&createPortal(<article className="dfds-print-order"><h1>대전꽃백화점 예약서</h1><ReservationContent data={printData} print/></article>,document.body)}</>}
+ return <><AdminPanelDialog title="예약 상세정보" onClose={onClose}>{error&&<p role="alert">{error}</p>}{!data&&!error&&<p role="status">예약 정보를 불러오고 있습니다.</p>}{data&&<>{live&&role!=='DRIVER'&&data.requestedDate&&data.requestedTime&&['픽업','배송'].includes(data.fulfillment)&&<Reschedule key={data.id} order={data} api={api} onSave={(change:any)=>{setData({...data,...change});onChanged?.(change)}}/>}<ReservationFinish record={data} key={data.id} role={role} live={live} api={api} onDone={async(o:any)=>{setData({...data,status:o.status,version:o.version,deliveryPhoto:o.deliveryPhoto});await onChanged?.()}}/><ReservationContent data={data}/><div className="admin-order-actions admin-order-actions--bottom"><button className="ap-primary" onClick={()=>setPrintData(data)}>이 예약서만 인쇄</button>{canCancel&&<AdminOrderCancel key={data.id} onCancel={cancel}/>}</div></>}</AdminPanelDialog>{printData&&createPortal(<article className="dfds-print-order"><h1>대전꽃백화점 예약서</h1><ReservationContent data={printData} print/></article>,document.body)}</>}
 
 function ReservationContent({data,print=false}:any){return <><AdminOrderOverview fulfillment={data.fulfillment} date={data.requestedDate} time={data.requestedTime} items={data.items||[]}/>
   <p className="ot-order-number">주문번호 {data.orderNo} · {states[data.status]||data.status}</p>

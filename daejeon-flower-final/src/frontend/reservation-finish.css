@@ -1,0 +1,11 @@
+.rf{background:#f3f6f2;border-radius:14px;padding:10px;margin:8px 0 16px;font-size:16px;overflow-wrap:anywhere}
+.rf img{display:block;max-height:260px;width:100%;object-fit:contain;margin:10px auto}
+.rf>div{display:flex;gap:8px;margin-top:10px}
+.rf.rf button,.rf.rf label{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;flex:auto;min-height:52px;overflow:hidden;background:white;color:#183d30;border:1px solid #acbdb1;border-radius:12px;font-size:17px;padding:8px;cursor:pointer;word-break:keep-all}
+.rf.rf>button{width:100%}
+.rf.rf button.rf-go{background:#20503e;color:white;font-weight:bold}
+.rf.rf button:disabled{opacity:.5}
+.rf.rf input[type=file]{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.rf label:focus-within{outline:3px solid #ab6d18}
+.rf [role=alert]{color:#982b1a}
+.rf-status{font-weight:bold;color:#224637;padding:10px}
