@@ -1,3 +1,4 @@
+import {shoppingPhoto} from './shopping-photo';
 import React,{useEffect,useRef,useState} from 'react';
 import {Item,kinds,vendors,left,bought,norm,Purchase,marketDate,sameLot} from './shop-model';
 import {shopDate} from './reservation-time';
@@ -19,10 +20,10 @@ export function ShopBadge({api,active}:any){
 const blank=()=>({id:crypto.randomUUID(),version:0,name:'',qty:1,unit:'단',kind:kinds[0],vendor:vendors[0],due:'',memo:'',urgent:false});
 const units=['단','송이','개','박스'];
 const modes=['구매 예정','시장 모드','구매 이력'];
-export function Shopping({api,photoFile}:any){
+export function Shopping({api}:any){
  const [rows,set]=useState<Item[]>([]),[freq,frequent]=useState<any[]>([]),[mode,view]=useState(0),[kind,category]=useState(''),[vendor,source]=useState(''),[q,search]=useState('');
  const [today,day]=useState(shopDate()),[message,note]=useState(''),[error,fail]=useState(''),[offline,warn]=useState(false),[ready,loaded]=useState(false);
- const [form,edit]=useState<any>(null),[part,split]=useState<Item|null>(null),[qty,num]=useState(''),[amount,cost]=useState('');
+ const [form,edit]=useState<any>(null);
  const [undo,offer]=useState<{row:Item,e:Purchase}|null>(null),[busy,wait]=useState(false),[zoom,show]=useState(''),[awake,wake]=useState(false);
  const [history,log]=useState<Item[]>([]),[offset,page]=useState(0),[more,next]=useState(false);
  const version=useRef(0),last=useRef<Set<string>|null>(null),lock=useRef(false),dialog=useRef<HTMLDialogElement>(null);
@@ -51,8 +52,8 @@ export function Shopping({api,photoFile}:any){
   }catch(e:any){moveRows(null);fail(e.message||'목록을 확인해 주세요.');await load(true)}
   finally{lock.current=false;wait(false)}
  }
- const market=mode===1,modal=!!(moving||form||part||zoom);
- const close=()=>{if(lock.current)return;moveRows(null);edit(null);split(null);show('');fail('')};
+ const market=mode===1,modal=!!(moving||form||zoom);
+ const close=()=>{if(lock.current)return;moveRows(null);edit(null);show('');fail('')};
  const picture=(r:Item)=>'/api'+path+'?photo='+r.id+'&v='+r.version;
  useEffect(()=>{if(modal)dialog.current?.showModal();else dialog.current?.close()},[modal]);
  async function load(quiet=false){
@@ -89,7 +90,7 @@ export function Shopping({api,photoFile}:any){
   try{
    const data=await api(path,'POST',{id:r.id,version:r.version,action,...extra});
    const item:Item=data.item;
-   restore([]);split(null);
+   restore([]);
    if(continuing){
     edit({...blank(),color:'',variety:'',market:r.market,keep:r.keep,due:r.keep?r.due:'',saved:item.name+' 저장 완료'+(data.push?' · '+data.push:'')});
     dialog.current?.scrollTo(0,0);
@@ -105,7 +106,7 @@ export function Shopping({api,photoFile}:any){
  async function photo(f?:File){
   if(!f||lock.current)return;
   lock.current=true;wait(true);fail('');
-  try{field({photo:(await photoFile(f,true)).src})}catch(e:any){fail(e.message)}finally{lock.current=false;wait(false)}
+  try{field({photo:await shoppingPhoto(f)})}catch(e:any){fail(e.message)}finally{lock.current=false;wait(false)}
  }
  const open=rows.filter(r=>left(r)>0),done=rows.filter(r=>!left(r));
  const match=(r:Item)=>(!kind||r.kind===kind)&&(!vendor||r.vendor===vendor)&&norm(title(r)+r.memo).includes(norm(q));
@@ -158,11 +159,9 @@ export function Shopping({api,photoFile}:any){
   {usage(r)}
   {r.memo&&<p>{r.memo}</p>}
   {!market&&<small>{r.by} 등록 · {r.created.slice(5,16)}</small>}
-  <details><summary>더보기 · 일부 구매, 수정</summary><div className="sc-tools">
-   {!r.paused&&<button onClick={()=>{split(r);num(String(left(r)));cost('');fail('')}}>일부 구매 · 금액</button>}
-   <button disabled={busy} onClick={()=>schedule([r],marketDate(r.market&&r.market>=today?r.market:today))}>다음 장</button>
-   {!r.paused&&<button disabled={busy} onClick={()=>save(r,'pause')}>보류</button>}
-   <button onClick={()=>start({...r,market:r.market||'',photo:undefined,existing:r.photo?picture(r):''})}>수정</button>
+  <details className="shop-more"><summary>더보기</summary><div className="sc-tools">
+   <button type="button" disabled={busy} onClick={()=>start({...r,market:r.market||'',photo:undefined,existing:r.photo?picture(r):''})}>수정</button>
+   <button type="button" disabled={busy} onClick={e=>{e.currentTarget.closest('details')?.removeAttribute('open');void save(r,'pause')}}>{r.paused?'보류 해제':'보류'}</button>
   </div></details></article>
  }
  const records=(items:Item[])=>items.flatMap(r=>r.events.map(e=>({r,e}))).sort((a,b)=>b.e.at.localeCompare(a.e.at)).map(({r,e})=><article key={e.id} className="sc-record sc-line">
@@ -207,17 +206,14 @@ export function Shopping({api,photoFile}:any){
  {!!finished.length&&<details><summary>오늘 구매 완료 · {finished.length}개</summary>{records(finished)}</details>}
  </>}
  <dialog className={form?'easy-modal':''} ref={dialog} onCancel={e=>{e.preventDefault();close()}}>
- <div className="sc-line"><h3>{moving?'시장 구매일 변경':zoom?'물품 사진':part?part.name:form?.version?'물품 수정':'물품 추가'}</h3><button disabled={busy} onClick={close}>닫기</button></div>
+ <div className="sc-line"><h3>{moving?'시장 구매일 변경':zoom?'물품 사진':form?.version?'물품 수정':'물품 추가'}</h3><button disabled={busy} onClick={close}>닫기</button></div>
  {moving?<form onSubmit={e=>{e.preventDefault();void batch(moving,'move',target)}}>
  <strong>{moving.length}건 · 구매일만 변경</strong>
  <small>사용 예정일과 메모는 유지돼요. 보류한 물품은 구매 예정으로 돌아와요.</small>
  <label>새 시장 구매일<input required type="date" value={target} onChange={e=>toDay(e.target.value)}/></label>
  <div className="sc-tabs">{quick.map(d=><button type="button" key={d} aria-pressed={target===d} onClick={()=>toDay(d)}>{fmt(d)}</button>)}</div>
  {moving.map(r=><div key={r.id}>{title(r)} · {left(r)}{r.unit}{usage(r)}</div>)}
- <button className="sc-main" disabled={!target||busy}>{fmt(target)}로 이동</button></form>:zoom?<img src={zoom} alt="물품 크게 보기"/>:part?<form onSubmit={e=>{e.preventDefault();void save(part,'buy',{qty:Number(qty),amount:amount===''?null:Number(amount)})}}>
- <label>이번에 산 수량 · 남은 {left(part)}{part.unit}<input type="number" inputMode="numeric" required min={1} max={left(part)} value={qty} onChange={e=>num(e.target.value)}/></label>
- <label>이번 구매 총액 (원) · 선택<input type="number" inputMode="numeric" min={0} max={1000000000} value={amount} onChange={e=>cost(e.target.value)}/></label>
- <button className="sc-main sc-wide" disabled={busy}>구매 기록하기</button></form>:form&&<form key={form.id} className="easy-add" onSubmit={e=>{
+ <button className="sc-main" disabled={!target||busy}>{fmt(target)}로 이동</button></form>:zoom?<img src={zoom} alt="물품 크게 보기"/>:form&&<form key={form.id} className="easy-add" onSubmit={e=>{
  e.preventDefault();
  const {name,qty,unit,due,urgent,memo,kind,vendor,photo,market,color,variety}=form;
  if(!checkDates(market,[due]))return;
@@ -243,14 +239,15 @@ export function Shopping({api,photoFile}:any){
  <label className="easy-date" data-on={!!form.due}>{form.due?fmt(form.due):'사용 날짜 선택'}<input type="date" onClick={e=>{try{e.currentTarget.showPicker?.()}catch{}}} aria-label="사용 예정일" value={form.due} onChange={e=>field({due:e.target.value})}/></label></div>
  {!form.version&&form.due&&<label><input type="checkbox" checked={!!form.keep} onChange={e=>field({keep:e.target.checked})}/> 계속 입력할 때 사용일 유지</label>}</div>
  <label>메모 (선택)<textarea rows={2} maxLength={400} placeholder="예) 연한 핑크색으로 구매" value={form.memo} onChange={e=>field({memo:e.target.value})}/></label>
- <details><summary>추가 정보 · 사진, 품종, 구매처 등</summary>
+ <details open={form.existing?true:undefined}><summary>추가 정보 · 사진, 품종, 구매처 등</summary>
  <div className="sc-grid">
 <label>색상 · 선택<input maxLength={30} placeholder="예) 흰색" value={form.color||''} onChange={e=>field({color:e.target.value})}/></label>
  <label>품종 · 선택<input maxLength={40} placeholder="예) 아발란체" value={form.variety||''} onChange={e=>field({variety:e.target.value})}/></label>
  <label>분류<select value={form.kind} onChange={e=>field({kind:e.target.value,unit:form.version?form.unit:e.target.value==='생화'?'단':'개'})}>{kinds.map(k=><option key={k}>{k}</option>)}</select></label>
  <label>구매처<select value={form.vendor} onChange={e=>field({vendor:e.target.value})}>{vendors.map(k=><option key={k}>{k}</option>)}</select></label></div>
  <label><input type="checkbox" checked={form.urgent} onChange={e=>field({urgent:e.target.checked})}/> 긴급 · 새로 지정 시 연결된 관리자 기기에 푸시</label>
- <div className="sc-line">{[true,false].map(cam=><label className="sc-file" key={String(cam)}>{cam?'사진 촬영':'사진 보관함'}<input disabled={busy} type="file" accept="image/*" capture={cam?'environment':undefined} onChange={e=>{void photo(e.target.files?.[0]);e.target.value=''}}/></label>)}</div>
+ <small>JPG · PNG · WebP · HEIC · HEIF (32MB 이하)</small>
+ <div className="sc-line">{[true,false].map(cam=><label className="sc-file" key={String(cam)}>{cam?'사진 촬영':'사진 보관함'}<input disabled={busy} type="file" accept={cam?"image/*":"image/*,.heic,.heif"} capture={cam?'environment':undefined} onChange={e=>{void photo(e.target.files?.[0]);e.target.value=''}}/></label>)}</div>
  {(form.photo||form.photo===undefined&&form.existing)&&<div className="sc-line"><img width="110" src={form.photo||form.existing} alt="첨부 미리보기"/><button type="button" onClick={()=>field({photo:null})}>사진 제거</button></div>}
  </details>
  {dup&&<div className="sc-dup">이미 {dup.by} 님이 등록했어요. {left(dup)}{dup.unit} 남음

@@ -114,3 +114,12 @@
 .manager .sc .sc-row .sc-main{min-height:62px;font-size:19px}
 .manager .sc .sc-row summary{cursor:pointer;min-height:46px;padding:10px 0;font-size:16px}
 @media(max-width:640px){.manager .sc dialog.easy-modal{width:100vw;height:100dvh;max-height:100dvh;max-width:100vw;margin:0;border-radius:0;padding:env(safe-area-inset-top) 14px 0}.manager .sc .easy-add .sc-grid{grid-template-columns:1fr}}
+.manager .sc .sc-row .shop-more{border-top:1px solid #d8e0da;margin-top:12px}
+.manager .sc .sc-row .shop-more summary{display:flex;align-items:center;justify-content:space-between;list-style:none;font-size:18px;font-weight:650;padding:12px 4px}
+.manager .sc .shop-more summary::-webkit-details-marker{display:none}
+.manager .sc .shop-more summary::after{content:'＋';font-size:22px;line-height:1}
+.manager .sc .shop-more[open] summary::after{content:'−'}
+.manager .sc .shop-more .sc-tools{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid #a5b5aa;border-radius:12px;overflow:hidden;margin:0 0 12px}
+.manager .sc .shop-more .sc-tools button{min-height:56px;background:#edf5ef;color:#1d4d38;font-size:19px;font-weight:700;border:0;border-radius:0}
+.manager .sc .shop-more .sc-tools button+button{border-left:1px solid #a5b5aa;background:#fff7e9;color:#754a18}
+.manager .sc .shop-more .sc-tools button:active{background:#d9e1da}

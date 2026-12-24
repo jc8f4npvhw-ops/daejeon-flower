@@ -43,7 +43,7 @@ export async function shopping(req:Request,env:Env){
    const r=await load(id);assert(r.photo&&!r.removed,404,'사진이 없습니다.');
    const obj=await env.MEDIA.get('private-shopping/'+r.photo);
    assert(obj,404,'사진을 찾지 못했어요.');
-   return new Response(obj.body,{headers:{'Content-Type':'image/webp','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
+   return new Response(obj.body,{headers:{'Content-Type':obj.httpMetadata?.contentType==='image/jpeg'?'image/jpeg':obj.httpMetadata?.contentType==='image/png'?'image/png':'image/webp','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
   }
   if(params.has('count'))return json(await db.prepare("SELECT count(*) n FROM shop_list_v1 WHERE state='open'").first());
   if(params.has('history')){
@@ -99,7 +99,7 @@ export async function shopping(req:Request,env:Env){
  const prev=r.photo;
  const oldUrgent=!!r.urgent;
  assert(left(r)>0||add||b.action==='undo',409,conflict);
- let upload:Uint8Array|null=null;
+ let upload:Uint8Array|null=null,uploadType='';
  if(add||b.action==='edit'){
   const name=str(b.name,70,true),unit=str(b.unit,12,true),due=str(b.due,10);
   assert(norm(name)&&kinds.includes(b.kind)&&vendors.includes(b.vendor)&&typeof b.urgent==='boolean',400,'분류와 구매처를 확인해주세요.');
@@ -111,9 +111,15 @@ export async function shopping(req:Request,env:Env){
   Object.assign(r,{market,color,variety,name,unit,due,kind:b.kind,vendor:b.vendor,urgent:b.urgent,qty:b.qty,memo:str(b.memo,400)});
   if(b.photo===null)r.photo='';
   if(b.photo){
-   assert(typeof b.photo==='string'&&/^data:image\/webp;base64,[a-zA-Z0-9+/]+=*$/.test(b.photo),400,'사진 형식을 확인해 주세요.');
-   const raw=atob(b.photo.split(',')[1]);
-   assert(raw.startsWith('RIFF')&&raw.slice(8,12)==='WEBP'&&raw.length<=4000000,400,'4MB 이하의 WebP 사진만 저장할 수 있어요.');
+   const match=typeof b.photo==='string'&&/^data:(image\/(?:webp|jpeg|png));base64,/.exec(b.photo);
+   assert(match,400,'JPG, PNG, WebP 사진을 선택해 주세요.');
+   uploadType=match[1];
+   let raw='';
+   try{raw=atob(b.photo.slice(match[0].length))}catch{assert(false,400,'사진 데이터를 읽지 못했어요. 다시 선택해 주세요.')}
+   const valid=uploadType==='image/jpeg'?raw.startsWith('\xff\xd8\xff')&&raw.endsWith('\xff\xd9'):
+    uploadType==='image/png'?raw.startsWith('\x89PNG\r\n\x1a\n')&&raw.slice(12,16)==='IHDR':
+    raw.startsWith('RIFF')&&raw.slice(8,12)==='WEBP'&&['VP8 ','VP8L','VP8X'].includes(raw.slice(12,16));
+   assert(valid&&raw.length<=4000000,400,'사진을 처리하지 못했어요. 사진을 다시 선택해 주세요.');
    upload=Uint8Array.from(raw,c=>c.charCodeAt(0));r.photo=crypto.randomUUID();
   }
  }else if(b.action==='merge'){
@@ -132,7 +138,7 @@ export async function shopping(req:Request,env:Env){
  else assert(false,400,'요청을 확인해주세요.');
  const state=r.removed?'removed':left(r)?'open':'done';
  const values=[++r.version,norm(r.name),state,stamp,JSON.stringify(r)];
- if(upload)await env.MEDIA.put('private-shopping/'+r.photo,upload,{httpMetadata:{contentType:'image/webp'}});
+ if(upload)await env.MEDIA.put('private-shopping/'+r.photo,upload,{httpMetadata:{contentType:uploadType}});
  const result=add?await db.prepare("INSERT OR IGNORE INTO shop_list_v1(id,rev,label,state,stamp,data) SELECT ?,?,?,?,?,? WHERE ?=1 OR NOT EXISTS(SELECT 1 FROM shop_list_v1 WHERE label=? AND state='open' AND coalesce(json_extract(data,'$.market'),'')=? AND json_extract(data,'$.due')=? AND coalesce(json_extract(data,'$.color'),'')=? AND coalesce(json_extract(data,'$.variety'),'')=? AND json_extract(data,'$.unit')=? AND json_extract(data,'$.kind')=? AND json_extract(data,'$.vendor')=? AND json_extract(data,'$.paused')=0)").bind(r.id,...values,Number(b.separate===true),norm(r.name),r.market,r.due,r.color,r.variety,r.unit,r.kind,r.vendor).run()
  :await db.prepare('UPDATE shop_list_v1 SET rev=?,label=?,state=?,stamp=?,data=? WHERE id=? AND rev=?').bind(...values,r.id,b.version).run();
  if(result.meta.changes!==1){
