@@ -152,14 +152,14 @@ export function Shopping({api}:any){
    {r.photo&&<button className="sc-photo" onClick={()=>show(picture(r))}><img src={picture(r)} alt={r.name+' 사진 확대'}/></button>}
    <div className="sc-body"><small>{r.urgent?'긴급 · ':''}{r.paused?'보류 · ':''}{r.kind}{r.vendor!=='미정'?' · '+r.vendor:''}</small>
    <strong>{title(r)} <em>{left(r)}{r.unit}</em></strong>
+   {usage(r)}
    {!!bought(r)&&<small>일부 구매 · 총 {r.qty}{r.unit} 중 {bought(r)}{r.unit} 구매</small>}
    </div>
    <button className="sc-main" disabled={busy} onClick={()=>r.paused?save(r,'pause'):save(r,'buy',{qty:left(r),amount:null})}>{r.paused?'다시 담기':'✓ 완료'}</button>
   </div>
-  {usage(r)}
   {r.memo&&<p>{r.memo}</p>}
-  {!market&&<small>{r.by} 등록 · {r.created.slice(5,16)}</small>}
-  <details className="shop-more"><summary>더보기</summary><div className="sc-tools">
+
+  <details className="shop-more"><summary><span>{!market?r.by+' 등록 · '+r.created.slice(5,16).replace('-','/') :r.by+' 등록'}</span><b>더보기</b></summary><div className="sc-tools">
    <button type="button" disabled={busy} onClick={()=>start({...r,market:r.market||'',photo:undefined,existing:r.photo?picture(r):''})}>수정</button>
    <button type="button" disabled={busy} onClick={e=>{e.currentTarget.closest('details')?.removeAttribute('open');void save(r,'pause')}}>{r.paused?'보류 해제':'보류'}</button>
   </div></details></article>
@@ -177,10 +177,10 @@ export function Shopping({api}:any){
  {!ready?<p>공유 목록을 불러오는 중…</p>:mode===2?<><div className="sc-line"><h3>구매 기록</h3><small>최근 변경한 물품순 · 40개씩</small></div>
  {records(history)}{!history.length&&<p>구매 기록이 없어요.</p>}
  <div className="sc-line"><button disabled={!offset} onClick={()=>page(offset-40)}>이전</button><button disabled={!more} onClick={()=>page(offset+40)}>다음</button></div></>:<>
- <section className="sc-info"><div className="sc-line"><div><small>{market?dayTitle(date):fmt(today)+' · 전체 목록'}</small>
+ <section className="sc-info"><div className="sc-line"><div><small>{market?dayTitle(date):fmt(today)}</small>
  <h2>{market?finished.length+' / '+(pending.length+finished.length)+'개 완료':'살 물품 '+open.length+'개'}</h2></div>
  <button onClick={()=>start()}>＋ 물품 추가</button></div>
- {market?<><progress max={pending.length+finished.length||1} value={finished.length}/>{'wakeLock'in navigator&&<label><input type="checkbox" checked={awake} onChange={e=>wake(e.target.checked)}/> 화면 켜두기</label>}</>:<div>오늘 장 {open.filter(x=>x.market===today).length}건　·　오늘 완료 {done.length}개</div>}</section>
+ {market?<><progress max={pending.length+finished.length||1} value={finished.length}/>{'wakeLock'in navigator&&<label><input type="checkbox" checked={awake} onChange={e=>wake(e.target.checked)}/> 화면 켜두기</label>}</>:<div>오늘 구매 {open.filter(x=>x.market===today).length}건　·　오늘 완료 {done.length}개</div>}</section>
  {market&&<>
  <div className="market-pager"><button onClick={()=>selectDay(marketDate(date,-1))}>‹ 이전 장</button>
  <button aria-pressed={date===today} onClick={()=>selectDay('')}>오늘 장</button>
@@ -192,7 +192,7 @@ export function Shopping({api}:any){
  {missing.map(r=><div key={r.id}>{title(r)} {left(r)}{r.unit}{usage(r)}<button onClick={()=>schedule([r],date)}>구매일 지정</button></div>)}
  <button onClick={()=>schedule(missing,date)}>전체 날짜 지정</button></details>}
  </>}
- <details className="market-filter" key={mode} open={market?undefined:true}>
+ <details className="market-filter" key={mode}>
  <summary>{market?'날짜 선택 · 검색 · 필터':'검색 · 필터'}{(q||kind||vendor)?' 적용 중':''}</summary>
  {market&&<> <label>시장 구매일 선택<input type="date" value={date} onChange={e=>selectDay(e.target.value)}/></label>
  <div className="sc-tabs">{Array.from(new Set([...quick,...open.map(r=>r.market||'').filter(d=>d>=today)])).sort().map(d=><button key={d} aria-pressed={date===d} onClick={()=>selectDay(d)}>{fmt(d)} · {open.filter(r=>r.market===d).length}</button>)}</div>
@@ -221,9 +221,9 @@ export function Shopping({api}:any){
  void save(form,form.version?'edit':'add',{name,qty:Number(qty),unit,due,urgent,memo,kind,vendor,photo,market,color,variety,confirmLate:true,separate:!!dup},continuing)
 }}>
  {form.saved&&<div role="status">{form.saved}</div>}
- <label>무엇을 구매할까요?<input required maxLength={70} placeholder="예) 화이트 리시안셔스" value={form.name} onChange={e=>field({name:e.target.value})}/></label>
- {!form.version&&!!freq.length&&<div><small>자주 산 물품</small><div className="easy-freq">{freq.slice(0,6).map((x:any)=><button type="button" key={x.name} onClick={()=>field(x)}>{x.name}</button>)}</div></div>}
- <div><b>얼마나 구매할까요?</b>
+ <label>물품명<input required maxLength={70} placeholder="예) 화이트 리시안셔스" value={form.name} onChange={e=>field({name:e.target.value})}/></label>
+ {!form.version&&!!freq.length&&<details className="quick-list"><summary>자주 산 물품</summary><div className="easy-freq">{freq.slice(0,6).map((x:any)=><button type="button" key={x.name} onClick={()=>field(x)}>{x.name}</button>)}</div></details>}
+ <div><b>수량과 단위</b>
  <div className="easy-qty">
  <button type="button" aria-label="수량 줄이기" disabled={+form.qty<=1} onClick={()=>field({qty:Math.max(1,+form.qty-1)})}>−</button>
  <input aria-label="수량" type="number" required inputMode="numeric" min={1} max={99999} value={form.qty} onFocus={e=>e.target.select()} onChange={e=>field({qty:e.target.value})}/>
@@ -231,11 +231,11 @@ export function Shopping({api}:any){
  </div>
  <div className="easy-units">{units.map(u=><button key={u} type="button" disabled={!!form.version&&!!bought(form)} aria-pressed={form.unit===u} onClick={()=>field({unit:u})}>{u}</button>)}<button type="button" disabled={!!form.version&&!!bought(form)} aria-pressed={!units.includes(form.unit)} onClick={()=>field({unit:''})}>기타</button></div>
  {!units.includes(form.unit)&&<input aria-label="기타 단위" placeholder="예) 롤, 묶음, 장" maxLength={12} required readOnly={!!form.version&&!!bought(form)} value={form.unit} onChange={e=>field({unit:e.target.value})}/>}</div>
- <div><b>언제 구매할까요?</b>
+ <div><b>시장 구매일</b>
  <div className="easy-days">{quick.map(d=><button key={d} type="button" aria-pressed={form.market===d} onClick={()=>field({market:d})}>{Number(d.slice(5,7))}월 {Number(d.slice(8))}일<br/>{'일월화수목금토'[new Date(d).getUTCDay()]}요일</button>)}</div>
  <div className="easy-pair"><label className="easy-date" data-on={!!form.market&&!quick.includes(form.market)}>{form.market&&!quick.includes(form.market)?fmt(form.market):'다른 날짜'}<input type="date" onClick={e=>{try{e.currentTarget.showPicker?.()}catch{}}} aria-label="다른 구매일" value={form.market||''} onChange={e=>field({market:e.target.value})}/></label>
  <button type="button" aria-pressed={!form.market} onClick={()=>field({market:''})}>미지정</button></div></div>
- <div><b>언제 사용할까요?</b><div className="easy-pair"><button type="button" aria-pressed={!form.due} onClick={()=>field({due:''})}>일반 판매용</button>
+ <div><b>사용 예정일</b><div className="easy-pair"><button type="button" aria-pressed={!form.due} onClick={()=>field({due:''})}>일반 판매용</button>
  <label className="easy-date" data-on={!!form.due}>{form.due?fmt(form.due):'사용 날짜 선택'}<input type="date" onClick={e=>{try{e.currentTarget.showPicker?.()}catch{}}} aria-label="사용 예정일" value={form.due} onChange={e=>field({due:e.target.value})}/></label></div>
  {!form.version&&form.due&&<label><input type="checkbox" checked={!!form.keep} onChange={e=>field({keep:e.target.checked})}/> 계속 입력할 때 사용일 유지</label>}</div>
  <label>메모 (선택)<textarea rows={2} maxLength={400} placeholder="예) 연한 핑크색으로 구매" value={form.memo} onChange={e=>field({memo:e.target.value})}/></label>

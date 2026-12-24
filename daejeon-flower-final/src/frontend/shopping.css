@@ -123,3 +123,55 @@
 .manager .sc .shop-more .sc-tools button{min-height:56px;background:#edf5ef;color:#1d4d38;font-size:19px;font-weight:700;border:0;border-radius:0}
 .manager .sc .shop-more .sc-tools button+button{border-left:1px solid #a5b5aa;background:#fff7e9;color:#754a18}
 .manager .sc .shop-more .sc-tools button:active{background:#d9e1da}
+
+/* 장보기 목록과 입력 폼 */
+.manager .sc{--forest:#184c3d;--line:#dbe3dd;--soft:#eff4f0;color:#192e27;letter-spacing:-.02em;word-break:keep-all}
+.manager .sc nav{border-radius:0;border-bottom:1px solid var(--line);background:none;gap:0;padding:0;margin:0}
+.manager .sc nav button{border-radius:0;color:#52645a;font-size:17px;min-height:54px;border-bottom:3px solid transparent}
+.manager .sc nav button[aria-pressed=true]{background:transparent;color:var(--forest);border-color:var(--forest);box-shadow:none;font-weight:800}
+.manager .sc .sc-info{padding:20px 2px 12px;background:transparent;color:#4e6258;font-size:16px}
+.manager .sc .sc-info h2{color:#172f26;font-size:28px;line-height:1.35;margin:4px 0}
+.manager .sc .sc-info :is(small,label),.manager .sc.sc-market .sc-info small{color:#365747}
+.manager .sc .sc-info small{font-size:16px}
+.manager .sc .sc-info .sc-line>button{background:var(--forest);color:white;padding:10px 14px;font-size:18px;min-height:56px;border:0}
+.manager .sc.sc-market .sc-info h2{font-size:20px}
+.manager .sc .market-filter{background:white;border:1px solid var(--line);border-radius:12px;margin:5px 0 16px;padding:0 14px}
+.manager .sc .market-filter summary{font-size:17px;padding:12px 0;color:#40574b}
+.manager .sc .market-pager{margin:4px 0 12px}
+.manager .sc .market-pager button{font-size:16px;min-height:48px}
+.manager .sc .market-group{background:white;border:1px solid var(--line);border-radius:16px;margin:18px 0;overflow:hidden}
+.manager .sc .market-title{background:#e6eee7;color:var(--forest);border-radius:0;padding:14px 16px}
+.manager .sc .market-title b{color:var(--forest);line-height:1.35}
+.manager .sc .market-title span{color:#476354;font-size:15px}
+.manager .sc .market-title button{border:0;background:none;text-decoration:underline;text-underline-offset:4px;color:#295642;font-size:16px;padding:4px}
+.manager .sc .market-group .sc-row{background:white;border:0;border-radius:0;margin:0;padding:17px 15px 4px}
+.manager .sc .market-group .sc-row+.sc-row{border-top:1px solid var(--line)}
+.manager .sc .sc-row .sc-body strong{line-height:1.38;margin:3px 0;color:#162e24}
+.manager .sc .sc-row .sc-body em{display:inline-block;color:#146149}
+.manager .sc .sc-row .sc-body small{font-size:15px}
+.manager .sc .sc-row .market-use{background:transparent;color:#395c4c;padding:0;margin:3px 0;font-weight:600}
+.manager .sc .sc-row button.sc-main{background:var(--soft);color:#134d3a;border:1px solid #abc5b7;min-width:82px}
+.manager .sc .sc-row button.sc-main:active{background:var(--forest);color:white}
+.manager .sc .sc-row p{font-size:17px;color:#3d4741;margin:6px 0;line-height:1.5}
+.manager .sc .sc-row .shop-more{border:0;margin:0}
+.manager .sc .sc-row .shop-more summary{min-height:48px;gap:6px;padding:4px 0;color:#344f41}
+.manager .sc .shop-more summary span{font-size:14px;color:#576b60;font-weight:500;margin-right:auto}
+.manager .sc .shop-more summary b{font-size:18px;font-weight:600}
+.manager .sc .shop-more summary::after{content:'';width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 4px 4px}
+.manager .sc .shop-more[open] summary::after{content:'';transform:rotate(225deg);margin:5px 4px 0}
+.manager .sc .sc-row.sc-r5{background:#f7f7f5}
+.manager .sc .market-lot{margin:0;border-radius:0}
+.manager .sc .market-lot .sc-main.sc-wide{margin-bottom:10px}
+.manager .sc .easy-modal .easy-add{gap:22px}
+.manager .sc .easy-add .easy-qty,.manager .sc .easy-add .easy-units,.manager .sc .easy-add .easy-days,.manager .sc .easy-add>div:not(.easy-footer)>.easy-pair{background:#f1f4f1;padding:4px;gap:3px;border-radius:14px}
+.manager .sc .easy-modal .easy-add :is(.easy-qty,.easy-units,.easy-days,.easy-pair):where(:not(.easy-footer .easy-pair)) :is(button,label.easy-date){border:0;background:none;color:#314c40}
+.manager .sc .easy-modal .easy-add :is(.easy-units,.easy-days,.easy-pair) :is(button[aria-pressed=true],label[data-on=true]){border:2px solid #24654e;background:white;color:#154835;font-weight:750}
+.manager .sc .easy-add .easy-qty input[type=number]{border:none;color:#173e2e}
+.manager .sc .easy-add .easy-qty button{background:white}
+.manager .sc .easy-add .quick-list{margin-top:-14px;padding:0;background:none}
+.manager .sc .easy-add .quick-list summary{color:var(--forest);line-height:2}
+.manager .sc .easy-add .quick-list summary::after{content:' ＋'}
+.manager .sc .easy-add .quick-list[open] summary::after{content:' −'}
+.manager .sc .easy-footer{box-shadow:0 -1px var(--line)}
+.manager .sc .easy-add .easy-units button[aria-pressed=true]::before{content:none}
+@media(max-width:370px){.manager .sc .market-group .sc-row{padding-inline:10px}.manager .sc .sc-row .sc-line{flex-wrap:wrap}.manager .sc .sc-row .sc-body{flex:1 1 125px}.manager .sc .sc-row .sc-main{margin-left:auto}.manager .sc .easy-modal .easy-add .easy-days button{padding:1px}}
