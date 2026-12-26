@@ -18,7 +18,7 @@ export function ShopBadge({api,active}:any){
  return count?<span className="shop-badge">{count}</span>:null
 }
 const blank=()=>({id:crypto.randomUUID(),version:0,name:'',qty:1,unit:'단',kind:kinds[0],vendor:vendors[0],due:'',memo:'',urgent:false});
-const units=['단','송이','개','박스'];
+const units=['단','개'];
 const modes=['구매 예정','시장 모드','구매 이력'];
 export function Shopping({api}:any){
  const [rows,set]=useState<Item[]>([]),[freq,frequent]=useState<any[]>([]),[mode,view]=useState(0),[kind,category]=useState(''),[vendor,source]=useState(''),[q,search]=useState('');
@@ -222,15 +222,15 @@ export function Shopping({api}:any){
 }}>
  {form.saved&&<div role="status">{form.saved}</div>}
  <label>물품명<input required maxLength={70} placeholder="예) 화이트 리시안셔스" value={form.name} onChange={e=>field({name:e.target.value})}/></label>
- {!form.version&&!!freq.length&&<details className="quick-list"><summary>자주 산 물품</summary><div className="easy-freq">{freq.slice(0,6).map((x:any)=><button type="button" key={x.name} onClick={()=>field(x)}>{x.name}</button>)}</div></details>}
+ {!form.version&&!!freq.length&&<details className="quick-list"><summary>자주 산 물품</summary><div className="easy-freq">{freq.slice(0,6).map((x:any)=><button type="button" key={x.name} onClick={()=>field({...x,unit:units.includes(x.unit)?x.unit:x.kind==='생화'?'단':'개'})}>{x.name}</button>)}</div></details>}
  <div><b>수량과 단위</b>
  <div className="easy-qty">
  <button type="button" aria-label="수량 줄이기" disabled={+form.qty<=1} onClick={()=>field({qty:Math.max(1,+form.qty-1)})}>−</button>
  <input aria-label="수량" type="number" required inputMode="numeric" min={1} max={99999} value={form.qty} onFocus={e=>e.target.select()} onChange={e=>field({qty:e.target.value})}/>
  <button type="button" aria-label="수량 늘리기" disabled={+form.qty>=99999} onClick={()=>field({qty:Math.min(99999,+form.qty+1)})}>＋</button>
  </div>
- <div className="easy-units">{units.map(u=><button key={u} type="button" disabled={!!form.version&&!!bought(form)} aria-pressed={form.unit===u} onClick={()=>field({unit:u})}>{u}</button>)}<button type="button" disabled={!!form.version&&!!bought(form)} aria-pressed={!units.includes(form.unit)} onClick={()=>field({unit:''})}>기타</button></div>
- {!units.includes(form.unit)&&<input aria-label="기타 단위" placeholder="예) 롤, 묶음, 장" maxLength={12} required readOnly={!!form.version&&!!bought(form)} value={form.unit} onChange={e=>field({unit:e.target.value})}/>}</div>
+ <div className="easy-units">{units.map(u=><button key={u} type="button" disabled={!!form.version&&!!bought(form)} aria-pressed={form.unit===u} onClick={()=>field({unit:u})}>{u}</button>)}</div>
+ {!units.includes(form.unit)&&<small>기존 단위 ‘{form.unit}’ 유지 중</small>}</div>
  <div><b>시장 구매일</b>
  <div className="easy-days">{quick.map(d=><button key={d} type="button" aria-pressed={form.market===d} onClick={()=>field({market:d})}>{Number(d.slice(5,7))}월 {Number(d.slice(8))}일<br/>{'일월화수목금토'[new Date(d).getUTCDay()]}요일</button>)}</div>
  <div className="easy-pair"><label className="easy-date" data-on={!!form.market&&!quick.includes(form.market)}>{form.market&&!quick.includes(form.market)?fmt(form.market):'다른 날짜'}<input type="date" onClick={e=>{try{e.currentTarget.showPicker?.()}catch{}}} aria-label="다른 구매일" value={form.market||''} onChange={e=>field({market:e.target.value})}/></label>
@@ -239,17 +239,12 @@ export function Shopping({api}:any){
  <label className="easy-date" data-on={!!form.due}>{form.due?fmt(form.due):'사용 날짜 선택'}<input type="date" onClick={e=>{try{e.currentTarget.showPicker?.()}catch{}}} aria-label="사용 예정일" value={form.due} onChange={e=>field({due:e.target.value})}/></label></div>
  {!form.version&&form.due&&<label><input type="checkbox" checked={!!form.keep} onChange={e=>field({keep:e.target.checked})}/> 계속 입력할 때 사용일 유지</label>}</div>
  <label>메모 (선택)<textarea rows={2} maxLength={400} placeholder="예) 연한 핑크색으로 구매" value={form.memo} onChange={e=>field({memo:e.target.value})}/></label>
- <details open={form.existing?true:undefined}><summary>추가 정보 · 사진, 품종, 구매처 등</summary>
- <div className="sc-grid">
-<label>색상 · 선택<input maxLength={30} placeholder="예) 흰색" value={form.color||''} onChange={e=>field({color:e.target.value})}/></label>
- <label>품종 · 선택<input maxLength={40} placeholder="예) 아발란체" value={form.variety||''} onChange={e=>field({variety:e.target.value})}/></label>
- <label>분류<select value={form.kind} onChange={e=>field({kind:e.target.value,unit:form.version?form.unit:e.target.value==='생화'?'단':'개'})}>{kinds.map(k=><option key={k}>{k}</option>)}</select></label>
- <label>구매처<select value={form.vendor} onChange={e=>field({vendor:e.target.value})}>{vendors.map(k=><option key={k}>{k}</option>)}</select></label></div>
- <label><input type="checkbox" checked={form.urgent} onChange={e=>field({urgent:e.target.checked})}/> 긴급 · 새로 지정 시 연결된 관리자 기기에 푸시</label>
- <small>JPG · PNG · WebP · HEIC · HEIF (32MB 이하)</small>
+ <div><b>분류</b>
+ <div className="easy-units shop-kinds" role="group" aria-label="분류">
+ {kinds.map(k=><button type="button" key={k} aria-pressed={form.kind===k} onClick={()=>field({kind:k})}>{k}</button>)}
+ </div></div>
  <div className="sc-line">{[true,false].map(cam=><label className="sc-file" key={String(cam)}>{cam?'사진 촬영':'사진 보관함'}<input disabled={busy} type="file" accept={cam?"image/*":"image/*,.heic,.heif"} capture={cam?'environment':undefined} onChange={e=>{void photo(e.target.files?.[0]);e.target.value=''}}/></label>)}</div>
  {(form.photo||form.photo===undefined&&form.existing)&&<div className="sc-line"><img width="110" src={form.photo||form.existing} alt="첨부 미리보기"/><button type="button" onClick={()=>field({photo:null})}>사진 제거</button></div>}
- </details>
  {dup&&<div className="sc-dup">이미 {dup.by} 님이 등록했어요. {left(dup)}{dup.unit} 남음
  {dup.unit===form.unit&&!form.photo&&!form.memo&&Number(form.qty)>0?<button type="button" disabled={busy} onClick={()=>save(dup,'merge',{...form,id:dup.id,version:dup.version,qty:Number(form.qty),due:form.due,urgent:form.urgent})}>기존에 {form.qty}{dup.unit} 추가 · 기존 분류와 구매처 유지</button>:<p>단위가 다르거나 메모·사진이 있으면 별도로 등록해 주세요.</p>}</div>}
  {!!form.version&&!bought(form)&&<button disabled={busy} type="button" onClick={()=>{if(confirm('이 물품을 삭제할까요?'))void save(form,'remove')}}>물품 삭제</button>}
