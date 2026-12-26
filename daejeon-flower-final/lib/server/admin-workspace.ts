@@ -16,6 +16,32 @@ function audit(env:Env,user:any,action:string,type:string,id:string|number){
 export async function adminWorkspace(req:Request,env:Env,path:string):Promise<Response|null>{
  if(path==='/admin/workspace'&&req.method==='GET'){
   const u=await admin(req,env);const url=new URL(req.url);
+  if(url.searchParams.get('desk')==='1'){
+   assert(u.role==='OWNER'||u.role==='MANAGER',403,'관리자만 확인할 수 있습니다.');
+   const now=Date.now();
+   const day=(n:number)=>new Date(now+32400000+n*86400000).toISOString().slice(0,10);
+   const today=day(0);
+   const active=`${approvedOrder} AND o.payment_status IN ('PAID','PARTIAL_REFUND') AND o.status IN ('NEW','IN_PRODUCTION')`;
+   const pending='NOT EXISTS(SELECT 1 FROM order_alert_acknowledgements a WHERE a.order_id=o.id)';
+   const detail=url.searchParams.get('detail')==='1';
+   const columns=`o.id,o.fulfillment_at AS at_time,o.fulfillment_type AS method,
+    (SELECT group_concat(product_name_snapshot,', ') FROM order_items WHERE order_id=o.id) AS product`;
+   const list=await env.DB.prepare(`SELECT ${detail?columns+", EXISTS(SELECT 1 FROM order_media om WHERE om.order_id=o.id AND om.kind='DELIVERY_COMPLETE') AS has_photo":'o.fulfillment_at AS at_time,o.fulfillment_type AS method'}
+     FROM orders o WHERE ${active} AND o.fulfillment_type IN ('PICKUP','DELIVERY') AND (o.fulfillment_at IS NULL OR (o.fulfillment_at>=? AND o.fulfillment_at<?))
+     ORDER BY o.fulfillment_at IS NULL,o.fulfillment_at,o.id`).bind(today,day(8)).all();
+   let unread:any[]=[],unreadCount:number|null=null;
+   try{
+    const total=await env.DB.prepare(`SELECT count(*) AS n FROM orders o WHERE ${active} AND ${pending}`).first();
+    if(detail)unread=(await env.DB.prepare(`SELECT ${columns} FROM orders o WHERE ${active} AND ${pending} ORDER BY o.created_at,o.id LIMIT 10`).all()).results;
+    unreadCount=Number(total?.n);
+   }catch{unreadCount=null}
+   const rows=list.results as any[];
+   const days=Array.from({length:8},(_,n)=>{
+    const date=day(n),items=rows.filter(r=>r.at_time?.startsWith(date));
+    return {date,count:items.length,delivery:items.filter(r=>r.method==='DELIVERY').length}
+   });
+   return json({today,days,unreadCount,unread,orders:detail?rows.filter(r=>!r.at_time||r.at_time.startsWith(today)):[]});
+  }
   const month=url.searchParams.get('month')||new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit'}).format(new Date()).slice(0,7);
   assert(/^\d{4}-(0[1-9]|1[0-2])$/.test(month),400,'조회 월을 확인해주세요.');
   const queries=[

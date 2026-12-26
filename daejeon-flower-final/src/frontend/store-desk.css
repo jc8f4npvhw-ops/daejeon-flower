@@ -1,0 +1,111 @@
+.manager.desk-shell{--ink:#18362d;--pine:#164f3e;--faint:#e9f2eb;--edge:#dce5de;--muted:#50685e;display:grid;grid-template-columns:252px minmax(0,1fr);align-items:start;background:#f6f7f3;color:var(--ink);min-height:100dvh;padding:0;max-width:none;margin:0;font-family:system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+.desk-shell *{box-sizing:border-box}
+.manager.desk-shell .m-workspace{width:100%;min-width:0;max-width:1450px;margin:0 auto;padding:24px clamp(16px,3vw,46px) 64px;grid-column:auto}
+.manager.desk-shell .m-header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;position:static;margin:0 0 18px;padding:0;background:none;border:0}
+.manager.desk-shell .m-header h1{font-size:28px;line-height:1.3;margin:4px 0;letter-spacing:-.04em}
+.desk-shell .m-header small{color:var(--muted);font-size:14px}
+.manager.desk-shell .m-header .m-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.manager.desk-shell .m-header:has(.m-actions-dirty){position:sticky;top:0;background:#f6f7f3;z-index:12;padding:8px 0;border-bottom:1px solid var(--edge)}
+.manager.desk-shell :is(.ds-side,.ds-dialog){background:#153c32;color:white;padding:19px 14px;overflow:auto;overscroll-behavior:contain}
+.desk-shell .ds-side{position:sticky;top:0;height:100dvh}
+.desk-shell .ds-dialog{width:min(430px,100%);border:0;height:100dvh;max-height:100dvh;max-width:100%;margin:0 0 0 auto}
+.desk-shell .ds-dialog::backdrop{background:#102d2699}
+body:has(.ds-dialog[open]){overflow:hidden}
+.manager.desk-shell .ds-top{display:none}
+.manager.desk-shell :is(.ds-dialog,.ds-side,.ds-home,.ds-filters,.ds-tools,.ds-top) button{display:flex;align-items:center;text-align:left;justify-content:flex-start;border:0;background:transparent;border-radius:10px;color:inherit;padding:10px 12px;gap:10px;min-height:48px;font:600 16px/1.4 system-ui;cursor:pointer;white-space:normal;word-break:keep-all;margin:0}
+.manager.desk-shell :is(.ds-side,.ds-dialog) button{width:100%;color:#f3f8f3}
+.manager.desk-shell :is(.ds-side,.ds-dialog) input{width:100%;border:1px solid #ffffff50;background:#ffffff0d;color:white;margin:0 0 12px;border-radius:10px;font-size:16px;min-height:46px;padding:8px}
+.desk-shell input[type=search]::placeholder{color:#ccddd5}
+.desk-shell .ds-brand{font-size:21px;font-weight:750;padding:6px 8px 24px}
+.desk-shell .ds-set,.desk-shell .ds-bottom{padding:6px 0;border-top:1px solid #ffffff22}
+.desk-shell .ds-set>b{display:block;font-size:14px;color:#bbd6ca;margin:9px 12px 4px}
+.manager.desk-shell .ds-set .ds-group+div button{padding-left:30px;font-weight:500}
+.manager.desk-shell :is(.ds-side,.ds-dialog) button:hover{background:#ffffff14}
+.manager.desk-shell :is(.ds-side,.ds-dialog,.ds-top) button[aria-current]{background:var(--faint);color:#0c4431;font-weight:750}
+.desk-shell .ds-group span,.desk-shell .ds-set small{margin-left:auto}
+.desk-shell .ds-set small,.desk-shell .ds-top small{border-radius:18px;padding:2px 8px;font-size:14px;background:#dcf0df;color:#134330;font-weight:750}
+.manager.desk-shell .ds-dialog .ds-close{float:right;width:auto;background:#ffffff18}
+.ds-none{display:none}.ds-none:not(.ds-set ~ .ds-none){display:block;padding:15px}
+.manager.desk-shell :is(.ds-home,.m-workspace .aw-root,.m-workspace .m-panel){font-size:16px;line-height:1.55}
+.manager.desk-shell :is(.m-panel,.ds-block,.aw-metrics article){border:1px solid var(--edge);background:white;box-shadow:none;border-radius:16px;padding:20px;min-width:0}
+.desk-shell .ds-home{margin-bottom:12px}
+.desk-shell .ds-stamp,.desk-shell .ds-line,.desk-shell .ds-tools{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.desk-shell .ds-tools{justify-content:flex-end}
+.manager.desk-shell .ds-tools button,.manager.desk-shell .ds-line button,.manager.desk-shell .ds-stamp button{color:var(--pine);padding:6px;font-size:15px}
+.desk-shell .ds-grid,.desk-shell .ds-stats,.manager.desk-shell .aw-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.desk-shell .ds-grid{grid-template-columns:minmax(0,1.45fr) minmax(310px,1fr);margin-top:16px}
+.desk-shell .ds-block{margin-bottom:16px;scroll-margin-top:130px}
+.manager.desk-shell .ds-stats button{flex-direction:column;align-items:flex-start;justify-content:center;background:#fff;border:1px solid var(--edge);padding:16px;border-radius:15px;gap:4px;color:var(--muted)}
+.manager.desk-shell .ds-stats button b{font-size:28px;color:var(--pine)}
+.manager.desk-shell .ds-stats .ds-warn{background:#fff1e9;border-color:#efcebb;color:#963f1b}
+.manager.desk-shell .ds-warn b{color:#963f1b}
+.manager.desk-shell .ds-home h2,.manager.desk-shell .m-panel>h2{font-size:21px;letter-spacing:-.04em;margin:0 0 6px}
+.desk-shell .ds-check>strong{color:#963f1b}
+.manager.desk-shell .ds-home :is(.ds-order,.ds-day){display:grid;width:100%;grid-template-columns:auto 1fr auto auto;gap:10px;border-top:1px solid var(--edge);border-radius:0;padding:15px 0}
+.manager.desk-shell .ds-home .ds-day{grid-template-columns:1fr auto auto}
+.desk-shell .ds-order b{font-size:17px;max-width:104px}
+.desk-shell .ds-order em{background:var(--faint);font-style:normal;font-size:14px;padding:4px 7px;border-radius:7px}
+.desk-shell .ds-day small{color:var(--muted);font-weight:500;font-size:14px}
+.manager.desk-shell .ds-home button:hover{background:#eff6ef}
+.manager.desk-shell .ds-home button.ds-primary{background:var(--pine);color:white;width:100%;justify-content:center;min-height:54px;margin-top:10px}
+.manager.desk-shell .ds-filters{display:flex;gap:4px;background:#eff2ed;padding:4px;border-radius:12px;margin:10px 0 14px}
+.manager.desk-shell .ds-filters button{flex:1;justify-content:center;padding:6px 2px;text-align:center}
+.manager.desk-shell .ds-filters button[aria-pressed=true]{color:white;background:var(--pine)}
+.manager.desk-shell .ds-catalog{max-width:400px}
+.manager.desk-shell .aw-category-tabs{display:flex;overflow:auto;flex-wrap:nowrap;gap:8px;padding:4px 0 12px}
+.manager.desk-shell .aw-category-tabs button{flex:none}
+.manager.desk-shell .m-product-list{max-height:65dvh;overflow:auto}
+.desk-shell .aw-product-group:not(:has(button)){display:none}
+.manager.desk-shell .m-product-list button{min-height:58px;text-align:left;width:100%;font-size:17px}
+.manager.desk-shell .m-product-list button.active{background:var(--faint);color:var(--pine);border:2px solid var(--pine)}
+.manager.desk-shell .m-editor{scroll-margin-top:180px}
+.manager.desk-shell :is(.aw-toolbar,.m-filter,.production-switch,.m-actions,.m-editor-title,.aw-category-tabs,.ac-middle-filter,.m-checks,.m-variants) :is(button,select,input:not([type=checkbox],[type=radio],[type=file])){min-height:48px;font-size:16px;border-radius:10px}
+.manager.desk-shell .aw-table-wrap{max-width:100%;overflow:auto}
+.manager.desk-shell .aw-table-wrap :is(td,th){padding:12px 10px;font-size:15px}
+.manager.desk-shell .aw-table-wrap th{background:var(--faint);color:var(--pine)}
+.desk-shell .m-panel>label,.desk-shell .m-editor label{line-height:1.6}
+.manager.desk-shell .aw-reservation-row{padding:16px 8px;border-top:1px solid var(--edge);font-size:17px}
+.manager.desk-shell .aw-reservation-row strong{font-size:20px;color:var(--pine)}
+.manager.desk-shell :is(.production-switch button[aria-pressed=true],.m-actions .m-primary,.aw-category-tabs .m-primary){background:var(--pine);color:white}
+.desk-shell :focus-visible{outline:3px solid #bc812f;outline-offset:2px}
+@media(max-width:1080px){
+.manager.desk-shell{grid-template-columns:220px minmax(0,1fr)}
+.desk-shell .ds-grid{grid-template-columns:minmax(0,1fr)}
+.desk-shell .ds-stats,.manager.desk-shell .aw-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+}
+@media(max-width:820px){
+.manager.desk-shell{display:block;padding:0}
+.manager.desk-shell .ds-side{display:none}
+.manager.desk-shell .ds-top{display:flex;position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--edge);padding:4px}
+.manager.desk-shell .ds-top button{flex:1;flex-direction:column;justify-content:center;text-align:center;font-size:15px;position:relative;gap:4px;padding:5px 0;min-width:0;min-height:60px;letter-spacing:-.04em}
+.manager.desk-shell .ds-top small{position:absolute;top:0;left:calc(50% + 7px);font-size:12px;padding:1px 5px;background:var(--pine);color:white}
+.manager.desk-shell .m-workspace{padding:14px 12px 64px}
+.manager.desk-shell .m-header{margin-bottom:8px}
+.manager.desk-shell .m-header h1{font-size:25px}
+.manager.desk-shell .m-header:has(.m-actions-dirty){top:68px}
+.manager.desk-shell .m-header:has(.m-actions-dirty)>div:first-child{display:none}
+.manager.desk-shell .m-header .m-actions{width:100%;justify-content:flex-end}
+.manager.desk-shell .m-header .m-actions span{font-size:14px;margin-right:auto}
+.manager.desk-shell :is(.m-panel,.ds-block,.aw-metrics article){padding:14px}
+.manager.desk-shell .ds-stats button{padding:12px;font-size:16px;gap:0}
+.manager.desk-shell .ds-stats button b{font-size:24px}
+.manager.desk-shell .ds-stamp button{font-size:14px}
+.manager.desk-shell .ds-home .ds-order{font-size:16px;gap:6px}
+.manager.desk-shell :is(.admin-reservations-layout,.aw-closure-layout,.m-catalog){display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.manager.desk-shell .m-product-list{max-height:32dvh}
+.manager.desk-shell .aw-metrics article strong{font-size:19px;overflow-wrap:anywhere}
+}
+.desk-shell .ds-switch{max-width:560px}
+.desk-shell #ds-contact{scroll-margin-top:150px}
+.manager.desk-shell .production-switch{display:flex;gap:6px;padding:4px;background:#e7eee8;border-radius:14px;margin:10px 0}
+.manager.desk-shell .production-switch button{flex:1;font-size:17px;font-weight:650}
+.manager.desk-shell .ot-quick-filters{gap:6px}
+.manager.desk-shell .ot-quick-filters button{min-height:48px;font-size:16px}
+.manager.desk-shell .ot-quick-search input{min-height:48px;font-size:16px}
+.manager.desk-shell .m-workspace[data-page="변경 기록"] .aw-root>.m-panel p{padding:13px 0;border-bottom:1px solid var(--edge);margin:0}
+.manager.desk-shell .m-workspace:is([data-page="문구"],[data-page="운영 설정"],[data-page="메뉴 공개"]) .m-panel :is(textarea,select,input:not([type=checkbox])){font-size:17px;min-height:48px;border-radius:10px}
+.manager.desk-shell .m-workspace[data-page="고객"] input[type=search]{font-size:17px;min-height:48px}
+.desk-shell .m-workspace .aw-root summary{cursor:pointer}
+@media print{.desk-shell .ds-side,.desk-shell .ds-top,.desk-shell .ds-dialog{display:none!important}.manager.desk-shell{display:block}}
+.manager.desk-shell .ds-check summary{padding:14px 0;font-weight:650;cursor:pointer;border-top:1px solid var(--edge)}
+.manager.desk-shell .ds-order b small{font-size:14px;color:var(--muted)}
