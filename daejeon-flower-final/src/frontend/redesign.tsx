@@ -8,6 +8,7 @@ import {useMemberOrderPrefill} from './member-order-prefill';
 import {PhoneInput} from './phone-input';
 import {createStoreHistory,lastVisibleStepBack} from './store-history';
 import {outfitRequest,graduationSelection} from './graduation';
+import {christmasOpen} from './christmas-products';
 import {ChristmasBanner,ChristmasShop} from './christmas';
 import {GraduationPopup} from './graduation-home';
 import {graduationCardExamples,graduationPick,graduationPickChoice} from './graduation-pick';
@@ -75,6 +76,7 @@ function sharedSelection(main:string,detail:string){
 }
 function readStoreLink(search:string):{route:Route;finder:any;gift:any}{
  const q=new URLSearchParams(search),id=q.get('privatePayment'),main=q.get('category'),detail=q.get('product'),occasion=q.get('occasion');
+ if(main==='CHRISTMAS'&&!christmasOpen(cms))return {route:{kind:'home'},finder:null,gift:null};
  if(main==='CHRISTMAS')return {route:{kind:'main',main},finder:null,gift:null};
  if(id!==null)return {route:{kind:'main',main:'PRIVATE_PAYMENT',...(id==='1'?{}:{paymentId:id})},finder:null,gift:null};
  if(main&&(shareMain.includes(main)||categoryNodes(cms).some(n=>n.code===main&&n.code.startsWith('CAT_')))){
@@ -307,7 +309,7 @@ const occasions: { name: Occasion; cls: string; sub: string }[] = [
 
 function StoreHome({navigate,consult,active=true}:any){return <>
 <GraduationPopup active={active}/><HeroPhotos images={previewAssets.landing} active={active} />
-<div className="content intent-content store-home-content"><ChristmasBanner/><div className="practical-strip"><span>가오동 매장 픽업 · {cms.settings.pickupAllDay?'24시간':`${cms.settings.pickupStart}–${cms.settings.pickupEnd}`}</span><span>배송은 주소 확인 후 안내</span><span>비회원 주문 가능</span></div>
+<div className="content intent-content store-home-content">{christmasOpen(cms)&&<ChristmasBanner/>}<div className="practical-strip"><span>가오동 매장 픽업 · {cms.settings.pickupAllDay?'24시간':`${cms.settings.pickupStart}–${cms.settings.pickupEnd}`}</span><span>배송은 주소 확인 후 안내</span><span>비회원 주문 가능</span></div>
 <Bestsellers photo={bestsellerPhoto} choose={(p:any)=>openBestseller(p,navigate)}/><section className="section compact" id="quick-shop"><SectionHead title="찾는 상품이 있으신가요?"/><MainCategoryNav items={categoryNodes(cms).filter(n=>!n.parent&&n.visible).sort((a,b)=>a.order-b.order).map(n=>({...quickItems.find(i=>i.main===n.code),main:n.code,label:n.name,cls:quickItems.find(i=>i.main===n.code)?.cls||'managed',image:cms.covers['category:'+n.code]?.src})).map(item=>({...item,image:item.image||(item.main==='PRESERVED'?(cms.covers['프리저브드 메뉴']?.src||'/api/media/public/seed/preserved-d-category-v2.png'):previewAssets.categories[item.cls]),preparing:!sectionOpen(item.main)})).concat([{main:'PRIVATE_PAYMENT',label:'개인고객결제창',cls:'private-payment',image:cms.covers['개인결제창 메뉴']?.src||'/api/media/public/seed/private-payment-s-v1.png',preparing:false}])} onChoose={(main:Main)=>{finderSelection=null;giftIntent=null;navigate({kind:'main',main})}}/></section>
 <OccasionDiscovery choose={(occasion:any)=>navigate({kind:"occasion",occasion})}/>
 <section className="section"><SectionHead title="예산 안에서, 마음에 맞게." desc="꽃다발 크기와 상품 가격을 먼저 비교해보세요."/><div className="budget-cards">{(['S','M','L'] as Size[]).map(size=><button key={size} onClick={()=>openGift(navigate,size)}><Photo label={`꽃다발 · 대전꽃백화점 스타일 · ${size}`}/><span className="budget-size">{size}</span><b>{won(flowerPrices['대전꽃백화점 스타일'][size])}</b><p>{sizeMeaning[size]}</p><small>{size==='S'?'매장 픽업 전용':'픽업 / 배송'}</small></button>)}</div><p className="honest-note">대전꽃백화점 스타일 기준. 바이닐 스타일은 별도 가격이며, 쇼핑백·배송비는 추가 확인합니다.</p><button className="text-link" onClick={()=>openGift(navigate)}>XL · SPECIAL까지 모두 보기 →</button></section>
@@ -632,6 +634,7 @@ function PreservedPage(){useCMS();const section=cms.sections.PRESERVED;const pho
 function FreeCategoryBrowser({root}:any){const selectPage=useContext(PageSelection);useCMS();const selected=root;const nodes=categoryNodes(cms),path=categoryAncestors(nodes,selected),node=nodes.find(n=>n.code===selected),children=nodes.filter(n=>n.parent===selected&&categoryVisible(cms,n.code)).sort((a,b)=>a.order-b.order),products=cms.products.filter((p:any)=>p.categoryCode===selected&&active(p.id));if(!node||!categoryVisible(cms,selected))return <p className="notice">현재 준비 중인 분류입니다.</p>;return <section className="section"><button data-step-back hidden={!node.parent} className="back-btn" onClick={()=>selectPage(node.parent)}>← 상위 분류 다시 보기</button><p className="ac-breadcrumb">{path.map(n=>n.name).join(' › ')}</p><><SectionHead title={node.name}/><div className="category-grid">{children.map(n=><button className="product-card" key={n.code} onClick={()=>{selectPage(n.code);smoothTo('free-category-content')}}>{cms.covers['category:'+n.code]?<div className="photo"><StoreImage src={cms.covers['category:'+n.code].src} alt={n.name}/></div>:<div className="free-category-label">{n.name}</div>}<div className="product-name">{n.name}</div></button>)}{products.map((p:any)=><button key={p.id} className="product-card" onClick={()=>{selectPage(selected,p.id);smoothTo('free-category-content')}}><Photo label={p.id}/><div className="product-name">{p.name}</div></button>)}</div>{!children.length&&!products.length&&<p className="notice">상품을 준비하고 있습니다. 매장으로 문의해주세요.</p>}</><div id="free-category-content"/></section>}
 function FreeCategoryEntries({main,onChoose}:any){const children=categoryNodes(cms).filter(n=>n.parent===main&&categoryVisible(cms,n.code)).sort((a,b)=>a.order-b.order);if(!children.length)return null;return <section className="section"><SectionHead title="상품 분류"/><div className="category-grid">{children.map(n=><button className="product-card" key={n.code} onClick={()=>onChoose(n.code)}>{cms.covers['category:'+n.code]?<div className="photo"><StoreImage src={cms.covers['category:'+n.code].src} alt={n.name}/></div>:<div className="free-category-label">{n.name}</div>}<div className="product-name">{n.name}</div></button>)}</div></section>}
 function MainPage({ main, paymentId }: { main: Main; paymentId?:string }) {const selectPage=useContext(PageSelection);useCMS();
+ if(main==='CHRISTMAS'&&!christmasOpen(cms))return null;
  if(main==='CHRISTMAS')return <ChristmasShop data={cms} order={(item,price)=>
    <PickupOrder title={'크리스마스 '+item.name+' '+item.size} price={price}
      sku={{product:item.product,size:item.size,christmas:item.id}}

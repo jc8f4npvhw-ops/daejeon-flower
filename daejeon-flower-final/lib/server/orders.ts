@@ -1,5 +1,5 @@
 import {readDong} from './dong-fees';
-import {christmasProducts,christmasPrice,christmasSoldOut} from '../../src/frontend/christmas-products';
+import {christmasOpen,christmasProducts,christmasPrice,christmasSoldOut} from '../../src/frontend/christmas-products';
 import {graduationPick,graduationPickAvailable,graduationPickChoice} from '../../src/frontend/graduation-pick';
 import {checkReservationBlackout} from './reservation-schedule';
 import {preparationNotice,reservationTimeUnavailable,type ScheduledFulfillment} from '../../src/frontend/reservation-time';
@@ -14,6 +14,7 @@ import {daejeonAddress,findDaejeonDeliveryArea} from '../../src/frontend/daejeon
 import {Env,assert,body,json,hash,token,productCode,variantCode,HttpError} from './types';
 import {loadContent,storeImage} from './content';
 function christmasQuote(content:any,b:any){
+ assert(christmasOpen(content),409,'크리스마스 예약이 마감되었어요. 홈에서 다른 상품을 선택해 주세요.');
  const item=christmasProducts.find(entry=>entry.id===b.sku.christmas);
  assert(item&&item.product===b.sku.product&&item.size===b.sku.size,400,'크리스마스 상품을 다시 선택해 주세요.');
  assert(!christmasSoldOut(content,item),409,'선택한 크리스마스 상품이 품절되었어요. 다른 상품을 선택해 주세요.');

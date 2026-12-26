@@ -1,5 +1,5 @@
 import {useRef,useState} from 'react';
-import {christmasProducts,christmasPrice,christmasSoldOut,type ChristmasProduct} from './christmas-products';
+import {christmasOpen,christmasProducts,christmasPrice,christmasSoldOut,type ChristmasProduct} from './christmas-products';
 import './christmas.css';
 
 const photo=(id:string)=>'/christmas/'+id+'.webp';
@@ -87,8 +87,16 @@ export function ChristmasShop({data,order}:{data:any;order:(item:ChristmasProduc
 export function ChristmasAdmin({draft,busy,edit}:any){
   return <section className="m-card">
     <h2>크리스마스 꽃 예약</h2>
-    <p>판매할 상품의 가격을 입력하고 ‘저장하고 적용’을 눌러주세요. 품절 체크를 해제하면 저장한 가격으로 예약을 다시 받을 수 있어요. 가격을 비우면 예약 준비 중으로 표시돼요.</p>
-    <a href="/?category=CHRISTMAS" target="_blank" rel="noopener">고객 페이지 열기 ↗</a>
+    <label style={{display:'flex',alignItems:'center',gap:12,background:'#edf3ee',padding:16,borderRadius:12,cursor:'pointer'}}>
+      <input style={{width:24,height:24,flexShrink:0,margin:0}} type="checkbox" checked={christmasOpen(draft)} disabled={busy} onChange={event=>{
+        const enabled=event.currentTarget.checked;
+        edit((data:any)=>{data.christmasReservationsOpen=enabled});
+      }}/>
+      <strong style={{fontSize:18,color:'#174534'}}>고객 화면에 공개하고 예약 받기</strong>
+    </label>
+    <p>{christmasOpen(draft)?'저장하면 메인 배너와 예약 링크가 열립니다. 가격과 품절 표시를 먼저 확인해 주세요.':'비공개로 저장하면 메인 배너가 사라지고 기존 링크는 홈을 보여줍니다. 상품 정보와 주문 내역은 유지됩니다.'}</p>
+    <p>변경 후 ‘저장하고 적용’을 눌러주세요. 가격을 비운 상품과 품절 상품은 예약할 수 없어요.</p>
+    {christmasOpen(draft)&&<a href="/?category=CHRISTMAS" target="_blank" rel="noopener">저장 후 고객 페이지 확인 ↗</a>}
     {christmasProducts.map(item=><div className="noel-field" key={item.id}>
       <img src={photo(item.id)} alt=""/>
       <label className="noel-price">{title(item)} (원)<input type="text" inputMode="numeric" disabled={busy} placeholder="가격 미정 (원)" maxLength={8}
