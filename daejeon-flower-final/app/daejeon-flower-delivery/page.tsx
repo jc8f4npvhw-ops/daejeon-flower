@@ -1,14 +1,8 @@
 import styles from '../search-landing.module.css';
 
-const title = '대전 꽃배달 안내 – 배송 지역·비용 | 대전꽃백화점';
-const description = '대전 동구 가오동 대전꽃백화점의 꽃배달 안내입니다. 받는 주소로 배송 가능 여부와 배송비를 확인하고, 당일이나 학교·행사장으로 보낼 때 필요한 정보를 알아보세요.';
-const url = 'https://xn--js0bx4ezvk5jm1b610k.com/daejeon-flower-delivery';
-
-export const metadata = {
-  title: { absolute: title }, description, alternates: { canonical: url },
-  openGraph: { title, description, url, type: 'website', locale: 'ko_KR', siteName: '대전꽃백화점' },
-};
-
+import {meta,Trail} from '../search-data'
+export const dynamic='force-dynamic'
+export const generateMetadata=()=>meta('/daejeon-flower-delivery')
 export default function DeliveryGuidePage() {
   return <main className={styles.page}>
     <header className={styles.hero}>
@@ -16,7 +10,7 @@ export default function DeliveryGuidePage() {
       <h1>대전 꽃배달 안내</h1>
       <p>생일이나 기념일에 맞춰 꽃다발과 꽃바구니를 보내세요. 상품을 고른 뒤 받는 곳과 희망 일정을 확인할 수 있어요.</p>
       <a className={styles.cta} href="/">상품 보고 주문하기</a>
-    </header>
+    </header><Trail item={{name:'꽃배달',path:'/daejeon-flower-delivery'}}/>
     <section>
       <h2>배송 가능 지역과 비용 확인</h2>
       <p>대전 동구 가오동 매장에서 보내는 꽃배달은 받는 주소와 선택한 상품, 일정에 따라 가능 여부가 달라져요. 상품을 고른 뒤 주문 화면에서 <strong>배송</strong>을 선택하고 받는 주소를 입력해 배송비와 최종 결제 금액을 확인해 주세요. 배송비가 표시되지 않거나 주소를 선택할 수 없다면, 홈페이지 <strong>상담</strong>에서 받을 주소와 희망 일정을 알려주세요.</p>

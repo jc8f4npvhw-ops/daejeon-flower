@@ -6,9 +6,19 @@ import { runDeliveryJobs } from './lib/server/delivery-notifications';
 import type { Env } from './lib/server/types';
 import {dispatchAdminOrderPush, handleAdminOrderPush} from './lib/server/admin-order-push';
 
+import {loadContent} from './lib/server/content'
+import {sitemap} from './lib/server/search-index'
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext) {
     const path = new URL(request.url).pathname;
+    if(path==='/sitemap.xml' && ['GET','HEAD'].includes(request.method)){
+      try{
+        const xml=sitemap(await loadContent(env))
+        return new Response(request.method==='HEAD'?null:xml,{headers:{'Content-Type':'application/xml; charset=utf-8','Cache-Control':'no-cache'}})
+      }catch{
+        return new Response(null,{status:503,headers:{'Retry-After':'120'}})
+      }
+    }
     if (path.startsWith('/api/admin/order-push/')) return handleAdminOrderPush(request, env, path);
     const response = await application.fetch(request, env, ctx);
     if (response.ok && request.method === 'POST' && (path === '/api/payments/confirm' || path === '/api/payments/webhook')) {

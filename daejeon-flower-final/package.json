@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vinext dev",
+    "prebuild": "node scripts/search/build.mjs",
+    "prebuild:vinext": "node scripts/search/build.mjs",
     "build": "vinext build",
     "check:vinext": "vinext check",
     "test": "node --import tsx --test tests/*.test.ts",

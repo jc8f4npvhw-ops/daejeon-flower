@@ -1,22 +1,18 @@
 import styles from '../search-landing.module.css';
 
-const title = '대전 꽃다발 주문 – 가격·사이즈 | 대전꽃백화점';
-const description = '대전 동구 가오동 대전꽃백화점에서 꽃다발을 주문하세요. 스타일별 실제 제작 사진과 가격, 사이즈를 비교하고 매장 픽업 또는 꽃배달을 선택할 수 있어요.';
-const url = 'https://xn--js0bx4ezvk5jm1b610k.com/daejeon-bouquet';
-
-export const metadata = {
-  title: { absolute: title }, description, alternates: { canonical: url },
-  openGraph: { title, description, url, type: 'website', locale: 'ko_KR', siteName: '대전꽃백화점' },
-};
-
-export default function BouquetGuidePage() {
+import {meta,getSearch,ProductDetail} from '../search-data'
+export const dynamic='force-dynamic'
+export const generateMetadata=()=>meta('/daejeon-bouquet')
+export default async function BouquetGuidePage() {
+  const p=(await getSearch()).items.find(x=>x.path==='/daejeon-bouquet')
   return <main className={styles.page}>
     <header className={styles.hero}>
       <p className={styles.eyebrow}>대전꽃백화점 · 대전 동구 가오동</p>
       <h1>대전 꽃다발 주문</h1>
       <p>담백하게 마음을 전할 작은 꽃다발부터 기념일에 어울리는 풍성한 꽃다발까지, 실제 제작 사진을 보고 골라보세요.</p>
-      <a className={styles.cta} href="/">꽃다발 사진·가격 보러 가기</a>
+      <a className={styles.cta} href={p?.order||"/"}>꽃다발 사진·가격 보러 가기</a>
     </header>
+    {p&&<ProductDetail item={p}/>}
     <section>
       <h2>가격과 실제 크기 비교하기</h2>
       <p>홈페이지에서 <strong>꽃 → 꽃다발</strong>을 누르면 대전꽃백화점과 바이닐 두 스타일을 비교할 수 있어요. 대전꽃백화점 스타일은 단정한 선물을 고를 때, 바이닐 스타일은 색감이나 포장이 돋보이는 꽃다발을 찾을 때 먼저 살펴보세요. 같은 사이즈라도 스타일에 따라 가격과 구성이 달라요. 주문 화면에서 각 옵션의 현재 가격과 실제 제작 사진을 함께 확인해 주세요.</p>

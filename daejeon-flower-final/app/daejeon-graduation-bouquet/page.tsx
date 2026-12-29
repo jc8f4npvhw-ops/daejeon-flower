@@ -4,21 +4,21 @@ import {OrderLink,OutfitGuide,OutfitProvider} from './outfit';
 import {SizeComparison} from './size-comparison';
 import s from './graduation.module.css';
 
-const url = 'https://xn--js0bx4ezvk5jm1b610k.com' + graduationPath;
-const title = '대전 졸업꽃다발 예약 | 대전꽃백화점';
-const description = '대전꽃백화점과 바이닐 스타일의 실제 제작 사진을 보고 졸업꽃다발을 예약하세요. 크기별 가격부터 가오동 매장 픽업과 대전 꽃배달까지 확인할 수 있어요.';
-export const metadata = {
-  title:{absolute:title}, description, alternates:{canonical:url},
-  openGraph:{title,description,url,locale:'ko_KR',type:'website',images:[new URL(graduationHero,url).href]},
-};
-
+import {meta,getSearch,Trail} from '../search-data'
+export const dynamic='force-dynamic'
+export const generateMetadata=()=>meta('/daejeon-graduation-bouquet')
 const makers = [
   {id:'classic', name:'임나혜', credential:'화훼장식기사 · 24년 차', text:'꽃송이가 풍성하게 모이고 윤곽이 단정한 스타일이에요. 부모님이 자녀에게 건네는 졸업 선물로 잘 어울려요.'},
   {id:'vinyl', name:'주혁', credential:'웨딩홀·웨딩스튜디오 경력 · 8년 차', text:'비슷한 톤의 꽃을 겹치고 줄기의 자연스러운 선을 살려요. 졸업 가운이나 그날 입을 옷에 색감을 맞추고 싶을 때 추천해요.'},
 ];
-export default function GraduationBouquetPage() {
+export default async function GraduationBouquetPage() {
+  const bouquet=(await getSearch()).items.find(p=>p.path==='/daejeon-bouquet')
+  const available=graduationStyles.map(style=>({...style,cards:style.cards.flatMap(card=>{
+    const option=bouquet?.variants.find((v:any)=>v.name===style.name+' '+card.size)
+    return option?[{...card,price:option.price}]:[]
+  })})).filter(s=>s.cards.length)
   return <OutfitProvider><main className={s.page}>
-    <header className={s.brand}><a href="/">대전꽃백화점</a><span>졸업꽃다발</span></header>
+    <header className={s.brand}><a href="/">대전꽃백화점</a><span>졸업꽃다발</span></header><Trail item={{name:'졸업꽃다발',path:'/daejeon-graduation-bouquet'}}/>
     <section className={s.hero}>
       <img src={graduationHero} alt="두 손으로 든 바이닐 M 꽃다발. 분홍 장미와 연두색 포장" fetchPriority="high"/>
       <div><p><span className={s.cap} aria-hidden="true">🎓</span> 졸업장과 함께 품에 안을 한 다발</p><h1>졸업꽃다발 예약</h1>
@@ -34,7 +34,8 @@ export default function GraduationBouquetPage() {
     <GraduationCardAndPick/>
     <section id="reserve" className={s.catalog}>
       <h2>스타일과 크기 고르기</h2><p>S는 매장 픽업 전용이에요. M·L은 배송도 가능해요.</p>
-      {graduationStyles.map(style=><section className={s.collection} key={style.id}>
+      {!available.length&&<a href="/">현재 예약 가능한 상품 확인하기</a>}
+      {available.map(style=><section className={s.collection} key={style.id}>
         <h3>{style.name}</h3><div className={s.grid}>{style.cards.map(card=>
           <OrderLink className={s.card} key={card.size} href={graduationOrderHref(style.id,card.size)} aria-label={style.name+' '+card.size+' '+card.price.toLocaleString('ko-KR')+'원 예약하기'}>
             <img src={'/graduation/'+style.id+'-'+card.size.toLowerCase()+'.webp'} loading="lazy" alt={style.name+' '+card.size+' 실제 제작 꽃다발'}/>

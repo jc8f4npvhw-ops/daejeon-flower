@@ -8,3 +8,11 @@
 .page a:not(.cta),.home a{text-decoration:underline;text-underline-offset:.2em;color:inherit}
 .page a:focus-visible,.home a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 .home{display:flex;flex-wrap:wrap;justify-content:center;gap:.7rem 1.4rem;margin:0 auto;padding:1rem;color:#25382a}
+
+.directory{max-width:520px;margin:auto;padding:22px 18px 42px;color:#284638;font-size:14px;line-height:1.65;background:#fff;word-break:keep-all}
+.directory h2{font-size:19px}.directory summary{padding:14px 0;font-weight:700;cursor:pointer}
+.directory details>a,.options dl>div{display:flex;align-items:center;gap:10px;border-top:1px solid #dee6dd;padding:12px 0;color:inherit;text-decoration:none}
+.directory img,.photos img{object-fit:cover;border-radius:10px}.directory b,.options dd{margin-left:auto;white-space:nowrap}
+.directory nav{display:flex;gap:8px 16px;flex-wrap:wrap}.directory a{color:inherit;text-underline-offset:3px}
+.photos{display:flex;gap:12px;overflow:auto;scroll-snap-type:x proximity}.photos figure{margin:0;flex:0 0 min(72%,260px);scroll-snap-align:start}
+.photos img{width:100%;aspect-ratio:4/5}.photos figcaption{font-size:14px}.options dd{font-weight:bold}.options{word-break:keep-all}

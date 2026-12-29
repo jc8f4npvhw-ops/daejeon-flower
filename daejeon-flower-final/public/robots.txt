@@ -1,6 +1,9 @@
 User-agent: *
 Disallow: /admin
 Disallow: /api/
+Allow: /api/media/public/
+Allow: /api/public/content$
+Allow: /api/public/bestsellers$
 Disallow: /account
 Disallow: /payment
 Disallow: /register
