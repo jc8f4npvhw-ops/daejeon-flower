@@ -18,14 +18,14 @@ export async function productionToday(req: Request, env: Env) {
         OR (o.fulfillment_at IS NULL AND o.fulfillment_type='DELIVERY'))
     ORDER BY o.fulfillment_at IS NULL,o.fulfillment_at,o.id,i.id`).bind(date, nextDay).all();
   const rows = results.map(({customization_json,...row})=>{
-    let bag = false;
+    let bag = false, graduationBear = false;
     let graduationPick: 'included'|'paid'|null = null;
     try {
       const options = JSON.parse(String(customization_json));
-      bag = options.bag === true;
+      bag = options.bag === true; graduationBear = options.graduationBear === true;
       if(options.graduationPick==='included'||options.graduationPick==='paid')graduationPick=options.graduationPick;
     } catch {}
-    return {...row,bag,graduationPick};
+    return {...row,bag,graduationPick,graduationBear};
   });
   return json({date,rows});
 }

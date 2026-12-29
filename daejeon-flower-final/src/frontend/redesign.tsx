@@ -1,4 +1,7 @@
 "use client";
+import {BearOption} from './graduation-bear-option';
+import {graduationBearPrice} from './graduation-bear';
+
 import "./flower-style-comparison.css";
 import "./store-home-bottom.css";
 import {MoneyGiftFlowers} from './money-gift-flowers';
@@ -394,6 +397,10 @@ function PickupOrder({ title, price, size, requestPlaceholder = "요청사항이
   const [addGraduationPick,setAddGraduationPick]=useState(false);
   const pickSeason=useGraduationPick(date);
   const seasonalPick=graduationEntry&&pickSeason;
+  const [bearWanted,setBearWanted]=useState(false);
+  const showBear=seasonalPick&&sku?.product==='꽃다발'&&cms.settings.graduationBearEnabled!==false;
+  const bearAdded=!!showBear&&bearWanted;
+  useEffect(()=>{if(!showBear)setBearWanted(false)},[showBear]);
   useEffect(()=>{
     if(!seasonalPick)setAddGraduationPick(false);
   },[seasonalPick]);
@@ -404,7 +411,7 @@ function PickupOrder({ title, price, size, requestPlaceholder = "요청사항이
   const deliveryArea=mode==='배송'?findDaejeonDeliveryArea(destination.district,destination.dong):null;
   const address=deliveryArea&&detail.trim()?daejeonAddress(deliveryArea,detail):'';
   const isBouquet=sku?.christmas?sku.product==='꽃다발':!!sku?.product&&productCategory(product(sku.product)||{})?.code==='FLOWER_BOUQUET';
-  const total=price ? price+(isBouquet&&bag?2000:0)+(pick==='paid'?graduationPick.price:0) : null;
+  const total=price ? price+(isBouquet&&bag?2000:0)+(pick==='paid'?graduationPick.price:0)+(bearAdded?graduationBearPrice:0) : null;
   useEffect(()=>{if(size==="S"){setMode("픽업");if(!graduationEntry)smoothTo(`${title}-form`)}},[size,title]);
   const ready = !!(mode && name && phone && date && time && (mode !== "픽업" || pickupTimes.includes(time)) && (mode === "픽업" || (address && receiver.trim() && /^0\d{8,10}$/.test(receiverPhone.replace(/\D/g,'')))) && price);
   return <section className="section" data-quick-receive id={`${title}-receive`}><ProductTerms id={sku?.product||title} title={title} delivery={size!=="S"}/>
@@ -420,7 +427,8 @@ function PickupOrder({ title, price, size, requestPlaceholder = "요청사항이
        {!hasCard&&<button className="soft-btn" type="button" onClick={()=>updateCard(graduationCardExamples[1])}>졸업 축하 예시 문구 넣기</button>}</>}
       {seasonalPick&&(hasCard?<label className={`bag-option ${pick==='paid'?'selected':''}`}><input type="checkbox" checked={pick==='paid'} onChange={e=>setAddGraduationPick(e.target.checked)}/>
        <span><b>졸업을 축하합니다 픽 추가 <strong>+1,000원</strong></b><small>약 25cm · 2월 20일까지 수령하는 꽃다발에 추가할 수 있어요.</small></span></label>
-       :<p className="notice">카드 메시지를 남기지 않으면 졸업 축하 픽 1개를 무료로 넣어드려요.</p>)}</section><section className="order-input-step" id={flowId+'-confirm'}><div className="summary"><div className="summary-row"><span>상품 금액</span><b>{won(price)}</b></div>{isBouquet&&bag&&<div className="summary-row"><span>쇼핑백 추가</span><b>2,000원</b></div>}{pick&&<div className="summary-row"><span>졸업 축하 픽</span><b>{pick==='included'?'무료 증정':'1,000원'}</b></div>}<div className="summary-row"><span>{mode==='배송'?'배송비 제외 합계':'합계'}</span><b>{won(total)}</b></div></div><Checkout onPrivacyChange={setPrivacy} disabled={!ready} title={title} payload={{sku,customization,productTitle:title,style:selectedStyle,mode,name,phone,date,time,address,deliveryArea,deliveryAddressDetail:mode==='배송'?detail:'',receiver:mode==='배송'?receiver:'',receiverPhone:mode==='배송'?receiverPhone:'',request,card:card.trim(),bag,privacy,...(graduationEntry?{graduationOrder:true,graduationPickAdd:pick==='paid'}:{}),optionTotal:total}}>{mode==='배송'?'결제하기':`${won(total)} 결제하기`}</Checkout></section></div></StepReveal>}
+       :<p className="notice">카드 메시지를 남기지 않으면 졸업 축하 픽 1개를 무료로 넣어드려요.</p>)}
+      {showBear&&<BearOption checked={bearAdded} onChange={setBearWanted}/>}</section><section className="order-input-step" id={flowId+'-confirm'}><div className="summary"><div className="summary-row"><span>상품 금액</span><b>{won(price)}</b></div>{isBouquet&&bag&&<div className="summary-row"><span>쇼핑백 추가</span><b>2,000원</b></div>}{bearAdded&&<div className="summary-row"><span>졸업 곰돌이</span><b>{won(graduationBearPrice)}</b></div>}{pick&&<div className="summary-row"><span>졸업 축하 픽</span><b>{pick==='included'?'무료 증정':'1,000원'}</b></div>}<div className="summary-row"><span>{mode==='배송'?'배송비 제외 합계':'합계'}</span><b>{won(total)}</b></div></div><Checkout onPrivacyChange={setPrivacy} disabled={!ready} title={title} payload={{sku,customization,productTitle:title,style:selectedStyle,mode,name,phone,date,time,address,deliveryArea,deliveryAddressDetail:mode==='배송'?detail:'',receiver:mode==='배송'?receiver:'',receiverPhone:mode==='배송'?receiverPhone:'',request,card:card.trim(),bag,privacy,...(graduationEntry?{graduationOrder:true,graduationPickAdd:pick==='paid',graduationBearAdd:bearAdded}:{}),optionTotal:total}}>{mode==='배송'?'결제하기':`${won(total)} 결제하기`}</Checkout></section></div></StepReveal>}
   </section>;
 }
 

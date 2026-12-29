@@ -1,0 +1,16 @@
+.gb-option{display:flex;align-items:center;gap:10px;margin:14px 0;padding:12px;border:1px solid #d4dcd5;border-radius:15px;background:#fff;color:#243c32;line-height:1.45;text-align:left}
+.gb-option[data-checked=true]{background:#f2f8f3;border-color:#33664c}
+.gb-option>label{flex:1;min-width:0;display:flex;align-items:center;gap:10px;font-size:16px;cursor:pointer;word-break:keep-all;min-height:60px;margin:0}
+.gb-option>label input[type=checkbox]{appearance:auto;flex:none;width:22px;height:22px;min-height:0;margin:0;padding:0;accent-color:#225340}
+.gb-option strong,.gb-option b{display:inline-block;font-weight:700;white-space:nowrap}
+.gb-option strong{color:#245740}
+.gb-option small{display:block;margin-top:4px;font-size:13px;color:#506158;font-weight:400}
+.gb-option button.gb-photo{display:block;position:relative;flex:none;border:0;border-radius:10px;margin:0;padding:0;overflow:hidden;width:72px;height:72px;cursor:zoom-in}
+.gb-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:center top}
+.gb-photo svg{position:absolute;bottom:2px;right:2px;background:#12291fd9;border-radius:50%;padding:3px;width:24px;height:24px;box-sizing:border-box}
+.gb-option dialog{border:0;border-radius:16px;background:white;color:#193d2e;width:min(92vw,496px);max-width:92vw;padding:0;margin:auto;max-height:94dvh}
+.gb-option dialog::backdrop{background:#0c1512b8}
+.gb-option dialog>div{display:flex;align-items:center;justify-content:space-between;padding:4px 14px;font-size:17px}
+.gb-option dialog button{min-height:44px;width:auto;color:inherit;background:transparent;border:0;padding:8px;font-size:16px;cursor:pointer}
+.gb-option dialog img{display:block;width:100%;height:auto;max-height:76vh;max-height:76dvh;object-fit:contain}
+@media(max-width:380px){.gb-option{gap:6px;padding:9px}.gb-option>label{gap:7px;font-size:15px}.gb-option button.gb-photo{width:60px;height:60px}}

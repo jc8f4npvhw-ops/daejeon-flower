@@ -6,7 +6,7 @@ import {AdminTime,pickStatus} from './admin-order-receipt';
 type Row = {
  schedule_changed?:number;id:number;item_id:number;order_no:string;fulfillment_type:string;fulfillment_at:string|null;
  status:string;request_note:string|null;product_name_snapshot:string;style_name_snapshot:string|null;
- variant_name_snapshot:string|null;quantity:number;card_message:string|null;ribbon_left:string|null;ribbon_right:string|null;bag:boolean;graduationPick?:'included'|'paid'|null;
+ variant_name_snapshot:string|null;quantity:number;card_message:string|null;ribbon_left:string|null;ribbon_right:string|null;bag:boolean;graduationBear?:boolean;graduationPick?:'included'|'paid'|null;
 };
 type Result = {date:string;rows:Row[]};
 type Api = (path:string,method?:string,data?:unknown,options?:{signal?:AbortSignal})=>Promise<Result>;
@@ -42,6 +42,7 @@ export function AdminProductionToday({api,live,onOrder}:{api:Api;live:boolean;on
      {row.card_message&&<div><dt>카드</dt><dd>{row.card_message}</dd></div>}
      {row.ribbon_left&&<div><dt>리본 왼쪽</dt><dd>{row.ribbon_left}</dd></div>}
      {row.ribbon_right&&<div><dt>리본 오른쪽</dt><dd>{row.ribbon_right}</dd></div>}
+     {row.graduationBear&&<div><dt>졸업 곰돌이</dt><dd>추가함</dd></div>}
      {row.bag&&<div><dt>쇼핑백</dt><dd>추가</dd></div>}
      {[pickStatus(row.product_name_snapshot,row.fulfillment_at?.slice(0,10),row.graduationPick)].map(label=>label&&<div key={label}><dt>졸업 픽</dt><dd>{label}</dd></div>)}
     </dl>

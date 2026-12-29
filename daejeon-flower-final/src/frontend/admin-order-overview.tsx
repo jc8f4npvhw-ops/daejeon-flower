@@ -5,7 +5,7 @@ type Item = {
  productName?: string;
  style?: string;
  size?: string;
- customization?: { graduationPick?:unknown; christmas?:unknown; bag?: boolean; catalogPath?: string[] };
+ customization?: { graduationBear?:boolean; graduationPick?:unknown; christmas?:unknown; bag?: boolean; catalogPath?: string[] };
 };
 
 export function AdminOrderOverview({fulfillment, date, time, items, hideOptions=false}:{
@@ -28,6 +28,7 @@ export function AdminOrderOverview({fulfillment, date, time, items, hideOptions=
          {[item.style,item.size].some(Boolean)&&<small>{[item.style,item.size].filter(Boolean).join(' · ')}</small>}
        </dd></div>
        {!hideOptions&&<div style={pick?{gridColumn:'1 / -1',display:'flex',justifyContent:'space-between',alignItems:'center',borderTop:'1px solid #dbe3da',paddingTop:9}:undefined}><dt>쇼핑백</dt><dd><span className="admin-order-overview__bag" data-added={bag===true}>{bagLabel}</span></dd></div>}
+       {!hideOptions&&typeof item.customization?.graduationBear==='boolean'&&<div style={{gridColumn:'1 / -1',display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,flexWrap:'wrap'}}><dt>졸업 곰돌이</dt><dd><span className="admin-order-overview__bag" data-added={item.customization.graduationBear}>{item.customization.graduationBear?'추가함':'추가 안 함'}</span></dd></div>}
        {pick&&<div style={{gridColumn:'1 / -1',display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,flexWrap:'wrap'}}><dt>졸업 픽</dt><dd><span className="admin-order-overview__bag" data-added={!!item.customization?.graduationPick}>{pick}</span></dd></div>}
      </dl>;
    })}

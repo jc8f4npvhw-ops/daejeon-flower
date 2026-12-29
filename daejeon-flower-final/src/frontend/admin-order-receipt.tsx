@@ -1,3 +1,4 @@
+import {graduationBearPrice} from './graduation-bear';
 import React from 'react';
 import {graduationPick} from './graduation-pick';
 
@@ -31,6 +32,7 @@ export function receiptLines(order:any):Entry[]{
  const extras:Entry[]=[];
  for(const item of items){
   const c=item.customization||{};
+  if(c.graduationBear===true)extras.push(['졸업 곰돌이',graduationBearPrice]);
   if(c.bag===true)extras.push(['쇼핑백',2000]);
   if(c.graduationPick==='paid')extras.push(['졸업 픽',graduationPick.price]);
   if(c.graduationPick==='included')extras.push(['졸업 픽 · 무료 증정',0]);
