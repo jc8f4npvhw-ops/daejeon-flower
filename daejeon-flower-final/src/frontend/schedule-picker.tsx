@@ -1,12 +1,28 @@
 import {KoreanCalendar} from './korean-calendar';
-import {shopDate,preparationNotice,reservationTimeUnavailable,type ScheduledFulfillment} from './reservation-time';
+import {lastReservationDate,validReservationDate,reservationDays,shopDate,preparationNotice,reservationTimeUnavailable,type ScheduledFulfillment} from './reservation-time';
 import {StepReveal,goToStep} from "./step-motion";
 import React,{useState,useId,useEffect} from 'react';
 function useShopClock(){const [now,setNow]=useState(()=>Date.now());useEffect(()=>{let timer:any;const refresh=()=>{clearTimeout(timer);setNow(Date.now());timer=setTimeout(refresh,60000-Date.now()%60000+10)};refresh();window.addEventListener('focus',refresh);document.addEventListener('visibilitychange',refresh);return()=>{clearTimeout(timer);window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh)}},[]);return now}
 export function DatePicker({label,value,setValue,required=false}:any){
- const now=useShopClock(),min=shopDate(now);
- useEffect(()=>{if(value&&value<min)setValue('')},[value,min]);
- return <fieldset className="schedule-picker date-picker"><legend>{label}{required?' *':''}</legend><KoreanCalendar gridClassName="calendar-grid" value={value} onChange={setValue} min={min}/><p className="schedule-summary" aria-live="polite">{value?`${value.replaceAll('-','.')} 선택`:'날짜를 선택해주세요'}</p></fieldset>
+ const now=useShopClock(),min=shopDate(now),max=lastReservationDate(now);
+ const [error,setError]=useState('');
+ useEffect(()=>{if(value&&!validReservationDate(value,now))setValue('')},[value,min,max]);
+ function choose(day:string){
+   if(day&&!validReservationDate(day)){
+     setError('예약 가능 기간 안에서 날짜를 선택해 주세요.');
+     return;
+   }
+   setError('');
+   setValue(day);
+ }
+ const readable=(day:string)=>day.replace(/^(\d{4})-(\d{2})-(\d{2})$/,(_,y,m,d)=>y+'년 '+Number(m)+'월 '+Number(d)+'일');
+ return <fieldset className="schedule-picker date-picker">
+   <legend>{label}{required?' *':''}</legend>
+   <p className="help">오늘부터 {readable(max)}까지 예약 가능해요. (최대 {reservationDays}일 전)</p>
+   <KoreanCalendar gridClassName="calendar-grid" value={value} onChange={choose} min={min} {...{max}}/>
+   {error&&<p role="alert" style={{color:'#922e27'}}>{error}</p>}
+   <p className="schedule-summary" aria-live="polite">{value?readable(value)+' 선택':'날짜를 선택해주세요'}</p>
+ </fieldset>
 }
 export function TimeButtons({label,value,setValue,times,required=true,date='',mode}: {
  label: string;
@@ -34,7 +50,7 @@ export function TimeButtons({label,value,setValue,times,required=true,date='',mo
     const params=new URLSearchParams({date,mode:mode==='픽업'?'PICKUP':'DELIVERY'});
     const response=await fetch('/api/public/reservation-schedule?'+params,{signal:next.signal,cache:'no-store'});
     if(!response.ok)throw Error();
-    const info=await response.json() as {blocks:{start_time:string;end_time:string}[];closed:boolean};
+    const info=await response.json();
     if(!next.signal.aborted){setAvailability({key,blocks:info.blocks,closed:info.closed});setFailure('');}
    } catch {
     if(!next.signal.aborted){setAvailability(previous=>previous?.key===key?null:previous);setFailure(key);}

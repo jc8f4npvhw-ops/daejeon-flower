@@ -22,8 +22,24 @@ const units=['단','개'];
 const modes=['구매 예정','시장 모드','구매 이력'];
 export function Shopping({api}:any){
  const [rows,set]=useState<Item[]>([]),[freq,frequent]=useState<any[]>([]),[mode,view]=useState(0),[kind,category]=useState(''),[vendor,source]=useState(''),[q,search]=useState('');
- const [today,day]=useState(shopDate()),[message,note]=useState(''),[error,fail]=useState(''),[offline,warn]=useState(false),[ready,loaded]=useState(false);
+ const [today,day]=useState(shopDate()),[notice,setNotice]=useState({text:'',temporary:false}),[error,fail]=useState(''),[offline,warn]=useState(false),[ready,loaded]=useState(false);
  const [form,edit]=useState<any>(null);
+ const message=notice.text;
+ const note=(text:string,temporary=false)=>setNotice({text,temporary});
+ const success=(text:string)=>note(text,true);
+ useEffect(()=>{
+  if(!notice.temporary)return;
+  const timer=window.setTimeout(()=>{
+   setNotice(prev=>prev===notice?{text:'',temporary:false}:prev);
+  },1500);
+  return ()=>window.clearTimeout(timer);
+ },[notice]);
+ const savedForm=form?.saved?form.id:null;
+ useEffect(()=>{
+  if(!savedForm)return;
+  const timer=window.setTimeout(()=>edit((prev:any)=>prev?.id===savedForm?{...prev,saved:''}:prev),1500);
+  return ()=>window.clearTimeout(timer);
+ },[savedForm]);
  const [undo,offer]=useState<{row:Item,e:Purchase}|null>(null),[busy,wait]=useState(false),[zoom,show]=useState(''),[awake,wake]=useState(false);
  const [history,log]=useState<Item[]>([]),[offset,page]=useState(0),[more,next]=useState(false);
  const version=useRef(0),last=useRef<Set<string>|null>(null),lock=useRef(false),dialog=useRef<HTMLDialogElement>(null);
@@ -47,7 +63,7 @@ export function Shopping({api}:any){
    const changed:Item[]=data.items;
    set(old=>[...changed,...old.filter(x=>!changed.some(y=>y.id===x.id))]);
    offer(null);restore(action==='groupBuy'?changed:[]);moveRows(null);
-   note(action==='move'?fmt(d)+'로 '+rs.length+'건 이동':rs.length+'건 '+(action==='groupBuy'?'구매 완료':'구매 취소됨'));
+   success(action==='move'?fmt(d)+'로 '+rs.length+'건 이동':rs.length+'건 '+(action==='groupBuy'?'구매 완료':'구매 취소됨'));
    await load(true);
   }catch(e:any){moveRows(null);fail(e.message||'목록을 확인해 주세요.');await load(true)}
   finally{lock.current=false;wait(false)}
@@ -96,8 +112,8 @@ export function Shopping({api}:any){
     dialog.current?.scrollTo(0,0);
    }else edit(null);
    set(old=>[...(item.removed?[]:[item]),...old.filter(x=>x.id!==item.id)]);
-   if(action==='buy'){offer({row:item,e:item.events[item.events.length-1]});note(item.name+' · '+(left(item)?left(item)+item.unit+' 남음':'구매 완료'))}
-   else {offer(null);note(item.name+' · '+(action==='undo'?'구매 취소됨':action==='remove'?'삭제됨':'저장됨')+(data.push?' · '+data.push:''))}
+   if(action==='buy'){offer({row:item,e:item.events[item.events.length-1]});success(item.name+' · '+(left(item)?left(item)+item.unit+' 남음':'구매 완료'))}
+   else {offer(null);success(item.name+' · '+(action==='undo'?'구매 취소됨':action==='remove'?'삭제됨':'저장됨')+(data.push?' · '+data.push:''))}
    await load(true);
   }catch(e:any){fail(e.message||'저장 상태를 확인해 주세요.');await load(true)}
   finally{lock.current=false;wait(false)}
@@ -173,7 +189,7 @@ export function Shopping({api}:any){
  <nav>{modes.map((m,i)=><button key={m} aria-pressed={mode===i} onClick={()=>{view(i);page(0);source('');category('');search('');note('');fail('');offer(null);restore([])}}>{m}</button>)}</nav>
  {offline&&<div role="alert">연결을 확인해 주세요. 목록이 최신 상태가 아닐 수 있어요. <button onClick={()=>void load()}>다시 확인</button></div>}
  {!modal&&error&&<div role="alert">{error}</div>}
- {(message||undo||bulkUndo.length>0)&&<div className="sc-line sc-toast" role="status"><span>{message}</span>{undo&&<button disabled={busy} onClick={()=>undoBuy(undo.row,undo.e)}>{undo.row.name} 실행 취소</button>}{!!bulkUndo.length&&<button disabled={busy} onClick={()=>batch(bulkUndo,'groupUndo')}>전체 실행 취소</button>}<button aria-label="안내 닫기" onClick={()=>{note('');offer(null);restore([])}}>×</button></div>}
+ {(message||undo||bulkUndo.length>0)&&<div className={message?'sc-line sc-toast':'sc-line'} role="status">{message&&<span>{message}</span>}{undo&&<button disabled={busy} onClick={()=>undoBuy(undo.row,undo.e)}>{undo.row.name} 실행 취소</button>}{!!bulkUndo.length&&<button disabled={busy} onClick={()=>batch(bulkUndo,'groupUndo')}>전체 실행 취소</button>}<button aria-label="안내 닫기" onClick={()=>{note('');offer(null);restore([])}}>×</button></div>}
  {!ready?<p>공유 목록을 불러오는 중…</p>:mode===2?<><div className="sc-line"><h3>구매 기록</h3><small>최근 변경한 물품순 · 40개씩</small></div>
  {records(history)}{!history.length&&<p>구매 기록이 없어요.</p>}
  <div className="sc-line"><button disabled={!offset} onClick={()=>page(offset-40)}>이전</button><button disabled={!more} onClick={()=>page(offset+40)}>다음</button></div></>:<>
