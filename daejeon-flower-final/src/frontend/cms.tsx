@@ -58,6 +58,11 @@ async function localRead(key='current'){const d=await db();return new Promise<an
 async function localWrite(next:any){const d=await db();return new Promise<void>((resolve,reject)=>{const t=d.transaction('state','readwrite');t.objectStore('state').put(clone(cms),'previous');t.objectStore('state').put(next,'current');t.oncomplete=()=>{d.close();resolve()};t.onerror=()=>{d.close();reject(t.error)}})}
 async function localPut(key:string,value:any){const d=await db();return new Promise<void>((resolve,reject)=>{const t=d.transaction('state','readwrite');t.objectStore('state').put(value,key);t.oncomplete=()=>{d.close();resolve()};t.onerror=()=>{d.close();reject(t.error)}})}
 export async function unlockPrivatePayment(id:string,password:string){if(live)return (await api('/private-payments/'+id+'/unlock','POST',{password})).entry;const p=(cms.privatePayments||[]).find((p:any)=>p.id===id&&p.active);const credentials=await localRead('private-payment-credentials')||{};if(!p||!credentials[id]||!await paymentPasswordMatches(password,credentials[id]))throw Error('비밀번호가 일치하지 않거나 이용할 수 없는 결제 항목입니다.');return {id:p.id,title:p.title,amount:p.amount,active:true}}
+async function readPaymentStates(signal:AbortSignal){
+ const data=live?await api('/admin/content','GET',undefined,{signal}):cms;
+ if(!Array.isArray(data?.privatePayments)&&data?.privatePayments!==undefined)throw Error('목록 확인 실패');
+ return {revision:data.revision,rows:(data.privatePayments||[]).map(({id,paymentStatus,orderNo,active,hasPassword}:any)=>({id,paymentStatus,orderNo,active,hasPassword}))};
+}
 async function loadAdminContent(){const data=await api('/admin/content');validate(data);cms=data;emit()}
 export let storageError='';
 export async function loadCMS(){try{const data=live?await consumePublicContent(apiBase):await localRead();if(data){validate(data);cms={...clone(cmsSeed),...upgradeWreathRelease(data)};emit()}}catch(e:any){storageError=e.message;if(live)throw e;}}
@@ -121,6 +126,28 @@ export function AdminManager({showCustomer}:any){const [alertOrder,setAlertOrder
   }
  }
  if(!await ask('변경 내용을 저장하시겠습니까?','다른 메뉴에서 수정한 내용도 함께 적용됩니다.'+(prices.length?' 가격 변경 '+prices.length+'건 · '+prices.slice(0,5).join(' / ')+(prices.length>5?' 외':''):'')+(modified.length?' 상품 정보 '+modified.length+'건 · '+modified.slice(0,4).map((p:any)=>p.name).join(', ')+(modified.length>4?' 외':''):'' ),'네, 저장합니다'))return;setBusy(true);try{await saveCMS(draft,`${tab} 수정`);setDraft(clone(cms));setDirty(false);setMessage('저장했습니다.')}catch(e){report(e)}finally{setBusy(false)}};
+ const addPaymentNow=async(entry:any)=>{
+  if(photoLock.current||busy)throw Error('저장 중이에요. 잠시 후 다시 시도해 주세요.');
+  photoLock.current=true;
+  setBusy(true);
+  try{
+   const next=clone(cms);
+   next.privatePayments??=[];
+   if(next.privatePayments.some((p:any)=>p.id===entry.id))throw Error('이미 등록한 항목입니다. 목록을 확인해 주세요.');
+   next.privatePayments.unshift(entry);
+   const saved=await saveCMS(next,'개인결제창 등록');
+   const row=saved.privatePayments?.find((p:any)=>p.id===entry.id);
+   if(!row?.active)throw Error('등록 결과를 확인하지 못했어요. 목록을 다시 확인해 주세요.');
+   const merged=clone(draftRef.current);
+   merged.privatePayments??=[];
+   if(!merged.privatePayments.some((p:any)=>p.id===row.id))merged.privatePayments.unshift(clone(row));
+   merged.revision=saved.revision;
+   merged.audit=clone(saved.audit||[]);
+   draftRef.current=merged;
+   setDraft(merged);
+   setMessage('');
+  }finally{photoLock.current=false;setBusy(false)}
+ };
  const onPhotoVisibility=async(entry:any,image:any,visible:boolean)=>{if(photoLock.current||busy)return;photoLock.current=true;setBusy(true);try{const before=syncCategoryLabels(clone(cms)),next=clone(cms),row={...clone(entry),status:visible?'published':'draft',privacyChecked:visible||!!entry.privacyChecked,permissionConfirmed:visible||!!entry.permissionConfirmed};if(!image)throw Error('공개할 사진을 먼저 등록해주세요.');next.reviewFeed??=[];const index=next.reviewFeed.findIndex((p:any)=>p.id===row.id);if(index<0)next.reviewFeed.push(row);else next.reviewFeed[index]=row;next.covers[row.imageKey]=clone(image);await saveCMS(next,visible?'제작사진 공개 ON':'제작사진 공개 OFF');const merged=clone(draftRef.current),saved=cms.reviewFeed.find((p:any)=>p.id===row.id),i=(merged.reviewFeed||[]).findIndex((p:any)=>p.id===row.id);merged.reviewFeed??=[];if(i<0)merged.reviewFeed.push(clone(saved));else merged.reviewFeed[i]=clone(saved);merged.covers[row.imageKey]=clone(cms.covers[row.imageKey]);merged.revision=cms.revision;merged.audit=clone(cms.audit);syncCategoryLabels(merged);for(const key of Object.keys(cms))if(!['reviewFeed','covers','revision','audit'].includes(key)&&JSON.stringify(merged[key])===JSON.stringify(before[key]))merged[key]=clone(cms[key]);draftRef.current=merged;setDraft(merged);setDirty(JSON.stringify(merged,(_k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a.localeCompare(b))):v)!==JSON.stringify(cms,(_k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a.localeCompare(b))):v));setMessage(visible?'고객페이지에 사진을 공개했습니다.':'사진을 비공개로 변경했습니다.')}catch(e){report(e)}finally{photoLock.current=false;setBusy(false)}};
  const leave=()=>{if(dirty&&!confirm('저장하지 않은 변경이 있습니다. 고객 화면으로 이동할까요?'))return;showCustomer()};
  const upload=async(files:FileList|null,apply:(images:any[])=>void)=>{if(!files?.length)return;setBusy(true);try{const images=[];for(const f of Array.from(files))images.push(await imageFile(f));apply(images);setMessage('사진을 준비했습니다. 저장하면 고객 화면에 적용됩니다.')}catch(e){report(e)}finally{setBusy(false)}};
@@ -138,7 +165,7 @@ export function AdminManager({showCustomer}:any){const [alertOrder,setAlertOrder
 {['대시보드','예약','휴무 설정','고객','알림','통계','관리자 권한','변경 기록'].includes(tab)&&<AdminOperations key={tab+entryDate} initialDay={entryDate} onRefresh={desk.reload} tab={tab} api={api} live={live} role={session?.role||'OWNER'} userId={session?.id||1} onTab={setTab} draft={draft} edit={edit}/>}
 {tab==='상세 콘텐츠'&&<MonthlyOrchidEditor draft={draft} edit={edit} upload={upload} busy={busy}/>}{['사이즈 안내','제작사진 모아보기','상세 콘텐츠'].includes(tab)&&<ContentTools onPhotoVisibility={onPhotoVisibility} live={live} api={api} tab={tab} draft={draft} edit={edit} upload={upload} busy={busy} onPhotos={(id:string,style:string,size:string)=>{findProduct('');setTab('사진');setSelected(id);setFilter(draft.products.find((p:any)=>p.id===id)?.group||'전체');setMiddle(productCategory(draft.products.find((p:any)=>p.id===id))?.code||'전체');setPhotoStyle(style);setPhotoVariant(draft.products.find((p:any)=>p.id===id)?.variants.find((v:any)=>v.style===style&&v.size===size)?.id||'')}} baseGallery={(id:string,style:string,size:string)=>{const key=galleryKey(id,style,size);return draft.galleries[key]??baseGallery(id,style,size)}}/>}
 {tab==='배송 카카오 알림'&&<AdminDeliveryNotifications api={api} live={live}/>}
-{tab==='개인고객결제창'&&<AdminPrivatePayments draft={draft} edit={edit}/>}
+{tab==='개인고객결제창'&&<AdminPrivatePayments draft={draft} edit={edit} busy={busy} create={addPaymentNow} read={readPaymentStates}/>}
 {session?.role!=='DRIVER'&&<WorkSwitch tab={tab} go={(t:string)=>{if(t==='분류 관리')manageGroup(filter);else if(t!==tab){if(tab==='분류 관리'){setFilter('전체');setMiddle('전체');findProduct('')}go(t)}}}/>}
 {tab==='분류 관리'&&<><GroupIndex products={draft.products} groups={groups} category={productCategory} active={categoryStart} visit={browse} manage={(g:string)=>{setCategoryStart(g);requestAnimationFrame(()=>document.getElementById('cw-structure')?.scrollIntoView())}}/>
 <div className="cw-struct" id="cw-structure"><h2>분류 구조 편집</h2><CategoryManager key={categoryStart} draft={draft} edit={edit} upload={upload} initialGroup={categoryStart} onAddProduct={(group:string,code:string)=>{browse(group,code);setAdding(true)}}/></div></>}

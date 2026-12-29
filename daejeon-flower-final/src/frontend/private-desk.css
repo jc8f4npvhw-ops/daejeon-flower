@@ -1,0 +1,40 @@
+.ppDesk{--pine:#1c503d;--edge:#dce4dd;color:#1d3228;max-width:1050px;margin:0 auto;display:grid;gap:18px;grid-template-columns:minmax(0,1fr);font-size:16px;line-height:1.5}
+.ppDesk *{box-sizing:border-box;min-width:0}
+.ppDesk>section{background:white;padding:clamp(14px,3vw,26px);border:1px solid var(--edge);border-radius:18px}
+.ppDesk h2,.ppDesk h3{margin:0;letter-spacing:-.04em;font-size:21px;color:#173927}
+.ppDesk h3{margin:9px 0;font-size:19px;overflow-wrap:anywhere}
+.ppDesk p,.ppDesk small{color:#54645c;font-size:14px;margin:6px 0 14px;word-break:keep-all;overflow-wrap:anywhere}
+.ppDesk small{margin:0}
+.ppDesk fieldset{padding:0;border:0;margin:0;display:grid;grid-template-columns:1.4fr 1fr 1fr auto;align-items:end;gap:12px}
+.ppDesk label{display:block;font-weight:600;font-size:15px}
+.ppDesk input:not([type=checkbox]),.ppDesk button,.ppDesk summary{appearance:none;font:inherit;font-weight:500;color:#203c30;background:white;border:1px solid #cbd7ce;border-radius:10px;padding:10px 13px;min-height:46px;width:auto;cursor:pointer;letter-spacing:-.025em;line-height:1.4}
+.ppDesk input:not([type=checkbox]){width:100%;margin-top:5px;font-size:16px;cursor:text}
+.ppDesk input[type=checkbox]{width:21px;height:21px;accent-color:var(--pine);vertical-align:middle}
+.ppDesk button.ppGo,.ppDesk button[aria-pressed=true]{background:var(--pine);color:white;border-color:var(--pine);font-weight:700}
+.ppDesk :disabled{opacity:.58;cursor:default}
+.ppDesk :focus-visible{outline:3px solid #bc8543;outline-offset:2px}
+.ppDesk button:enabled:hover,.ppDesk summary:hover{box-shadow:0 0 0 1px var(--pine)}
+.ppDesk .ppLine,.ppDesk .ppMeta,.ppDesk .ppTools{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.ppDesk .ppTabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+.ppDesk .ppTabs button{background-color:#f6f8f5;padding:8px 3px}
+.ppDesk .ppTabs button[aria-pressed=true]{background-color:var(--pine)}
+.ppDesk .ppTabs b{margin-left:8px}
+.ppDesk article{padding:20px 0;border-top:1px solid var(--edge)}
+.ppDesk article:last-child{padding-bottom:0}
+.ppDesk strong{display:inline-block;padding:5px 11px;font-size:15px;border-radius:8px;background:#eeeef2;color:#484856}
+.ppDesk strong[data-kind=미결제]{background:#fff0d4;color:#824300}
+.ppDesk strong[data-kind=완료]{background:#d8f2e3;color:#095738}
+.ppDesk .ppMoney{font-size:22px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.ppDesk .ppTools{justify-content:flex-start}
+.ppDesk .ppTools>button{color:var(--pine);background:#f2f7f2;font-weight:650}
+.ppDesk summary{list-style:none;text-align:center}
+.ppDesk summary::-webkit-details-marker{display:none}
+.ppDesk summary:after{content:' ＋'}
+.ppDesk details[open] summary:after{content:' −'}
+.ppDesk details[open]{width:100%}
+.ppDesk .ppEdit{display:grid;gap:12px;padding:14px;background:#f7f8f5;border-radius:12px;margin-top:8px}
+.ppDesk .ppGood,.ppDesk [role=alert],.ppDesk .ppEmpty{padding:12px;border-radius:10px;background:#ecf6ee;color:#184a32;margin:12px 0 0}
+.ppDesk [role=alert],.ppDesk .ppDel{color:#922f26;background:#fff1ed}
+.ppDesk .ppEmpty{text-align:center;background:#f6f7f4;padding:28px 8px}
+@media(max-width:950px){.ppDesk fieldset{grid-template-columns:1fr 1fr}}
+@media(max-width:590px){.ppDesk fieldset{grid-template-columns:1fr}.ppDesk .ppTabs b{display:block;margin:2px 0 0;font-size:20px}.ppDesk .ppTabs button{font-size:14px}.ppDesk .ppMoney{font-size:20px}.ppDesk .ppTools>button{flex:1}.ppDesk .ppLine button,.ppDesk summary{font-size:14px;padding:10px}.ppDesk h2{font-size:19px}.ppDesk .ppMeta{gap:5px}.ppDesk strong{padding:5px 8px;font-size:14px}}
