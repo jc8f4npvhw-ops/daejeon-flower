@@ -4,6 +4,7 @@ const key='dfdsStoreNavigation';
 export function createStoreHistory<T>(win:Window,initial:T,restore:(view:T)=>void){
  const owner='store-'+Date.now()+'-'+Math.random().toString(36).slice(2);
  let entry:Entry<T>={owner,depth:0,view:initial,scrollY:win.scrollY},pending=false,token=0;
+ const parents:T[]=[];
  const oldRestoration=win.history.scrollRestoration;
  win.history.scrollRestoration='manual';
  const write=(method:'replaceState'|'pushState',value:Entry<T>,url?:string)=>win.history[method]({...win.history.state,[key]:value},'',url);
@@ -18,10 +19,12 @@ export function createStoreHistory<T>(win:Window,initial:T,restore:(view:T)=>voi
  win.addEventListener('popstate',pop);
  return {
   push(view:T,url?:string){
+   parents[entry.depth]=entry.view;parents.length=entry.depth+1;
    ++token;pending=false;entry={...entry,scrollY:win.scrollY};write('replaceState',entry);
    entry={owner,depth:entry.depth+1,view,scrollY:0};write('pushState',entry,url);
   },
   replace(view:T,url?:string){++token;pending=false;entry={...entry,view,scrollY:0};write('replaceState',entry,url)},
+  previous(){return parents[entry.depth-1]},
   back(){if(entry.depth===0)return false;if(!pending){pending=true;win.history.back()}return true},
   dispose(){++token;win.removeEventListener('popstate',pop);win.history.scrollRestoration=oldRestoration},
  };

@@ -1,3 +1,4 @@
+import {approvedFixture} from './helpers';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {fixture,passwordHash} from './helpers';
@@ -15,21 +16,21 @@ async function setup(){
  const auth:any=await login.json();const headers={cookie:login.headers.get('set-cookie')!.split(';')[0],'X-CSRF-Token':auth.csrf};
  function seed(id:number,optin=1,phone='01012345678'){
   env.sql.prepare("INSERT INTO orders(id,order_no,status,payment_status,fulfillment_type,orderer_name,orderer_phone,kakao_updates_enabled,total_krw) VALUES(?,?,'IN_PRODUCTION','PAID','DELIVERY','비공개 고객',?,?,50000)").run(id,'DELIVERY-'+id,phone,optin);
-  env.sql.prepare("INSERT INTO order_items(order_id,product_name_snapshot) VALUES(?,'꽃바구니 M')").run(id);
+  env.sql.prepare("INSERT INTO order_items(order_id,product_name_snapshot) VALUES(?,'꽃바구니 M')").run(id);approvedFixture(env);
  }
- async function photo(id:number){return handleApi(request(`/admin/orders/${id}/photo`,'PUT',{image:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j32kAAAAASUVORK5CYII='},headers),env)}
- async function complete(id:number,version=0){return handleApi(request(`/admin/orders/${id}/status`,'PATCH',{status:'DELIVERED',expectedVersion:version},headers),env)}
+ async function photo(id:number){return handleApi(request(`/admin/orders/${id}/photo`,'PUT',{expectedVersion:0,image:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j32kAAAAASUVORK5CYII='},headers),env)}
+ async function complete(id:number,version=1){return handleApi(request(`/admin/orders/${id}/status`,'PATCH',{status:'DELIVERED',expectedVersion:version},headers),env)}
  return {env,headers,seed,photo,complete};
 }
 
-test('upload then complete atomically queues one opted-in orderer event; disabled consent and transaction failures never queue',async()=>{
+test('upload then complete atomically queues one event per delivered order including legacy rows; transaction failures never queue',async()=>{
  const {env,headers,seed,photo,complete}=await setup();try{
-  seed(1);assert.equal((await complete(1)).status,400);assert.equal((await photo(1)).status,200);env.KAKAO_SENDING_ENABLED='false';assert.equal((await complete(1)).status,200);
+  seed(1);assert.equal((await complete(1,0)).status,400);assert.equal((await photo(1)).status,200);env.KAKAO_SENDING_ENABLED='false';assert.equal((await complete(1)).status,200);
   const row=env.sql.prepare('SELECT * FROM delivery_notification_outbox').get();assert.equal(row.status,'WAITING_SETUP');assert.equal(row.recipient_phone,'01012345678');
-  assert.equal((await complete(1,1)).status,400);
-  assert.equal((await handleApi(request('/admin/orders/1/status','PATCH',{status:'IN_PRODUCTION',expectedVersion:1},headers),env)).status,200);
-  assert.equal((await complete(1,2)).status,200);assert.equal(env.sql.prepare('SELECT COUNT(*) AS n FROM delivery_notification_outbox').get().n,1);
-  seed(2,0);await photo(2);assert.equal((await complete(2)).status,200);assert.equal(env.sql.prepare('SELECT COUNT(*) AS n FROM delivery_notification_outbox').get().n,1);
+  assert.equal((await complete(1,2)).status,400);
+  assert.equal((await handleApi(request('/admin/orders/1/status','PATCH',{status:'IN_PRODUCTION',expectedVersion:2},headers),env)).status,200);
+  assert.equal((await complete(1,3)).status,200);assert.equal(env.sql.prepare('SELECT COUNT(*) AS n FROM delivery_notification_outbox').get().n,1);
+  seed(2,0);await photo(2);assert.equal((await complete(2)).status,200);assert.equal(env.sql.prepare('SELECT COUNT(*) AS n FROM delivery_notification_outbox WHERE order_id=2').get().n,1);
   seed(3);await photo(3);env.sql.exec("CREATE TRIGGER fail_delivery_queue BEFORE INSERT ON delivery_notification_outbox WHEN NEW.order_id=3 BEGIN SELECT RAISE(ABORT,'simulated queue failure'); END;");
   assert.equal((await complete(3)).status,500);assert.equal(env.sql.prepare('SELECT status FROM orders WHERE id=3').get().status,'IN_PRODUCTION');assert.equal(env.sql.prepare('SELECT COUNT(*) AS n FROM delivery_notification_outbox WHERE order_id=3').get().n,0);
  }finally{env.sql.close()}
@@ -63,10 +64,10 @@ test('concurrent dispatch sends once with HMAC and approved variables; acceptanc
  }finally{globalThis.fetch=originalFetch;env.sql.close()}
 });
 
-test('network ambiguity is never automatically or manually resent; test whitelist and disabled sending block external calls',async()=>{
+test('network ambiguity is never automatically or manually resent; changed recipient and disabled sending block external calls',async()=>{
  const {env,headers,seed,photo,complete}=await setup();const originalFetch=globalThis.fetch;try{
   seed(1);await photo(1);await complete(1);let sends=0;globalThis.fetch=async()=>{sends++;throw Error('network drop after possible acceptance')};
-  env.KAKAO_TEST_PHONE='01099999999';await runDeliveryJobs(env);assert.equal(sends,0);
+  env.sql.prepare("UPDATE orders SET orderer_phone='01099999999' WHERE id=1").run();await runDeliveryJobs(env);assert.equal(sends,0);assert.equal(env.sql.prepare('SELECT failure_code FROM delivery_notification_outbox').get().failure_code,'INVALID_ORDERER_PHONE');env.sql.prepare("UPDATE orders SET orderer_phone='01012345678' WHERE id=1").run();env.sql.prepare("UPDATE delivery_notification_outbox SET status='PENDING',failure_code=NULL WHERE order_id=1").run();
   env.KAKAO_TEST_PHONE='01012345678';env.KAKAO_SENDING_ENABLED='false';await runDeliveryJobs(env);assert.equal(sends,0);
   env.KAKAO_SENDING_ENABLED='true';await runDeliveryJobs(env);await runDeliveryJobs(env);assert.equal(sends,1);
   const row=env.sql.prepare('SELECT * FROM delivery_notification_outbox').get();assert.equal(row.status,'UNKNOWN');

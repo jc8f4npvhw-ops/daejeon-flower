@@ -1,3 +1,4 @@
+import {reservationDay} from './helpers';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -35,7 +36,7 @@ test('배송비 권한, 변경 이력, 동시 수정, 177개 동 결제 검증',
  let i=0;
  async function order(zone:string,fee:number){
   const [deliveryDistrict,deliveryDong]=zone.split(' ');
-  const b={sku:{product:'꽃다발',style:'대전꽃백화점 스타일',size:'M'},mode:'배송',deliveryDistrict,deliveryDong,deliveryAddressDetail:'테스트 123',receiver:'테스트',receiverPhone:'01012345678',name:'테스트 고객',phone:'01012345678',date:'2099-10-20',time:'10:00',privacy:true,termsAgreed:true,marketing:true,idempotencyKey:'test_dong_fee_checkout_'+i++,expectedDeliveryTotal:50000+fee};
+  const b={sku:{product:'꽃다발',style:'대전꽃백화점 스타일',size:'M'},mode:'배송',deliveryDistrict,deliveryDong,deliveryAddressDetail:'테스트 123',receiver:'테스트',receiverPhone:'01012345678',name:'테스트 고객',phone:'01012345678',date:reservationDay(),time:'10:00',privacy:true,termsAgreed:true,marketing:true,idempotencyKey:'test_dong_fee_checkout_'+i++,expectedDeliveryTotal:50000+fee};
   const result=await createCheckout(env,b,origin);
   const no=new URL(result.redirectUrl).searchParams.get('orderId');
   const stored=sql.prepare('SELECT delivery_fee_krw,total_krw FROM orders WHERE order_no=?').get(no);

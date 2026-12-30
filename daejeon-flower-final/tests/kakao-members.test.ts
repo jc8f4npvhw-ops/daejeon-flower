@@ -1,3 +1,5 @@
+import {approvedFixture} from './helpers';
+import {reservationDay} from './helpers';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {fixture} from './helpers';
@@ -68,11 +70,11 @@ test('Kakao domestic phone formats normalize without treating arbitrary text as 
 test('signed-in checkout belongs to that member, guest-supplied account IDs never bind an order',async()=>{
  const env=setup(),p=await pending(env),joined=await join(env,p),ck=cookies(joined);const c=await loadContent(env);Object.assign(c.settings,{paymentsEnabled:true,policiesConfirmed:true,privacy:'개인정보 안내',terms:'약관',refund:'환불 안내',orderPrivacy:'주문 개인정보 안내'});
  env.sql.prepare("INSERT INTO content_blocks(block_key,payload_json) VALUES('STOREFRONT_V1',?) ON CONFLICT(block_key) DO UPDATE SET payload_json=excluded.payload_json").run(JSON.stringify(c));
- const input={sku:{product:'꽃다발',style:'대전꽃백화점 스타일',size:'M'},mode:'픽업',name:'주문자',phone:'01012345678',date:'2099-10-20',time:'10:00',privacy:true,termsAgreed:true,idempotencyKey:token()};
+ const input={sku:{product:'꽃다발',style:'대전꽃백화점 스타일',size:'M'},mode:'픽업',name:'주문자',phone:'01012345678',date:reservationDay(),time:'10:00',privacy:true,termsAgreed:true,idempotencyKey:token()};
  let r=await handleApi(req('/checkout','POST',input,ck),env);assert.equal(r.status,201,await r.clone().text());
  const cid=env.sql.prepare('SELECT customer_id FROM kakao_members').get().customer_id;assert.equal(env.sql.prepare('SELECT customer_id FROM orders ORDER BY id LIMIT 1').get().customer_id,cid);
  r=await handleApi(req('/checkout','POST',{...input,idempotencyKey:token(),memberCustomerId:cid}),env);assert.equal(r.status,201);assert.equal(env.sql.prepare('SELECT customer_id FROM orders ORDER BY id DESC LIMIT 1').get().customer_id,null);
- env.sql.prepare("UPDATE orders SET payment_status='PAID',status='NEW'").run();const visible:any=await(await handleApi(req('/auth/orders','GET',undefined,ck),env)).json();assert.equal(visible.rows.length,1);assert.equal('orderer_phone' in visible.rows[0],false);env.sql.close();
+ env.sql.prepare("UPDATE orders SET payment_status='PAID',status='NEW'").run();approvedFixture(env);const visible:any=await(await handleApi(req('/auth/orders','GET',undefined,ck),env)).json();assert.equal(visible.rows.length,1);assert.equal('orderer_phone' in visible.rows[0],false);env.sql.close();
 });
 test('additional features require member CSRF, feature switch, own calendar record and fresh friend recipient',async()=>{
  const env=setup(),p=await pending(env),r=await join(env,p),ck=cookies(r),a:any=await(await handleApi(req('/auth/session','GET',undefined,ck),env)).json();

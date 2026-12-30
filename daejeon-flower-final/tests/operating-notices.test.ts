@@ -1,3 +1,4 @@
+import {reservationDay} from './helpers';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {fixture} from './helpers';
@@ -17,7 +18,7 @@ test('policy defaults preserve admin text and unconfirmed notices block real ord
   content.settings.paymentsEnabled=true;
   const save=()=>env.sql.prepare('INSERT OR REPLACE INTO content_blocks(block_key,payload_json) VALUES(?,?)').run('STOREFRONT_V1',JSON.stringify(content));
   save();
-  const payload={sku:{product:'꽃다발',style:'대전꽃백화점 스타일',size:'M'},mode:'픽업',name:'주문자',phone:'01012345678',date:'2099-10-20',time:'09:00',privacy:true,termsAgreed:true,idempotencyKey:'notice_order_123456789'};
+  const payload={sku:{product:'꽃다발',style:'대전꽃백화점 스타일',size:'M'},mode:'픽업',name:'주문자',phone:'01012345678',date:reservationDay(),time:'09:00',privacy:true,termsAgreed:true,idempotencyKey:'notice_order_123456789'};
   const request=(path:string,data:any)=>new Request('https://store.example/api'+path,{method:'POST',headers:{origin:'https://store.example','Content-Type':'application/json'},body:JSON.stringify(data)});
   let response=await handleApi(request('/checkout',payload),env as any);
   assert.equal(response.status,503);

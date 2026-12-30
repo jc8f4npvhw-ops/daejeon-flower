@@ -1,3 +1,4 @@
+import {reservationDay} from './helpers';
 import {test} from 'node:test';import assert from 'node:assert/strict';import {fixture,passwordHash} from './helpers';import {handleApi} from '../lib/server/router';import {loadContent} from '../lib/server/content';
 const origin='https://store.example';const req=(path:string,method='GET',body?:any,headers:any={})=>new Request(origin+'/api'+path,{method,headers:{origin,'Content-Type':'application/json',...headers},...(body?{body:JSON.stringify(body)}:{})});
 test('private payment UI amounts persist through authenticated content API and reject invalid prices without creating orders',async()=>{const env=fixture();try{
@@ -21,7 +22,7 @@ r=await handleApi(req('/private-payments/'+id+'/unlock','POST',{password:'newflo
 test('private pickup stays private and is retained after payment approval',async()=>{
  const env=fixture();
  try{
-  const data=await loadContent(env as any),id='pp_'+crypto.randomUUID(),pickupAt='2099-11-21T15:30',password='123456';
+  const data=await loadContent(env as any),id='pp_'+crypto.randomUUID(),pickupAt=reservationDay()+'T15:30',password='123456';
   Object.assign(data.settings,{paymentsEnabled:true,policiesConfirmed:true,privacy:'개인정보',terms:'약관',refund:'환불',orderPrivacy:'주문 안내'});
   data.privatePayments=[{id,title:'픽업 꽃 주문',amount:52000,active:true,pickupAt}];
   env.sql.prepare("INSERT INTO content_blocks(block_key,payload_json) VALUES('STOREFRONT_V1',?)").run(JSON.stringify(data));
@@ -36,11 +37,11 @@ test('private pickup stays private and is retained after payment approval',async
   assert.equal(checkout.status,201,await checkout.clone().text());
   const link=new URL((await checkout.json() as any).redirectUrl,origin);
   const summary=()=>call('/payments/session?'+link.searchParams).then(r=>r.json()) as Promise<any>;
-  assert.equal((await summary()).fulfillmentAt,'2099-11-21 15:30:00');
+  assert.equal((await summary()).fulfillmentAt,reservationDay()+' 15:30:00');
   const {settle}=await import('../lib/server/orders');
   await settle(env as any,{orderId:link.searchParams.get('orderId'),paymentKey:'test-private-approval',totalAmount:52000,status:'DONE',currency:'KRW',method:'카드',approvedAt:'2026-11-11T12:00:00+09:00'});
   const paid=await summary();
   assert.equal(paid.status,'PAID');
-  assert.equal(paid.fulfillmentAt,'2099-11-21 15:30:00');
+  assert.equal(paid.fulfillmentAt,reservationDay()+' 15:30:00');
  }finally{env.sql.close()}
 });

@@ -736,6 +736,9 @@ export default function Home() {
    if(!scrollToPlant)window.scrollTo({top:0,behavior:reduceMotion()?'auto':'smooth'});
   };
   const selectPage=(main:string,detail?:string,inlineFoliage=false)=>{
+   // Reuse the category history entry when returning from a bouquet.
+   const parent=routeHistory.current?.previous();
+   if(main==='FLOWER'&&!detail&&route.kind==='main'&&route.main===main&&parent?.route.kind==='main'&&parent.route.main===main&&!parent.gift&&!parent.finder&&routeHistory.current?.back())return;
    finderSelection=sharedSelection(main,detail||'');
    giftIntent=main==='FLOWER'&&finderSelection?.category?{product:finderSelection.category}:null;
    const next:Route={kind:'main',main};

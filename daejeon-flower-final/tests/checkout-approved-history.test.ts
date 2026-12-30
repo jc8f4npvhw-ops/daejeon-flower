@@ -1,3 +1,4 @@
+import {reservationDay} from './helpers';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {fixture,passwordHash} from './helpers';
@@ -18,13 +19,13 @@ test('an unapproved checkout is not an order in customer details, lists or direc
   const login=await handleApi(new Request(origin+'/api/admin/login',{method:'POST',headers:{origin,'Content-Type':'application/json'},body:JSON.stringify({email:'owner',password:'test-only-password'})}),env as any);
   assert.equal(login.status,200);
   const get=(path:string)=>handleApi(new Request(origin+'/api'+path,{headers:{cookie:login.headers.get('set-cookie')!.split(';')[0]}}),env as any);
-  const checkout=await createCheckout(env as any,{sku:{product:'꽃다발',style:'대전꽃백화점 스타일',size:'M'},mode:'픽업',name:'테스트 고객',phone:'01012345678',date:'2099-10-20',time:'10:00',privacy:true,termsAgreed:true,marketing:true,idempotencyKey:'test_payment_approval_v1'},origin,0,undefined,undefined,1);
+  const checkout=await createCheckout(env as any,{sku:{product:'꽃다발',style:'대전꽃백화점 스타일',size:'M'},mode:'픽업',name:'테스트 고객',phone:'01012345678',date:reservationDay(),time:'10:00',privacy:true,termsAgreed:true,marketing:true,idempotencyKey:'test_payment_approval_v1'},origin,0,undefined,undefined,1);
   const link=new URL(checkout.redirectUrl);
   const no=link.searchParams.get('orderId')!;
   const order=env.sql.prepare('SELECT id,total_krw FROM orders WHERE order_no=?').get(no)!;
   const summary=await (await get('/payments/session?'+link.searchParams)).json() as any;
   assert.equal(summary.fulfillmentType,'PICKUP');
-  assert.equal(summary.fulfillmentAt,'2099-10-20 10:00:00');
+  assert.equal(summary.fulfillmentAt,reservationDay()+' 10:00:00');
   const details=async()=>await (await get('/admin/customers/1')).json() as any;
   const count=async()=>((await (await get('/admin/customers?q=테스트')).json() as any).customers[0].order_count);
   assert.equal(await count(),0);

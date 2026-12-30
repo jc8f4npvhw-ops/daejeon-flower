@@ -1,3 +1,5 @@
+import {approvedFixture} from './helpers';
+import {reservationDay} from './helpers';
 import {test} from 'node:test';import assert from 'node:assert/strict';import {fixture,passwordHash} from './helpers';import {handleApi} from '../lib/server/router';import {loadContent,BLOCK} from '../lib/server/content';import {createCheckout} from '../lib/server/orders';import {publishedProductPhotos} from '../src/frontend/published-photos';
 const origin='https://store.example';const req=(path:string,method='GET',body?:any,headers:any={})=>new Request(origin+'/api'+path,{method,headers:{origin,'Content-Type':'application/json',...headers},...(body?{body:JSON.stringify(body)}:{})});
 const image='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aHIQAAAAASUVORK5CYII=';
@@ -5,11 +7,11 @@ test('completed photos enter private admin inbox with exact SKU; drafts remain p
  const hash=await passwordHash('correct-password-123');for(const [name,role]of [['owner','OWNER'],['driver','DRIVER']])env.sql.prepare('INSERT INTO admin_users(username,password_hash,display_name,role) VALUES(?,?,?,?)').run(name,hash,name,role);
  const login=async(email:string)=>{const r=await handleApi(req('/admin/login','POST',{email,password:'correct-password-123'}),env);return {cookie:r.headers.get('set-cookie')!.split(';')[0],'X-CSRF-Token':(await r.json() as any).csrf}};const owner=await login('owner'),driver=await login('driver');
  let c=await loadContent(env);c.settings.paymentsEnabled=true;c.settings.policiesConfirmed=true;c.settings.wreathDeliveryFee=0;env.sql.prepare('INSERT INTO content_blocks(block_key,payload_json) VALUES(?,?)').run(BLOCK,JSON.stringify(c));
- await createCheckout(env,{sku:{product:'축하화환',style:'',size:'축하 3단'},mode:'배송',date:'2099-12-01',time:'12:00',name:'비공개 이름',phone:'01012345678',receiver:'비공개 수령인',receiverPhone:'01012345678',address:'비공개 주소',privacy:true,termsAgreed:true,idempotencyKey:'delivery_photo_checkout_123456',customization:{venue:'예시 예식장',room:'3층',person:'예시 신랑신부',noticeMethod:'manual'},message:{type:'ribbon',left:'보내는 분',right:'祝結婚'}},origin,0,'Q_test');
- const id=env.sql.prepare('SELECT id FROM orders').get().id;env.sql.prepare("UPDATE orders SET status='IN_PRODUCTION',payment_status='PAID'").run();env.sql.prepare("UPDATE payments SET status='PAID'").run();
+ await createCheckout(env,{sku:{product:'축하화환',style:'',size:'축하 3단'},mode:'배송',date:reservationDay(),time:'12:00',name:'비공개 이름',phone:'01012345678',receiver:'비공개 수령인',receiverPhone:'01012345678',address:'비공개 주소',privacy:true,termsAgreed:true,idempotencyKey:'delivery_photo_checkout_123456',customization:{venue:'예시 예식장',room:'3층',person:'예시 신랑신부',noticeMethod:'manual'},message:{type:'ribbon',left:'보내는 분',right:'祝結婚'}},origin,0,'Q_test');
+ const id=env.sql.prepare('SELECT id FROM orders').get().id;env.sql.prepare("UPDATE orders SET status='IN_PRODUCTION',payment_status='PAID'").run();env.sql.prepare("UPDATE payments SET status='PAID'").run();approvedFixture(env);
  let r=await handleApi(req('/admin/orders/'+id+'/photo','PUT',{image,expectedVersion:0},owner),env);assert.equal(r.status,200,await r.clone().text());const original=(await r.json() as any).order.deliveryPhoto;
  r=await handleApi(req('/admin/delivery-photos','GET',undefined,owner),env);assert.equal((await r.json() as any).total,0);
- r=await handleApi(req('/admin/orders/'+id+'/status','PATCH',{status:'DELIVERED',expectedVersion:0},owner),env);assert.equal(r.status,200,await r.clone().text());
+ r=await handleApi(req('/admin/orders/'+id+'/status','PATCH',{status:'DELIVERED',expectedVersion:1},owner),env);assert.equal(r.status,200,await r.clone().text());
  assert.equal((await handleApi(req('/admin/delivery-photos','GET',undefined,driver),env)).status,403);
  r=await handleApi(req('/admin/delivery-photos','GET',undefined,owner),env);const inbox:any=await r.json();assert.equal(inbox.total,1);assert.deepEqual(inbox.items[0].sku,{product:'축하화환',style:'',size:'축하 3단'});assert.equal(inbox.items[0].photo,original);
  assert.equal((await handleApi(req(original.replace('/api','')),env)).status,401);

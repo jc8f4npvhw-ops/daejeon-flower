@@ -1,3 +1,4 @@
+import {reservationDay} from './helpers';
 import {test} from 'node:test';import assert from 'node:assert/strict';
 import {fixture,passwordHash} from './helpers';import {handleApi} from '../lib/server/router';import {loadContent} from '../lib/server/content';
 const origin='https://store.example';
@@ -16,9 +17,9 @@ test('admin workspace enforces role boundaries, stores notes, blocks closed days
  env.sql.prepare('INSERT INTO customers(name,phone_normalized) VALUES(?,?)').run('테스트 회원','01012345678');
  r=await handleApi(req('/admin/customers/1','PATCH',{note:'보라 계열 선호'},manager),env as any);assert.equal(r.status,200);
  r=await handleApi(req('/admin/customers/1','GET',undefined,manager),env as any);assert.equal((await r.json() as any).notes.note,'보라 계열 선호');
- r=await handleApi(req('/admin/closures','PUT',{date:'2099-10-20',closed:true,reason:'매장 휴무'},manager),env as any);assert.equal(r.status,200);
+ r=await handleApi(req('/admin/closures','PUT',{date:reservationDay(),closed:true,reason:'매장 휴무'},manager),env as any);assert.equal(r.status,200);
  const content=await loadContent(env as any);content.settings.paymentsEnabled=true;content.settings.policiesConfirmed=true;env.sql.prepare('INSERT INTO content_blocks(block_key,payload_json) VALUES(?,?)').run('STOREFRONT_V1',JSON.stringify(content));
- const payload={sku:{product:'꽃다발',style:'대전꽃백화점 스타일',size:'M'},mode:'배송',name:'고객',phone:'01012345678',address:'대전 가오동',receiver:'받는 분',receiverPhone:'01012345678',date:'2099-10-20',time:'10:00',privacy:true,termsAgreed:true,idempotencyKey:'closed_day_123456789'};
+ const payload={sku:{product:'꽃다발',style:'대전꽃백화점 스타일',size:'M'},mode:'배송',name:'고객',phone:'01012345678',address:'대전 가오동',receiver:'받는 분',receiverPhone:'01012345678',date:reservationDay(),time:'10:00',privacy:true,termsAgreed:true,idempotencyKey:'closed_day_123456789'};
  r=await handleApi(req('/quotes','POST',payload),env as any);assert.equal(r.status,400);assert((await r.json() as any).message.includes('휴무'));
  r=await handleApi(req('/admin/staff/1','PATCH',{role:'MANAGER',active:true},owner),env as any);assert.equal(r.status,400);
  r=await handleApi(req('/admin/staff/2','PATCH',{role:'MANAGER',active:false},owner),env as any);assert.equal(r.status,200);
