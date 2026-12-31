@@ -37,7 +37,7 @@ export function NaverBar({box}:any){
  {box.error&&<p role="alert">{box.error}</p>}
  {box.data?.review.map((r:any)=><div className="nv-alert" key={r.id}><b>네이버 확인 필요 · {r.reason}</b><p>{r.received} 수신 · 스마트플레이스에서 대조하세요. 일정은 자동 변경되지 않아요.</p><button type="button" disabled={box.busy} onClick={()=>confirm('예약을 대조하셨나요? 이 안내만 닫습니다.')&&box.save({action:'review',id:r.id})}>확인 완료</button></div>)}
  <details><summary>네이버 예약 · 메일 가져오기</summary>
- <p>{box.data?.configured?'수신 변수 등록됨 · 실제 연결은 새 메일로 확인하세요.':'자동 수신 설정 전에도 직접 등록할 수 있어요.'}</p>
+ <p>{box.data?.configured?'수신 주소 설정됨 · 실제 연결은 새 메일로 확인하세요.':'자동 수신 설정 전에도 직접 등록할 수 있어요.'}</p>
  <textarea placeholder="확정 메일에서 대전꽃백화점부터 요청사항까지 복사해 붙여넣으세요." aria-label="네이버 예약 메일 본문" value={text} onChange={e=>{change(e.target.value);show('')}}/>
  {text&&!b&&<p>확정 메일의 매장명, 예약번호, 상품과 이용일시를 확인해 주세요.</p>}
  {b&&<><p>{b.date} · {b.time} · {b.name} · {b.product}<br/>{b.payment} {b.amount}<br/>{b.note}</p>

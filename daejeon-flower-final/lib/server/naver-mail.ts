@@ -3,6 +3,25 @@ import {admin} from './auth'
 import {type Env,assert,body,HttpError,json} from './types'
 import {parseBooking} from '../naver-booking'
 type Config=Env & {NAVER_MAIL_TO?:string;}
+// Restricted default for this shop only; a custom non-empty binding overrides it.
+const DEFAULT_BOOKING_ADDRESS='booking@xn--js0bx4ezvk5jm1b610k.com'
+export function normalizeBookingAddress(value:unknown):string|null{
+ if(typeof value!=='string')return null
+ const parts=value.trim().split('@')
+ if(parts.length!==2||!parts[0]||!parts[1])return null
+ const [local,domain]=parts
+ // Convert the Unicode/IDN domain to the same ASCII form in either input.
+ // Reject URL syntax and whitespace before using the URL parser.
+ if(!/^[a-z0-9._+-]+$/i.test(local)||/[\s\\/:?#%@\[\]]/u.test(domain))return null
+ try{
+  const host=new URL('https://'+domain).hostname
+  if(!/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/i.test(host))return null
+  return local.toLowerCase()+'@'+host.toLowerCase()
+ }catch{return null}
+}
+function bookingAddress(env:Config){
+ return normalizeBookingAddress(env.NAVER_MAIL_TO?.trim()||DEFAULT_BOOKING_ADDRESS)
+}
 async function setup(db:D1Database){
  await db.batch([
  db.prepare("CREATE TABLE IF NOT EXISTS naver_bookings(no TEXT PRIMARY KEY, day TEXT NOT NULL, info TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'NEW', version INTEGER NOT NULL DEFAULT 0)"),
@@ -24,8 +43,10 @@ export function verified(headers:{key:string;value:string}[],sender:string){
  &&parts.filter(s=>/^\s*dmarc\s*=/i.test(s)).length===1&&parts.some(s=>/^\s*dmarc\s*=\s*pass(?:\s|$)/i.test(s))
 }
 export async function receiveBooking(msg:ForwardableEmailMessage,env:Config){
- if(!env.NAVER_MAIL_TO||msg.to.toLowerCase()!==env.NAVER_MAIL_TO.toLowerCase()||msg.rawSize>2097152){
- msg.setReject('Booking route unavailable');return}
+ const target=bookingAddress(env)
+ if(!target){msg.setReject('Booking recipient configuration invalid');return}
+ if(normalizeBookingAddress(msg.to)!==target){msg.setReject('Booking recipient mismatch');return}
+ if(msg.rawSize>2097152){msg.setReject('Booking message too large');return}
  const raw=await new Response(msg.raw).arrayBuffer()
  const mail=await PostalMime.parse(raw)
  if(!verified(mail.headers,mail.from?.address?.toLowerCase()||'')){
@@ -51,7 +72,7 @@ export async function naverApi(req:Request,env:Config){
  const month=new URL(req.url).searchParams.get('month')
  assert(/^\d{4}-\d{2}$/.test(month||''),400,'조회 월 확인 필요')
  const [rows,review]=await db.batch([db.prepare("SELECT * FROM naver_bookings WHERE day LIKE ? ORDER BY day").bind(month+'-%'),db.prepare("SELECT id,reason,received FROM naver_review WHERE done=0 ORDER BY received DESC")])
- return json({configured:!!(env.NAVER_MAIL_TO),review:review.results,rows:rows.results.map((r:any)=>({...JSON.parse(r.info),state:r.state,version:r.version}))})
+ return json({configured:!!bookingAddress(env),review:review.results,rows:rows.results.map((r:any)=>({...JSON.parse(r.info),state:r.state,version:r.version}))})
  }
  assert(req.method==='POST',405,'허용되지 않은 요청')
  const p=await body(req,40000)

@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {DatabaseSync} from 'node:sqlite'
 import {parseBooking} from '../lib/naver-booking'
-import {naverApi,receiveBooking} from '../lib/server/naver-mail'
+import {naverApi,receiveBooking,normalizeBookingAddress} from '../lib/server/naver-mail'
 import {hash} from '../lib/server/types'
 const text='대전꽃백화점 새로운 예약이 확정 되었습니다. 예약자명 김*님 예약신청 일시 2026.12.31. 08:29:55 예약내역 예약번호 1234567890 예약상품 바이닐 스타일 이용일시 2027.01.07.(목) 오전 10:00, 1명 결제상태 결제완료 결제수단 신용카드 결제금액 M size 꽃다발(1)57,000원 = 57,000원 요청사항 남색 포장 자세히 보기'
 test('Naver uses local service time and preserves the original price',()=>{
@@ -40,4 +40,32 @@ test('MIME, verified sender, duplicate, review, permissions, move and completion
  const row=(await read()).rows[0]
  assert.equal(row.time,'15:00');assert.equal(row.state,'PICKED_UP')
  sqlite.close()
+})
+
+test('booking recipient normalization, fixed default, configuration and distinct rejection reasons',async()=>{
+ const ascii='booking@xn--js0bx4ezvk5jm1b610k.com'
+ const unicode='booking@대전꽃백화점.com'
+ assert.equal(normalizeBookingAddress(unicode),ascii)
+ assert.equal(normalizeBookingAddress('  '+ascii.toUpperCase()+' '),ascii)
+ assert.equal(normalizeBookingAddress('booking@example.com/path'),null)
+ assert.equal(normalizeBookingAddress('booking@example.com@evil.com'),null)
+ assert.equal(normalizeBookingAddress('booking@example.com:80'),null)
+ assert.equal(normalizeBookingAddress('booking@example.com?x'),null)
+ const raw='From: <test@example.com>\r\nSubject: Test\r\n\r\nTEST'
+ async function rejection(to:string,configured?:string,rawSize=raw.length){
+  let rejected=''
+  await receiveBooking({to,rawSize,raw:new Response(raw).body,setReject(r:string){rejected=r}} as any,{NAVER_MAIL_TO:configured} as any)
+  return rejected
+ }
+ // Ordinary mail is still rejected at the original sender authentication check.
+ assert.equal(await rejection(ascii),'Unverified sender')
+ assert.equal(await rejection(unicode),'Unverified sender')
+ assert.equal(await rejection(ascii,unicode),'Unverified sender')
+ assert.equal(await rejection(unicode,' '+ascii+' '),'Unverified sender')
+ assert.equal(await rejection(ascii,''),'Unverified sender')
+ assert.equal(await rejection('someone@대전꽃백화점.com'),'Booking recipient mismatch')
+ assert.equal(await rejection(ascii,'invalid'),'Booking recipient configuration invalid')
+ assert.equal(await rejection(ascii,'other@example.com'),'Booking recipient mismatch')
+ assert.equal(await rejection(ascii,ascii,2097153),'Booking message too large')
+ assert.equal(await rejection('test@example.com','test@example.com'),'Unverified sender')
 })
