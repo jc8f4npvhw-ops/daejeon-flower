@@ -1,3 +1,4 @@
+import {naverApi,receiveBooking} from './lib/server/naver-mail';
 import {runAnniversaryCoupons} from './lib/server/anniversary-coupons';
 import {cleanupMemberAuth} from './lib/server/kakao-login';
 import {runAnniversaryJobs} from './lib/server/anniversary-reminders';
@@ -9,8 +10,10 @@ import {dispatchAdminOrderPush, handleAdminOrderPush} from './lib/server/admin-o
 import {loadContent} from './lib/server/content'
 import {sitemap} from './lib/server/search-index'
 export default {
+  email:receiveBooking,
   async fetch(request: Request, env: Env, ctx: ExecutionContext) {
     const path = new URL(request.url).pathname;
+    if(path==='/api/admin/naver-bookings')return naverApi(request,env);
     if(path==='/sitemap.xml' && ['GET','HEAD'].includes(request.method)){
       try{
         const xml=sitemap(await loadContent(env))

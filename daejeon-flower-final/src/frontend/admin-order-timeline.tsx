@@ -1,3 +1,4 @@
+import {useNaver,NaverBar,NaverCard} from './naver-inbox';
 import {Reschedule,ScheduleBadge} from './admin-reschedule';
 import {AdminTime,OrderReceipt} from './admin-order-receipt';
 import {AdminOrderCancel,AdminOrderContacts,AdminOrderOverview} from './admin-order-overview';
@@ -70,7 +71,7 @@ export function AdminOrderTimeline({api,onMoved,orders,detail,setDetail,transiti
    query.addEventListener('change',update);
    return ()=>query.removeEventListener('change',update);
  },[]);
- const today=ordersForDay(orders,date);
+ const box=useNaver(api,!!(live&&onCalendar),date.slice(0,7));const today=ordersForDay([...orders,...box.rows],date);
  const working=today.filter(o=>['NEW','IN_PRODUCTION'].includes(o.status)).length;
  const completed=today.filter(o=>['PICKED_UP','DELIVERED','CANCELLED'].includes(o.status)).length;
  const reset=()=>{setSearch('');setMode('전체');setFilter('전체');setSearchOpen(false)};
@@ -89,16 +90,16 @@ export function AdminOrderTimeline({api,onMoved,orders,detail,setDetail,transiti
   </div>
  </>;
  return <div className="ot-root ot-today">
-  <div className="ot-toolbar"><time dateTime={date}>{dateLabel(date)}</time>{onRefresh&&<button type="button" disabled={!live} onClick={onRefresh}>새로고침</button>}</div>
-  <div className="ot-tabs" aria-label="주문 상태">{[['진행 중',working],['완료·취소',completed],['전체',today.length]].map(([name,count])=><button type="button" key={name} aria-pressed={filter===name} className={filter===name?'selected':''} onClick={()=>setFilter(String(name))}>{name} <strong>{count}</strong></button>)}</div>
+  <div className="ot-toolbar"><time dateTime={date}>{dateLabel(date)}</time>{onRefresh&&<button type="button" disabled={!live} onClick={()=>{onRefresh();if(box.enabled)void box.refresh()}}>새로고침</button>}</div>
+  <NaverBar box={box}/><div className="ot-tabs" aria-label="주문 상태">{[['진행 중',working],['완료·취소',completed],['전체',today.length]].map(([name,count])=><button type="button" key={name} aria-pressed={filter===name} className={filter===name?'selected':''} onClick={()=>setFilter(String(name))}>{name} <strong>{count}</strong></button>)}</div>
   <div className="ot-quick-filters">
-    <div role="group" aria-label="수령 방법">{['전체','픽업','배송'].map(name=><button type="button" key={name} aria-pressed={mode===name} onClick={()=>setMode(name)}>{name}</button>)}</div>
+    <div role="group" aria-label="수령 방법">{['전체','픽업','배송','네이버'].map(name=><button type="button" key={name} aria-pressed={mode===name} onClick={()=>setMode(name)}>{name}</button>)}</div>
     <button type="button" aria-expanded={searchOpen} onClick={()=>{if(searchOpen)setSearch('');setSearchOpen(!searchOpen)}}>{searchOpen?'검색 닫기':'검색'}</button>
   </div>
   {searchOpen&&<input className="ot-quick-search" autoFocus aria-label="고객명·상품·주문번호 검색" placeholder="고객명·상품·주문번호" value={search} onChange={e=>setSearch(e.target.value)}/>}
   {error&&<p role="alert">{error}</p>}
   <div className="ot-workspace">
-    <div className="ot-timeline">{list.map(o=><button type="button" className={'ot-order '+(detail?.id===o.id?'selected':'')} key={o.id} onClick={()=>{
+    <div className="ot-timeline">{list.map(o=>o.naver?<NaverCard key={o.id} o={o} box={box}/>:<button type="button" className={'ot-order '+(detail?.id===o.id?'selected':'')} key={o.id} onClick={()=>{
       setDetail(o);
       if(!mobile&&window.innerWidth<=1150)window.requestAnimationFrame(()=>document.getElementById('ot-selected-order')?.scrollIntoView({block:'start'}));
     }} aria-haspopup={mobile?'dialog':undefined}>

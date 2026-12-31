@@ -1,6 +1,7 @@
 import {ProductFinder,PriceRows,GroupIndex,WorkSwitch} from './catalog-work';
 import {DeskHome,DeskNav,DeskLinks,label,useDesk,sections} from './store-desk';
 import {Shopping} from './shopping';
+import './naver-inbox.css';
 import './shopping.css';
 import './admin-dong-fees.css';
 import {DongFees} from './admin-dong-fees';

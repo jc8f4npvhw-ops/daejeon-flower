@@ -1,0 +1,82 @@
+import PostalMime from 'postal-mime'
+import {admin} from './auth'
+import {type Env,assert,body,HttpError,json} from './types'
+import {parseBooking} from '../naver-booking'
+type Config=Env & {NAVER_MAIL_TO?:string;}
+async function setup(db:D1Database){
+ await db.batch([
+ db.prepare("CREATE TABLE IF NOT EXISTS naver_bookings(no TEXT PRIMARY KEY, day TEXT NOT NULL, info TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'NEW', version INTEGER NOT NULL DEFAULT 0)"),
+ db.prepare("CREATE TABLE IF NOT EXISTS naver_review(id TEXT PRIMARY KEY, reason TEXT NOT NULL, received TEXT DEFAULT (datetime('now','+9 hours')), done INTEGER DEFAULT 0)")])
+}
+async function insert(db:D1Database,b:ReturnType<typeof parseBooking>){
+ const raw=JSON.stringify(b)
+ const result=await db.prepare('INSERT OR IGNORE INTO naver_bookings(no,day,info) VALUES(?,?,?)').bind(b.no,b.date,raw).run()
+ if(result.meta.changes)return 'added'
+ const old=await db.prepare('SELECT info FROM naver_bookings WHERE no=?').bind(b.no).first<any>()
+ return old.info===raw?'duplicate':'conflict'
+}
+export function verified(headers:{key:string;value:string}[],sender:string){
+ const fields=headers.filter(h=>h.key.toLowerCase()==='from')
+ const auth=headers.find(h=>h.key.toLowerCase()==='authentication-results')?.value||''
+ const parts=auth.split(';')
+ return fields.length===1&&sender==='naverbooking_noreply@navercorp.com'
+ &&parts.shift()?.trim().toLowerCase()==='mx.cloudflare.net'
+ &&parts.filter(s=>/^\s*dmarc\s*=/i.test(s)).length===1&&parts.some(s=>/^\s*dmarc\s*=\s*pass(?:\s|$)/i.test(s))
+}
+export async function receiveBooking(msg:ForwardableEmailMessage,env:Config){
+ if(!env.NAVER_MAIL_TO||msg.to.toLowerCase()!==env.NAVER_MAIL_TO.toLowerCase()||msg.rawSize>2097152){
+ msg.setReject('Booking route unavailable');return}
+ const raw=await new Response(msg.raw).arrayBuffer()
+ const mail=await PostalMime.parse(raw)
+ if(!verified(mail.headers,mail.from?.address?.toLowerCase()||'')){
+ msg.setReject('Unverified sender');return}
+ const t=mail.html?.replace(/<(style|script)\b[^>]*>[\s\S]*?<\/\1>/gi,' ').replace(/<[^>]+>/g,' ').replace(/&nbsp;|&#160;/gi,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&')||mail.text||''
+ const title=mail.subject||''
+ const no=t.match(/예약\s*번호\s*[:：]?\s*(\d{5,25})/)?.[1]||''
+ const reason=title.includes('취소')?'취소 안내':title.includes('변경')?'변경 안내':'메일 형식 확인'
+ const b=reason==='메일 형식 확인'&&title.includes('예약')?parseBooking(t):null
+ await setup(env.DB)
+ const result=b?await insert(env.DB,b):'review'
+ if(result==='review'||result==='conflict'){
+ const id=Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(title+'\n'+t))).toString('hex')
+ await env.DB.prepare('INSERT OR IGNORE INTO naver_review(id,reason) VALUES(?,?)').bind(id,(result==='conflict'?'기존 예약과 내용 다름':reason)+' '+no).run()
+ }
+}
+export async function naverApi(req:Request,env:Config){
+ try{
+ await admin(req,env)
+ const db=env.DB
+ await setup(db)
+ if(req.method==='GET'){
+ const month=new URL(req.url).searchParams.get('month')
+ assert(/^\d{4}-\d{2}$/.test(month||''),400,'조회 월 확인 필요')
+ const [rows,review]=await db.batch([db.prepare("SELECT * FROM naver_bookings WHERE day LIKE ? ORDER BY day").bind(month+'-%'),db.prepare("SELECT id,reason,received FROM naver_review WHERE done=0 ORDER BY received DESC")])
+ return json({configured:!!(env.NAVER_MAIL_TO),review:review.results,rows:rows.results.map((r:any)=>({...JSON.parse(r.info),state:r.state,version:r.version}))})
+ }
+ assert(req.method==='POST',405,'허용되지 않은 요청')
+ const p=await body(req,40000)
+ if(p.action==='import'){
+ const b=typeof p.text==='string'&&parseBooking(p.text)
+ assert(b,400,'확정 메일에서 매장명부터 요청사항까지 복사해 주세요.')
+ const result=await insert(db,b)
+ assert(result!=='conflict',409,'동일한 예약번호에 다른 정보가 있어요. 네이버에서 확인해 주세요.')
+ return json({result})
+ }
+ if(p.action==='review'&&typeof p.id==='string'){
+ await db.prepare('UPDATE naver_review SET done=1 WHERE id=?').bind(p.id).run()
+ return json({ok:true})
+ }
+ assert(['NEW','PICKED_UP','CANCELLED'].includes(p.state)&&typeof p.no==='string'&&Number.isInteger(p.version),400,'예약 상태 확인 필요')
+ if(p.action==='move'){
+  const old=await db.prepare('SELECT info FROM naver_bookings WHERE no=?').bind(p.no).first<any>()
+  const date=p.date,time=p.time
+  assert(old&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Date.parse(date))&&new Date(date).toISOString().slice(0,10)===date&&/^([01]\d|2[0-3]):[0-5]\d$/.test(time),400,'변경 일시를 확인해 주세요.')
+  const r=await db.prepare("UPDATE naver_bookings SET day=?,info=?,version=version+1 WHERE no=? AND version=? AND state='NEW'").bind(date,JSON.stringify({...JSON.parse(old.info),date,time}),p.no,p.version).run()
+  assert(r.meta.changes,409,'예약을 새로고침해 주세요.')
+  return json({ok:true})
+ }
+ const res=await db.prepare('UPDATE naver_bookings SET state=?,version=version+1 WHERE no=? AND version=?').bind(p.state,p.no,p.version).run()
+ assert(res.meta.changes,409,'다른 관리자가 수정했어요. 새로고침해 주세요.')
+ return json({ok:true})
+ }catch(e){return e instanceof HttpError?json({message:e.message},e.status):json({message:'네이버 예약 연결을 확인해 주세요.'},503)}
+}
