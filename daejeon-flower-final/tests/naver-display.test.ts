@@ -19,6 +19,10 @@ test('today view mixes Naver and site orders, filters and opens details',async t
  w.eval(result.outputFiles[0].text)
  async function until(fn:any){for(let i=0;i<120;i++){if(fn())return;await new Promise(r=>setTimeout(r,50))}assert.fail(d.body.textContent)}
  await until(()=>d.querySelector('.nv-card'))
+ assert.equal((d.querySelector('.nv-card') as HTMLDetailsElement).open,false)
+ assert.equal(d.querySelector('.nv-card > summary .nv-head .nv-source')?.textContent,'네이버')
+ assert.equal(d.querySelectorAll('.ot-timeline .nv-source').length,1)
+ assert.equal(d.querySelector('.ot-order .nv-source'),null)
  assert.match(d.querySelector('.ot-timeline').textContent,/일반 꽃다발[\s\S]*바이닐/)
  ;([...d.querySelectorAll('button')].find(b=>b.textContent==='네이버') as HTMLElement).click()
  await until(()=>!d.querySelector('.ot-order'))

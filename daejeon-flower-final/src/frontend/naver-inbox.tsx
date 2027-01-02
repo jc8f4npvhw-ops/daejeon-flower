@@ -50,7 +50,15 @@ export function NaverCard({o,box}:any){
  function update(state:string){
  if(confirm('닷컴 관리자 표시만 바꿉니다. 네이버 예약·결제에는 반영되지 않습니다. 계속할까요?'))void box.save({state,no:o.no,version:o.version})
  }
- return <details className="nv-card"><summary><strong><AdminTime time={o.time}/></strong> <span>네이버</span> {active?'진행 중':o.state==='CANCELLED'?'취소 표시':'완료'}<div>{o.product} · {o.name}</div>{o.amount}</summary>
+ return <details className="nv-card"><summary>
+  <span className="nv-head">
+   <strong><AdminTime time={o.time}/></strong>
+   <span className="nv-source">네이버</span>
+   <span className="nv-state">{active?'진행 중':o.state==='CANCELLED'?'취소 표시':'완료'}</span>
+  </span>
+  <span className="nv-product">{o.product} · {o.name}</span>
+  <span className="nv-amount">{o.amount}</span>
+ </summary>
  <p>예약번호 {o.no} · {o.payment} (메일 기준)</p><p><b>요청사항</b><br/>{o.note||'기재 없음'}</p>
  <p>수령 방법과 최신 상태는 스마트플레이스에서 확인해 주세요.</p>
  {active&&<details><summary>네이버에서 바뀐 일정 반영</summary>

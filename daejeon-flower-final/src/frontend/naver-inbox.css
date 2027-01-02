@@ -1,8 +1,19 @@
 .nv-bar,.nv-card{font-size:15px;line-height:1.6;overflow-wrap:anywhere;margin:10px 0;color:#234539;text-align:left}
 .nv-bar summary,.nv-card summary{cursor:pointer;padding:10px 0;font-weight:600}
 .nv-card{background:#f6fbf7;border:1px solid #c8dfd1;border-left:4px solid #078549;border-radius:14px;padding:4px 16px 10px}
-.nv-card summary strong,.nv-card summary div{font-size:18px}
-.nv-card summary span{background:#087841;color:white;padding:3px 7px;border-radius:6px;font-size:13px;margin:0 6px}
+.nv-card>summary{display:block;list-style:none;line-height:1.45}
+.nv-card>summary::-webkit-details-marker{display:none}
+.nv-card>summary:focus-visible{outline:2px solid #08693c;outline-offset:3px}
+.nv-card .nv-head{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap}
+.nv-card .nv-head strong{font-size:20px;font-weight:750;font-variant-numeric:tabular-nums}
+.nv-card .nv-source{display:inline-block;background:#00763d;color:white;border-radius:6px;font-size:15px;line-height:1.4;font-weight:750;padding:3px 10px;white-space:nowrap}
+.nv-card .nv-state{margin-left:auto;display:inline-flex;align-items:center;gap:9px;font-size:14px;color:#45594f;white-space:nowrap}
+.nv-card .nv-state:after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);margin-right:2px}
+.nv-card[open] .nv-state:after{transform:translateY(2px) rotate(225deg)}
+.nv-card .nv-product{display:block;font-size:18px;font-weight:700;margin-top:7px}
+.nv-card .nv-amount{display:block;margin-top:2px;font-size:15px;color:#42574e}
+@media(max-width:400px){.nv-card{padding-inline:10px}.nv-card .nv-head{column-gap:6px}.nv-card .nv-head strong{font-size:18px}.nv-card .nv-source{padding-inline:7px}}
+@media print{.nv-card .nv-source{background:white;color:black;border:1px solid black}}
 .nv-bar textarea{display:block;width:100%;min-height:105px;font-size:16px}
 .nv-card button,.nv-bar button{font-size:16px;font-weight:600;background:#235746;color:white;padding:10px 14px;border:0;border-radius:9px;margin:4px 6px 4px 0;min-height:46px}
 .nv-card button+button{color:#784238;background:#fff;border:1px solid #dabcb4}
