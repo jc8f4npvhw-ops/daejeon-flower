@@ -50,3 +50,25 @@ test('login options save only the username locally and request browser password 
   checks[1].click();await wait();assert.equal(w.localStorage.length,0);
  }finally{w.close()}
 });
+
+test('mobile password manager without PasswordCredential fills both fields without firing input events',async()=>{
+ const bundled=await build({stdin:{contents:"import React from 'react';import {createRoot} from 'react-dom/client';import {AdminLogin} from './src/frontend/admin-login';createRoot(document.getElementById('root')).render(<AdminLogin onLogin={async input=>{window.requests.push(input)}}/>);",loader:'tsx',resolveDir:process.cwd()},bundle:true,write:false,format:'iife'});
+ const dom=new JSDOM('<div id="root"></div>',{url:'https://store.example/admin',runScripts:'outside-only',pretendToBeVisual:true}),w=dom.window as any;
+ try{
+  w.requests=[];
+  Object.defineProperty(w,'isSecureContext',{value:true});
+  w.eval(bundled.outputFiles[0].text);
+  const wait=()=>new Promise(r=>setTimeout(r,30));
+  for(let i=0;i<30&&!w.document.querySelector('form');i++)await wait();
+  const form=w.document.querySelector('form'), checks=form.querySelectorAll('input[type=checkbox]');
+  assert.equal(form.method,'post');assert.equal(checks.length,2);
+  assert(form.querySelector('details').textContent.includes('아이폰'));
+  const user=form.elements.namedItem('username'),pass=form.elements.namedItem('password');
+  assert.equal(user.autocomplete,'username');assert.equal(pass.autocomplete,'current-password');assert.equal(pass.type,'password');
+  user.value='mobile';pass.value=' secret123 ';
+  checks[0].click();await wait();
+  form.requestSubmit();await wait();
+  assert.deepEqual(JSON.parse(JSON.stringify(w.requests)),[{email:'mobile',password:' secret123 ',rememberMe:true}]);
+  assert.equal(w.localStorage.length,0);assert.equal(w.sessionStorage.length,0);
+ }finally{w.close()}
+});
